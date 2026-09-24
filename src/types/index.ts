@@ -1,0 +1,142 @@
+export type Gender = 'boys' | 'girls';
+
+export interface Product {
+  id: string;
+  title: string;
+  category: Gender;
+  genderLabel: 'Boys' | 'Girls';
+  price: number;
+  originalPrice: number;
+  sizes: string[];
+  tag: string;
+  rating: number;
+  reviewsCount: number;
+  image: string;
+  description: string;
+}
+
+export interface CartItem {
+  id: string; // product id
+  title: string;
+  price: number;
+  image: string;
+  size: string;
+  qty: number;
+}
+
+export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
+
+export interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+export type PaymentMethod = 'upi' | 'card' | 'cod';
+
+export interface PlacedOrder {
+  orderId: string;
+  items: CartItem[];
+  shippingAddress: ShippingAddress;
+  paymentMethod: PaymentMethod;
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
+  total: number;
+  orderDate: string;
+  carrier: string;
+  dispatchHub: string;
+}
+
+/* ==========================================================
+   PARTNER HUB / VENDOR MANAGEMENT TYPES
+   ========================================================== */
+
+export type ProductStatus = 'active' | 'draft' | 'archived';
+
+export interface VendorProduct extends Product {
+  sku: string;
+  costPrice: number;
+  fabric: string;
+  gsm: number; // e.g. 180, 220, 240
+  stockTotal: number;
+  sizeStock: Record<string, number>; // e.g. { '2-3Y': 45, '4-5Y': 60, ... }
+  status: ProductStatus;
+  unitsSold: number;
+  batchNumber: string;
+  createdAt: string;
+}
+
+export type OrderFulfillmentStatus = 'pending' | 'in_transit' | 'delivered' | 'returned';
+
+export interface VendorOrderItem {
+  productId: string;
+  title: string;
+  sku: string;
+  size: string;
+  qty: number;
+  price: number;
+  fabric: string;
+  image: string;
+}
+
+export interface VendorOrder {
+  id: string; // e.g. #XP-89410
+  date: string;
+  time: string;
+  customerName: string;
+  city: string;
+  state: string;
+  phone: string;
+  address: string;
+  pincode: string;
+  items: VendorOrderItem[];
+  totalAmount: number;
+  paymentMethod: PaymentMethod;
+  status: OrderFulfillmentStatus;
+  shippingCarrier: string; // e.g. BlueDart Express Air
+  trackingNumber: string;
+  labelGenerated: boolean;
+  packageWeight: string; // e.g. 0.45 kg
+  dispatchHub: string;
+}
+
+export interface PayoutRecord {
+  id: string;
+  payoutDate: string;
+  cyclePeriod: string;
+  grossAmount: number;
+  platformFee: number; // 8%
+  gstOnFee: number; // 18% of platform fee
+  tds: number; // 1%
+  netSettled: number;
+  status: 'completed' | 'processing' | 'scheduled';
+  utrNumber: string;
+}
+
+export interface VendorNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'stock' | 'order' | 'payout' | 'quality';
+  timestamp: string;
+  read: boolean;
+  actionUrl?: string;
+}
+
+export type PartnerNavTab = 
+  | 'overview' 
+  | 'products' 
+  | 'orders' 
+  | 'analytics' 
+  | 'settlement' 
+  | 'settings';
+
+export type DateRangeOption = 
+  | '7days' 
+  | '30days' 
+  | 'quarter' 
+  | 'ytd';

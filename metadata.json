@@ -1,0 +1,6 @@
+{
+  "name": "XAPIC Kids Wear",
+  "description": "Modern, vibrant, and trustworthy kids clothing brand featuring premium combed cotton apparel crafted in Tiruppur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
