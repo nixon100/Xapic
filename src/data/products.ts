@@ -1,17 +1,17 @@
 import { Product } from '../types';
 
 export const products: Product[] = [
-  // ----------------- FEATURED / FLIPKART SPOTLIGHT (Sweatshirt) -----------------
+  // ----------------- FEATURED SPOTLIGHT DEAL (Sweatshirt) -----------------
   {
     id: 'sw1',
-    title: 'FLYIND OUTFIT Full Sleeve Graphic Print Sweatshirt',
-    brand: 'FLYIND by XAPIC',
+    title: 'XAPIC Active Full Sleeve Graphic Print Sweatshirt',
+    brand: 'XAPIC ACTIVE',
     category: 'boys',
     genderLabel: 'Boys',
     price: 367,
     originalPrice: 1999,
     sizes: ['S (6-7Y)', 'M (8-9Y)', 'L (10-11Y)', 'XL (12-14Y)', 'XXL (14-16Y)'],
-    tag: 'Flipkart Best Deal',
+    tag: 'Top Offer',
     rating: 4.2,
     reviewsCount: 3429,
     image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=900&auto=format&fit=crop',
@@ -22,8 +22,8 @@ export const products: Product[] = [
       'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?q=80&w=900&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=900&auto=format&fit=crop'
     ],
-    description: 'FLYIND OUTFIT Full Sleeve Graphic Print Sweatshirt with 260 GSM brushed cotton fleece lining, rib-knit cuffs, and non-cracking typography print.',
-    longDescription: 'The FLYIND OUTFIT Full Sleeve Graphic Print Sweatshirt is precision-engineered for ultimate comfort and authentic streetwear appeal. Knitted in Tiruppur from premium 260 GSM combed cotton-rich fleece, it features an ultra-soft peach-finished interior that locks in body heat during breezy mornings while allowing skin to breathe naturally. The high-density chest typography graphic is heat-cured with non-toxic, eco-friendly inks that resist cracking or fading even after 50+ wash cycles. Tailored with a durable round neck collar, spandex-reinforced ribbed wrist cuffs, and an itch-free tagless neck for sensitive skin.',
+    description: 'XAPIC Active Full Sleeve Graphic Print Sweatshirt with 260 GSM brushed cotton fleece lining, rib-knit cuffs, and non-cracking typography print.',
+    longDescription: 'The XAPIC Active Full Sleeve Graphic Print Sweatshirt is precision-engineered for ultimate comfort and authentic streetwear appeal. Knitted in Tiruppur from premium 260 GSM combed cotton-rich fleece, it features an ultra-soft peach-finished interior that locks in body heat during breezy mornings while allowing skin to breathe naturally. The high-density chest typography graphic is heat-cured with non-toxic, eco-friendly inks that resist cracking or fading even after 50+ wash cycles. Tailored with a durable round neck collar, spandex-reinforced ribbed wrist cuffs, and an itch-free tagless neck for sensitive skin.',
     highlights: [
       'Type: Graphic Crewneck Sweatshirt',
       'Sleeve: Full Sleeve with elasticated ribbed memory cuffs',

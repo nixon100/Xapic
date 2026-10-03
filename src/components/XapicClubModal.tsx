@@ -1,14 +1,14 @@
 import React from 'react';
-import { Crown, Check, X, Sparkles, Truck, ShieldCheck, HeartHandshake, Percent, Gift } from 'lucide-react';
+import { Crown, Check, X, Sparkles, Truck, ShieldCheck, Percent, Gift } from 'lucide-react';
 
-interface FirstCryClubModalProps {
+interface XapicClubModalProps {
   isOpen: boolean;
   onClose: () => void;
   onApplyClubCoupon: () => void;
   isClubActive: boolean;
 }
 
-export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
+export const XapicClubModal: React.FC<XapicClubModalProps> = ({
   isOpen,
   onClose,
   onApplyClubCoupon,
@@ -46,10 +46,10 @@ export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
           </span>
 
           <h2 className="text-2xl font-black text-stone-900 mt-2">
-            FirstCry Club VIP Member
+            XAPIC Club VIP Member
           </h2>
           <p className="text-xs text-stone-600 max-w-xs mx-auto mt-1">
-            Over 3.5 Million Indian parents save an average of ₹5,400 every year with Club benefits.
+            Exclusive mill-direct benefits, extra discounts, and zero delivery charges for privileged parents.
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
               <div>
                 <h4 className="text-xs font-bold text-stone-900">Flat Extra 5% - 10% Club Discount</h4>
                 <p className="text-[11px] text-stone-600 mt-0.5">
-                  Exclusive lower Club prices on all products, including the ₹367 FLYIND Sweatshirts.
+                  Lower Club pricing on all XAPIC kids and baby apparel direct from Tiruppur.
                 </p>
               </div>
             </div>
@@ -78,7 +78,7 @@ export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
               <div>
                 <h4 className="text-xs font-bold text-stone-900">Zero Delivery Fee On All Orders</h4>
                 <p className="text-[11px] text-stone-600 mt-0.5">
-                  No minimum order value requirement. Fast doorstep dispatch directly from Tiruppur.
+                  No minimum order value required. Fast priority air dispatch across India.
                 </p>
               </div>
             </div>
@@ -89,9 +89,9 @@ export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-stone-900">Early Access to Festive Mega Sales</h4>
+                <h4 className="text-xs font-bold text-stone-900">Early Access to Festive Drops & Offers</h4>
                 <p className="text-[11px] text-stone-600 mt-0.5">
-                  Shop Diwali, Winter and Summer collections 24 hours before non-members.
+                  Shop exclusive capsule collections 24 hours prior to public launch.
                 </p>
               </div>
             </div>
@@ -102,9 +102,9 @@ export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
                 <Gift className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-stone-900">Coupon FIRSTCRY10 Activated</h4>
+                <h4 className="text-xs font-bold text-stone-900">Festive Coupon DWL40 / XAPIC10 Activated</h4>
                 <p className="text-[11px] text-stone-600 mt-0.5">
-                  Extra 10% instant discount auto-applies at checkout for all club orders.
+                  Automatic extra discounts applied directly to your shopping bag.
                 </p>
               </div>
             </div>
@@ -121,10 +121,10 @@ export const FirstCryClubModal: React.FC<FirstCryClubModalProps> = ({
               className="w-full py-3.5 bg-[#FF5B37] hover:bg-[#E04826] text-white text-xs font-black uppercase tracking-wider rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <Crown className="w-4 h-4 fill-current" />
-              <span>{isClubActive ? 'Club Benefits Active (Code FIRSTCRY10 Applied)' : 'Activate FirstCry Club VIP (Free Today)'}</span>
+              <span>{isClubActive ? 'XAPIC Club Active (Code XAPIC10 Applied)' : 'Activate XAPIC Club VIP (Free Access)'}</span>
             </button>
             <p className="text-[10px] text-center text-stone-400 mt-2">
-              No credit card needed &bull; Lifetime zero membership fee for our customers
+              No credit card needed &bull; Zero subscription fees for our valued community
             </p>
           </div>
         </div>

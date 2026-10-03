@@ -2,15 +2,15 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { products } from './data/products';
 import { Product, CartItem, SortOption, ShippingAddress, PlacedOrder } from './types';
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
-import { FlipkartProductModal } from './components/FlipkartProductModal';
-import { FirstCryKidsBanners } from './components/FirstCryKidsBanners';
-import { FirstCryClubModal } from './components/FirstCryClubModal';
-import { FirstCryPincodeModal } from './components/FirstCryPincodeModal';
+import { XapicProductModal } from './components/XapicProductModal';
+import { XapicOffersBanners } from './components/XapicOffersBanners';
+import { XapicClubModal } from './components/XapicClubModal';
+import { XapicPincodeModal } from './components/XapicPincodeModal';
 import { Crown, MapPin, Truck, Sparkles, Percent, Heart, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 export default function App() {
   // App Mode: 'partner' (Vendor/Partner Hub) or 'store' (Customer E-Commerce Storefront)
-  const [appMode, setAppMode] = useState<'partner' | 'store'>('partner');
+  const [appMode, setAppMode] = useState<'partner' | 'store'>('store');
 
   // Navigation & Filtering
   const [activeCategory, setActiveCategory] = useState<'all' | 'boys' | 'girls'>('all');
@@ -52,7 +52,7 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
-  // FirstCry Location & Club Membership States
+  // XAPIC Location & Club Membership States
   const [isClubModalOpen, setIsClubModalOpen] = useState(false);
   const [isPincodeModalOpen, setIsPincodeModalOpen] = useState(false);
   const [userLocation, setUserLocation] = useState({ city: 'Chennai', pincode: '600001' });
@@ -60,9 +60,9 @@ export default function App() {
 
   const activateClubMembership = () => {
     setIsClubMember(true);
-    setCouponCode('FIRSTCRY10');
-    setDiscountRate(0.10);
-    showToast('🌟 FirstCry Club VIP activated! 10% Extra Discount Applied.');
+    setCouponCode('DWL40');
+    setDiscountRate(0.15);
+    showToast('🌟 XAPIC Club VIP activated! Extra 15% Festive Discount Applied.');
   };
 
   // Customer Details for Checkout
@@ -205,7 +205,11 @@ export default function App() {
   // Coupon
   const applyCoupon = () => {
     const code = couponInput.trim().toUpperCase();
-    if (code === 'XAPIC10') {
+    if (code === 'DWL40') {
+      setDiscountRate(0.15);
+      setCouponCode('DWL40');
+      showToast("Coupon applied: 15% Festive savings added!");
+    } else if (code === 'XAPIC10') {
       setDiscountRate(0.1);
       setCouponCode('XAPIC10');
       showToast("Coupon applied: 10% Festive savings added!");
@@ -214,7 +218,7 @@ export default function App() {
       setCouponCode('XAPIC100');
       showToast("Coupon applied: 12% Special savings added!");
     } else {
-      showToast("Invalid Coupon. Try code 'XAPIC10'", false);
+      showToast("Invalid Coupon. Try code 'DWL40' or 'XAPIC10'", false);
     }
   };
 
@@ -327,7 +331,7 @@ export default function App() {
   return (
     <div className="bg-[#FAF8F5] text-[#1C1917] font-sans antialiased selection:bg-[#8C7A6B] selection:text-white flex flex-col min-h-screen">
       
-      {/* 1. FirstCry Top Utility Bar (Location & Club Links) */}
+      {/* 1. XAPIC Top Utility Bar (Location & Club Links) */}
       <div className="bg-[#FFFDF6] border-b border-amber-200/80 text-stone-700 text-xs py-1.5 px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="flex items-center justify-between gap-4">
           
@@ -347,14 +351,14 @@ export default function App() {
             </span>
           </div>
 
-          {/* Right: FirstCry Club & Care */}
+          {/* Right: XAPIC Club & Care */}
           <div className="flex items-center gap-4 text-[11px]">
             <button
               onClick={() => setIsClubModalOpen(true)}
               className="flex items-center gap-1.5 text-[#B45309] font-bold hover:underline cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-[#D97706] fill-[#D97706]" />
-              <span>FirstCry Club VIP</span>
+              <span>XAPIC Club VIP</span>
               <span className="bg-[#FFD200] text-stone-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">
                 {isClubMember ? 'ACTIVE' : 'SAVE 10%'}
               </span>
@@ -378,7 +382,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* 2. Main FirstCry Header (Logo, Search, Shortlist, Bag) */}
+      {/* 2. Main XAPIC Header (Logo, Search, Shortlist, Bag) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 transition-all duration-300 shadow-xs">
         <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="flex items-center justify-between h-20 gap-3">
@@ -392,7 +396,7 @@ export default function App() {
               <i className="fa-solid fa-bars-staggered text-xl" />
             </button>
 
-            {/* Playful FirstCry Style Logo */}
+            {/* Playful XAPIC Logo */}
             <button
               onClick={() => {
                 setActiveCategory('all');
@@ -411,11 +415,11 @@ export default function App() {
                 </span>
               </div>
               <span className="text-[9px] tracking-wide text-stone-500 font-semibold uppercase mt-0.5">
-                India&apos;s Kids Store &bull; Tiruppur Direct
+                Top Offers &bull; Tiruppur Mill Direct
               </span>
             </button>
 
-            {/* FirstCry Signature Search Bar */}
+            {/* XAPIC Search Bar */}
             <div className="flex-1 max-w-xl mx-2 sm:mx-6 hidden md:block">
               <div className="relative flex items-center">
                 <input
@@ -443,7 +447,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Icons: FirstCry Club, Wishlist, Cart, Partner */}
+            {/* Right Icons: XAPIC Club, Wishlist, Cart, Partner */}
             <div className="flex items-center space-x-2.5 sm:space-x-4">
               
               {/* Mobile Search Trigger */}
@@ -455,11 +459,11 @@ export default function App() {
                 <i className="fa-solid fa-magnifying-glass text-lg" />
               </button>
 
-              {/* FirstCry Club Gold Membership Button */}
+              {/* XAPIC Club VIP Button */}
               <button
                 onClick={() => setIsClubModalOpen(true)}
                 className="hidden lg:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF3D6] border border-[#FDE68A] text-[#B45309] text-xs font-black shadow-2xs hover:bg-[#FDE68A] transition-colors cursor-pointer"
-                title="FirstCry Club VIP"
+                title="XAPIC Club VIP"
               >
                 <Crown className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" />
                 <span>Club VIP</span>
@@ -527,7 +531,7 @@ export default function App() {
           )}
         </div>
 
-        {/* 3. FirstCry Category Navigation Strip (Yellow Edge-to-Edge Ribbon) */}
+        {/* 3. XAPIC Category Navigation Strip (Yellow Edge-to-Edge Ribbon) */}
         <div className="w-full bg-[#FFD200] text-stone-950 border-t border-amber-300/80 px-4 sm:px-8 lg:px-12 xl:px-16 py-1.5 overflow-x-auto scrollbar-none shadow-xs">
           <nav className="flex items-center space-x-6 sm:space-x-8 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
             <button
@@ -540,7 +544,7 @@ export default function App() {
                 activeCategory === 'all' && !searchQuery ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
               }`}
             >
-              All Categories
+              All Top Offers
             </button>
             <button
               onClick={() => {
@@ -574,7 +578,7 @@ export default function App() {
               className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span>Baby & Infant (0-2Y)</span>
-              <span className="text-[9px] bg-[#FF5B37] text-white px-1.5 py-0.2 rounded font-black">NEW</span>
+              <span className="text-[9px] bg-[#FF5B37] text-white px-1.5 py-0.2 rounded font-black">TOP OFFER</span>
             </button>
             <button
               onClick={() => filterByTag('Graphic')}
@@ -825,9 +829,9 @@ export default function App() {
         </div>
       </div>
 
-      {/* 3. FirstCry Signature Kids Banner Experience */}
+      {/* 3. XAPIC Top Offers Banner Experience */}
       <section className="w-full px-0 pt-0 pb-4">
-        <FirstCryKidsBanners
+        <XapicOffersBanners
           onSelectCategory={(cat) => {
             setActiveCategory(cat);
             setSearchQuery('');
@@ -853,19 +857,22 @@ export default function App() {
         {/* Section Title & Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 pb-6 mb-8">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#8C7A6B] uppercase tracking-widest mb-1">
-              <span className="w-6 h-px bg-[#8C7A6B]" />
-              <span>Curated Wardrobe</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-[#FF5B37] uppercase tracking-wider mb-1">
+              <span className="w-2 h-2 rounded-full bg-[#FF5B37] animate-pulse" />
+              <span>XAPIC TOP OFFERS &bull; CLOTHES & FASHION</span>
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 font-medium">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl text-stone-900 font-black">
               {searchQuery
                 ? `Results for "${searchQuery}"`
                 : activeCategory === 'boys'
-                ? 'Boys Edition'
+                ? 'Boy Fashion Top Offers'
                 : activeCategory === 'girls'
-                ? 'Girls Edition'
-                : 'All Collections'}
+                ? 'Girl Fashion Top Offers'
+                : 'All Kids & Baby Top Offers'}
             </h2>
+            <p className="text-xs text-stone-500 mt-1">
+              Direct factory prices with extra festive savings &bull; Active coupon code: <span className="font-mono font-bold text-stone-800 bg-amber-100 px-1.5 py-0.5 rounded">DWL40</span>
+            </p>
           </div>
 
           {/* Category Switcher Pills */}
@@ -988,7 +995,7 @@ export default function App() {
                         }}
                       />
 
-                      {/* FirstCry Tag Pill */}
+                      {/* XAPIC Offer Tag Pill */}
                       <span className="absolute top-2.5 left-2.5 bg-[#FF5B37] text-white text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-md shadow-2xs">
                         {item.tag}
                       </span>
@@ -1030,12 +1037,12 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Details Box (FirstCry Layout) */}
+                    {/* Details Box (Top Offers Layout) */}
                     <div className="p-3.5 sm:p-4 flex flex-col flex-grow justify-between text-left">
                       <div>
                         {/* Brand Label */}
                         <p className="text-[11px] font-black uppercase tracking-wider text-[#FF5B37] truncate">
-                          {item.brand || 'BABYHUG by XAPIC'}
+                          {item.brand || 'XAPIC KIDS'}
                         </p>
 
                         {/* Title */}
@@ -1060,7 +1067,7 @@ export default function App() {
                           </span>
                         </div>
 
-                        {/* FirstCry Club Price Pill */}
+                        {/* XAPIC Club Price Pill */}
                         <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#B45309] bg-[#FFF3D6] border border-[#FDE68A] px-2 py-0.5 rounded-md w-fit">
                           <Crown className="w-3 h-3 fill-current" />
                           <span>Club Price: ₹{Math.round(item.price * 0.95)}</span>
@@ -1318,9 +1325,9 @@ export default function App() {
         </div>
       </div>
 
-      {/* 6. Flipkart / FirstCry Style Product Detail Modal with Specifications & Reviews */}
+      {/* 6. XAPIC Product Detail Modal with Specifications & Reviews */}
       {quickViewProduct && (
-        <FlipkartProductModal
+        <XapicProductModal
           product={quickViewProduct}
           isOpen={Boolean(quickViewProduct)}
           onClose={closeQuickView}
@@ -1332,16 +1339,16 @@ export default function App() {
         />
       )}
 
-      {/* 6B. FirstCry Club VIP Membership Modal */}
-      <FirstCryClubModal
+      {/* 6B. XAPIC Club VIP Membership Modal */}
+      <XapicClubModal
         isOpen={isClubModalOpen}
         onClose={() => setIsClubModalOpen(false)}
         onApplyClubCoupon={activateClubMembership}
         isClubActive={isClubMember}
       />
 
-      {/* 6C. FirstCry Delivery Location / Pincode Modal */}
-      <FirstCryPincodeModal
+      {/* 6C. XAPIC Delivery Location / Pincode Modal */}
+      <XapicPincodeModal
         isOpen={isPincodeModalOpen}
         onClose={() => setIsPincodeModalOpen(false)}
         currentPincode={userLocation.pincode}
@@ -1687,7 +1694,7 @@ export default function App() {
         </div>
       )}
 
-      {/* 9. FirstCry Trust Assurance Strip & Editorial Footer */}
+      {/* 9. XAPIC Trust Assurance Strip & Editorial Footer */}
       <div className="w-full bg-[#FFFDF6] border-y-2 border-[#FFD200] py-6 px-4 sm:px-8 lg:px-12 xl:px-16 mt-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
           <div className="flex items-center gap-3">
@@ -1725,7 +1732,7 @@ export default function App() {
               <Crown className="w-5 h-5 fill-current" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-stone-900">FirstCry Club VIP</h4>
+              <h4 className="text-xs font-bold text-stone-900">XAPIC Club VIP</h4>
               <p className="text-[11px] text-stone-500">Extra 10% off + Zero shipping</p>
             </div>
           </div>

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { MapPin, X, Check, Truck, Zap } from 'lucide-react';
+import { MapPin, X, Check, Truck } from 'lucide-react';
 import { checkDeliveryPincode, DeliveryCheckResult } from '../data/productEnricher';
 
-interface FirstCryPincodeModalProps {
+interface XapicPincodeModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentPincode: string;
@@ -10,7 +10,7 @@ interface FirstCryPincodeModalProps {
   onSelectLocation: (pincode: string, city: string) => void;
 }
 
-export const FirstCryPincodeModal: React.FC<FirstCryPincodeModalProps> = ({
+export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
   isOpen,
   onClose,
   currentPincode,
@@ -114,7 +114,7 @@ export const FirstCryPincodeModal: React.FC<FirstCryPincodeModalProps> = ({
               ) : (
                 <div>
                   <p className="font-bold">Standard delivery available to {result.city}</p>
-                  <p className="text-[11px] text-stone-600 mt-0.5">3-5 working days via BlueDart Surface &bull; Tiruppur Central Hub.</p>
+                  <p className="text-[11px] text-stone-600 mt-0.5">3-5 working days via BlueDart &bull; Tiruppur Central Hub.</p>
                 </div>
               )}
             </div>
@@ -154,7 +154,7 @@ export const FirstCryPincodeModal: React.FC<FirstCryPincodeModalProps> = ({
 
           <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
             <span>Direct Dispatch from Tiruppur Mill Hub</span>
-            <span className="text-emerald-700 font-bold">100% Skin Safe</span>
+            <span className="text-emerald-700 font-bold">100% Skin Safe Guarantee</span>
           </div>
         </div>
 

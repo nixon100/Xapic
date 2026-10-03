@@ -9,18 +9,16 @@ import {
   ArrowRight, 
   Gift, 
   ShieldCheck, 
-  Zap, 
   ShoppingBag, 
   Star,
   Crown,
   Percent,
   Sparkles,
-  HeartHandshake,
   Truck
 } from 'lucide-react';
 import { Product } from '../types';
 
-interface FirstCryKidsBannersProps {
+interface XapicOffersBannersProps {
   onSelectCategory: (category: 'all' | 'boys' | 'girls') => void;
   onSelectSize: (size: string) => void;
   onFilterTag: (tag: string) => void;
@@ -30,7 +28,7 @@ interface FirstCryKidsBannersProps {
   onOpenClubModal?: () => void;
 }
 
-export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
+export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
   onSelectCategory,
   onSelectSize,
   onFilterTag,
@@ -43,7 +41,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
   const [isCopied, setIsCopied] = useState(false);
   const ageScrollRef = useRef<HTMLDivElement>(null);
 
-  // Countdown timer for FirstCry Deal of the Day (Hours, Mins, Secs)
+  // Countdown timer for Top Offer Deal of the Day (Hours, Mins, Secs)
   const [timeLeft, setTimeLeft] = useState({ hours: 4, minutes: 28, seconds: 45 });
 
   useEffect(() => {
@@ -58,24 +56,24 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
     return () => clearInterval(timer);
   }, []);
 
-  // 5 FirstCry Signature Banners
+  // Top Offers Curated Promotional Slides
   const heroSlides = [
     {
       id: 'slide-sweatshirt',
       tabLabel: '🧸 Sweatshirt Deal ₹367',
-      badge: '🔥 FIRSTCRY SPECIAL SPOTLIGHT DEAL',
-      title: 'FLYIND GRAPHIC FLEECE SWEATSHIRTS',
-      subtitle: '260 GSM combed cotton fleece with crack-proof graphic art & warm ribbed cuffs',
+      badge: '🔥 XAPIC MEGA TOP OFFER',
+      title: 'FLEECE GRAPHIC STREET SWEATSHIRTS',
+      subtitle: '260 GSM combed cotton fleece with crack-proof typography art & snug ribbed cuffs',
       priceTag: '₹367',
       oldPrice: 'MRP ₹1,999',
       discount: '81% OFF',
       clubPrice: '₹349',
       rating: '4.8 ★ (1,420+ Ratings)',
-      ctaText: 'Grab Deal at ₹367',
+      ctaText: 'Grab Offer at ₹367',
       stickers: [
-        { text: '🧸 Super Soft Fleece', color: 'bg-[#FF5B37] text-white' },
+        { text: '🧸 Peach Fleece Interior', color: 'bg-[#FF5B37] text-white' },
         { text: '👑 Club Price: ₹349', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
-        { text: '⚡ 81% OFF Mega Saver', color: 'bg-[#FFD200] text-stone-900 font-extrabold' }
+        { text: '⚡ 81% OFF Mill Direct', color: 'bg-[#FFD200] text-stone-900 font-extrabold' }
       ],
       action: () => {
         if (featuredProduct) {
@@ -90,9 +88,32 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
       buttonBg: 'bg-[#FF5B37] hover:bg-[#E04826] shadow-[#FF5B37]/25'
     },
     {
+      id: 'slide-festive',
+      tabLabel: '👑 Festive Twirl & Kurtas',
+      badge: '✨ DIWALI & CELEBRATION TOP OFFER',
+      title: 'FESTIVE TWIRL FROCKS & SILK KURTAS',
+      subtitle: 'Hand-smocked muslin dresses, broderie lace frocks & heritage mandarin collar kurta sets',
+      priceTag: 'From ₹899',
+      oldPrice: 'MRP ₹1,799',
+      discount: '50% OFF',
+      clubPrice: '₹849',
+      rating: '4.9 ★ (2,100+ Twirls)',
+      ctaText: 'Shop Festive Offers',
+      stickers: [
+        { text: '👑 360° Twirl Flare', color: 'bg-purple-600 text-white' },
+        { text: '👑 Club Price: ₹849', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
+        { text: '🪡 Pure Zari Handwork', color: 'bg-[#FFD200] text-stone-900 font-bold' }
+      ],
+      action: () => onFilterTag('Festive'),
+      image: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=1200&auto=format&fit=crop',
+      bgGradient: 'from-[#FDF4FF] via-[#FAF5FF] to-[#FFF1F2]',
+      accentColor: 'text-purple-700',
+      buttonBg: 'bg-purple-700 hover:bg-purple-800 shadow-purple-200'
+    },
+    {
       id: 'slide-organic',
       tabLabel: '🍼 Baby & 100% Organic',
-      badge: '🌱 100% GOTS CERTIFIED ORGANIC COTTON',
+      badge: '🌱 100% GOTS ORGANIC COTTON',
       title: 'TIRUPPUR BABY CLOUD ESSENTIALS',
       subtitle: 'Zero-itch tagless rompers, camp collar tees & breezy linen shorts for delicate skin',
       priceTag: 'Under ₹599',
@@ -113,32 +134,9 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
       buttonBg: 'bg-emerald-700 hover:bg-emerald-800 shadow-emerald-200'
     },
     {
-      id: 'slide-festive',
-      tabLabel: '👑 Festive Twirl & Kurtas',
-      badge: '✨ DIWALI & WEDDING DHAMAKA',
-      title: 'ROYAL TWIRL FROCKS & SILK KURTAS',
-      subtitle: 'Hand-smocked muslin dresses, broderie lace frocks & heritage mandarin collar kurta sets',
-      priceTag: 'From ₹899',
-      oldPrice: 'MRP ₹1,799',
-      discount: '50% OFF',
-      clubPrice: '₹849',
-      rating: '4.9 ★ (2,100+ Twirls)',
-      ctaText: 'Shop Festive Ready',
-      stickers: [
-        { text: '👑 360° Twirl Flare', color: 'bg-purple-600 text-white' },
-        { text: '👑 Club Price: ₹849', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
-        { text: '🪡 Pure Zari Handwork', color: 'bg-[#FFD200] text-stone-900 font-bold' }
-      ],
-      action: () => onFilterTag('Festive'),
-      image: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FDF4FF] via-[#FAF5FF] to-[#FFF1F2]',
-      accentColor: 'text-purple-700',
-      buttonBg: 'bg-purple-700 hover:bg-purple-800 shadow-purple-200'
-    },
-    {
       id: 'slide-boys',
-      tabLabel: '🚀 Boys Urban Streetwear',
-      badge: '🚀 SUPERSTAR BOYS CASUALS',
+      tabLabel: '🚀 Boys Active Champs',
+      badge: '🚀 SUPERSTAR BOYS TOP OFFERS',
       title: 'COOL HOODIES, POLOS & PLAY CARGOS',
       subtitle: 'Reinforced knee stitches, deep utility pockets & 240 GSM heavy twill built for unhindered play',
       priceTag: 'Combos from ₹599',
@@ -146,7 +144,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
       discount: 'BUY 2 SAVE 15%',
       clubPrice: '₹549',
       rating: '4.8 ★ (1,150+ Ratings)',
-      ctaText: 'Shop Boys Collection',
+      ctaText: 'Shop Boys Offers',
       stickers: [
         { text: '🛹 Skater Approved', color: 'bg-blue-600 text-white' },
         { text: '👑 Club Price: ₹549', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
@@ -192,9 +190,9 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
   }, [heroSlides.length]);
 
   const copyCouponCode = () => {
-    navigator.clipboard?.writeText('FIRSTCRY10');
+    navigator.clipboard?.writeText('DWL40');
     setIsCopied(true);
-    onShowToast('Coupon code FIRSTCRY10 copied! Extra 10% Off applied.');
+    onShowToast('Coupon code DWL40 copied! Festive 40% offer applied.');
     setTimeout(() => setIsCopied(false), 2500);
   };
 
@@ -205,7 +203,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
     }
   };
 
-  // FirstCry "Shop By Age" Circular Avatars
+  // Age Selector Avatars
   const ageCategories = [
     {
       id: 'age-0',
@@ -295,9 +293,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
   return (
     <div className="w-full space-y-5 sm:space-y-7">
       
-      {/* ========================================================
-          1. FIRSTCRY CLUB VIP MEMBERSHIP HIGHLIGHT STRIP
-          ======================================================== */}
+      {/* 1. XAPIC CLUB VIP MEMBERSHIP STRIP */}
       <div className="w-full bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFFBEB] border-y border-[#FDE68A] px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
@@ -305,7 +301,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
               <Crown className="w-3.5 h-3.5 fill-current" />
             </span>
             <span className="font-bold text-[#92400E]">
-              FIRSTCRY CLUB VIP:
+              XAPIC CLUB VIP:
             </span>
             <span className="text-stone-800">
               Save extra 5-10% on every garment + FREE express delivery on all orders!
@@ -314,22 +310,20 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
 
           <div className="flex items-center gap-3">
             <button
-              onClick={onOpenClubModal || (() => onShowToast('FirstCry Club Membership active! Extra 10% coupon applied.'))}
+              onClick={onOpenClubModal || (() => onShowToast('XAPIC Club VIP activated! Extra 10% coupon applied.'))}
               className="px-3 py-1 bg-[#D97706] hover:bg-[#B45309] text-white font-extrabold text-[11px] rounded-full uppercase tracking-wider transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
             >
               <Crown className="w-3 h-3" />
               <span>Explore Club Perks</span>
             </button>
             <span className="text-[11px] font-mono text-stone-600 hidden md:inline">
-              Use Coupon: <strong className="text-stone-900 bg-white px-1.5 py-0.5 rounded border border-amber-300">FIRSTCRY10</strong>
+              Use Coupon: <strong className="text-stone-900 bg-white px-1.5 py-0.5 rounded border border-amber-300">DWL40</strong>
             </span>
           </div>
         </div>
       </div>
 
-      {/* ========================================================
-          2. FIRSTCRY QUICK CATEGORY PILLS STRIP
-          ======================================================== */}
+      {/* 2. TOP OFFERS QUICK CATEGORY PILLS STRIP */}
       <div className="w-full bg-white/95 border-b border-stone-200/90 backdrop-blur-md px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 justify-start md:justify-center">
           {heroSlides.map((slide, idx) => (
@@ -351,9 +345,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
         </div>
       </div>
 
-      {/* ========================================================
-          3. FIRSTCRY TRUE EDGE-TO-EDGE HERO PROMOTIONAL BANNER
-          ======================================================== */}
+      {/* 3. HERO PROMOTIONAL BANNER */}
       <div className="relative w-full overflow-hidden group shadow-2xs">
         <div 
           className={`w-full transition-all duration-700 bg-gradient-to-r ${currentHero.bgGradient} px-4 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-12 md:py-16`}
@@ -385,7 +377,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
                 {currentHero.subtitle}
               </p>
 
-              {/* Price & FirstCry Club Spotlight */}
+              {/* Price & Club Spotlight */}
               <div className="flex flex-wrap items-baseline gap-3 pt-1">
                 <span className="font-mono text-3xl sm:text-4xl font-extrabold text-stone-950">
                   {currentHero.priceTag}
@@ -397,7 +389,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
                   {currentHero.discount}
                 </span>
                 
-                {/* FirstCry Club Price Pill */}
+                {/* Club Price Pill */}
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FFF3D6] border border-[#FDE68A] text-xs font-bold text-[#B45309] shadow-2xs">
                   <Crown className="w-3.5 h-3.5 fill-current" />
                   <span>Club Price: <strong>{currentHero.clubPrice}</strong></span>
@@ -433,11 +425,11 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
                   }}
                   className="px-6 py-3.5 bg-white hover:bg-stone-50 text-stone-900 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider border-2 border-stone-300 hover:border-stone-900 transition-all shadow-2xs cursor-pointer"
                 >
-                  Browse All Categories
+                  Browse Top Offers
                 </button>
               </div>
 
-              {/* FirstCry Trust Row */}
+              {/* Trust Row */}
               <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-stone-600 font-medium">
                 <span className="flex items-center gap-1.5 text-emerald-800">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" /> 100% Cotton Mill Direct
@@ -471,7 +463,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
                 {/* Floating Bottom Card */}
                 <div className="absolute bottom-4 left-4 right-4 p-3.5 bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200/80 shadow-lg flex items-center justify-between">
                   <div className="text-left">
-                    <p className="text-[10px] uppercase font-bold text-[#FF5B37]">FirstCry Quality Assured</p>
+                    <p className="text-[10px] uppercase font-bold text-[#FF5B37]">XAPIC Quality Assured</p>
                     <p className="text-xs font-black text-stone-900">Pre-Shrunk Bio-Washed Cotton</p>
                   </div>
                   <button
@@ -520,9 +512,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
         </div>
       </div>
 
-      {/* ========================================================
-          4. FIRSTCRY DEAL OF THE DAY TICKER & COUPON RIBBON
-          ======================================================== */}
+      {/* 4. TOP OFFER DEAL OF THE DAY TICKER & COUPON RIBBON */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FFF3D6] via-[#FFE8D6] to-[#FFEBE6] border-2 border-[#FFD200] rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
           
@@ -533,7 +523,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-stone-950 uppercase tracking-wide">
-                <span>FirstCry Deal of the Day</span>
+                <span>Top Offer Deal of the Day</span>
                 <span className="px-1.5 py-0.5 rounded bg-[#FF5B37] text-white text-[10px] animate-pulse">LIVE NOW</span>
               </div>
               <div className="flex items-center gap-1.5 mt-0.5 text-xs font-mono text-stone-800">
@@ -553,7 +543,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             </div>
           </div>
 
-          {/* Center Deal Spotlight: FLYIND Sweatshirt Special @ ₹367 */}
+          {/* Center Deal Spotlight */}
           {featuredProduct && (
             <div 
               onClick={() => onOpenProductModal(featuredProduct)}
@@ -567,7 +557,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
               <div className="text-left text-xs">
                 <span className="font-extrabold text-[#FF5B37] uppercase text-[10px] flex items-center gap-1">
                   <Flame className="w-3 h-3 fill-current" />
-                  <span>FIRSTCRY MEGA TOP SELLER</span>
+                  <span>XAPIC BESTSELLER OFFER</span>
                 </span>
                 <span className="font-bold text-stone-900 line-clamp-1">{featuredProduct.title}</span>
                 <div className="flex items-center gap-1.5 mt-0.5">
@@ -585,8 +575,8 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             <div className="bg-white border-2 border-dashed border-[#FF5B37] px-3.5 py-1.5 rounded-xl flex items-center gap-2 shadow-2xs">
               <Gift className="w-4 h-4 text-[#FF5B37] shrink-0" />
               <div className="text-left">
-                <span className="text-[10px] text-stone-500 font-bold block uppercase">Extra 10% Coupon:</span>
-                <span className="font-mono font-extrabold text-xs text-[#FF5B37] tracking-wider">FIRSTCRY10</span>
+                <span className="text-[10px] text-stone-500 font-bold block uppercase">Festive Coupon Code:</span>
+                <span className="font-mono font-extrabold text-xs text-[#FF5B37] tracking-wider">DWL40</span>
               </div>
             </div>
             <button
@@ -610,16 +600,14 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
         </div>
       </div>
 
-      {/* ========================================================
-          5. FIRSTCRY "SHOP BY AGE & CATEGORIES" CIRCULAR CAROUSEL
-          ======================================================== */}
+      {/* 5. SHOP BY AGE & CATEGORIES CIRCULAR CAROUSEL */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-stone-900 flex items-center gap-2">
               <span>EXPLORE BY AGE & CATEGORIES</span>
               <span className="text-xs font-bold text-[#FF5B37] bg-orange-50 px-2.5 py-0.5 rounded-full font-sans border border-orange-200">
-                FirstCry Precision Sizing
+                Accurate Age Sizing
               </span>
             </h2>
             <p className="text-xs text-stone-500 mt-0.5">Quickly find the perfect fit for newborn babies up to 14 years</p>
@@ -684,9 +672,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
         </div>
       </div>
 
-      {/* ========================================================
-          6. FIRSTCRY CURATED BOUTIQUES & CATEGORY TILES
-          ======================================================== */}
+      {/* 6. TOP OFFER BOUTIQUES & CATEGORY TILES */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
           
@@ -699,7 +685,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] border-2 border-blue-200 hover:border-blue-400 transition-all hover:shadow-lg cursor-pointer group text-left"
           >
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🚀 Boys Boutique
+              🚀 Boys Offers
             </span>
             <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-blue-700 transition-colors">
               Active Champs
@@ -728,7 +714,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#FFF1F2] to-[#FFE4E6] border-2 border-pink-200 hover:border-pink-400 transition-all hover:shadow-lg cursor-pointer group text-left"
           >
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-pink-800 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🌸 Girls Boutique
+              🌸 Girls Offers
             </span>
             <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-rose-700 transition-colors">
               Twirl & Blossom
@@ -748,7 +734,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             </div>
           </div>
 
-          {/* Tile 3: FLYIND Sweatshirt Special ₹367 */}
+          {/* Tile 3: Sweatshirt Special ₹367 */}
           <div 
             onClick={() => {
               if (featuredProduct) {
@@ -760,7 +746,7 @@ export const FirstCryKidsBanners: React.FC<FirstCryKidsBannersProps> = ({
             className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7] border-2 border-[#FFD200] hover:border-amber-400 transition-all hover:shadow-lg cursor-pointer group text-left"
           >
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-900 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🔥 Special ₹367 Deal
+              🔥 Special ₹367 Offer
             </span>
             <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-amber-800 transition-colors">
               Warm Sweatshirts

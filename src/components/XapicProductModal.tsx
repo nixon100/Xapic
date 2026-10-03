@@ -28,10 +28,11 @@ import {
   Info,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft
+  ArrowLeft,
+  Crown
 } from 'lucide-react';
 
-interface FlipkartProductModalProps {
+interface XapicProductModalProps {
   product: Product;
   isOpen: boolean;
   onClose: () => void;
@@ -42,7 +43,7 @@ interface FlipkartProductModalProps {
   onShowToast: (msg: string, isSuccess?: boolean) => void;
 }
 
-export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
+export const XapicProductModal: React.FC<XapicProductModalProps> = ({
   product: rawProduct,
   isOpen,
   onClose,
@@ -132,7 +133,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
 
     const createdReview: ProductReview = {
       id: `user-rev-${Date.now()}`,
-      author: newReviewAuthor.trim() || 'Verified Customer',
+      author: newReviewAuthor.trim() || 'Verified Parent',
       location: newReviewCity.trim() ? `${newReviewCity.trim()}, India` : 'Verified Buyer, India',
       rating: newRating,
       date: 'Just now',
@@ -150,7 +151,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
     setNewReviewComment('');
     setNewReviewAuthor('');
     setNewReviewCity('');
-    onShowToast('Thank you! Your verified review has been published');
+    onShowToast('Thank you! Your review has been submitted.');
   };
 
   // Filtered reviews
@@ -166,27 +167,25 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-white flex flex-col w-full h-full min-h-screen animate-in fade-in duration-200">
       
-      {/* ========================================================
-          1. STICKY TOP APP BAR (EDGE-TO-EDGE)
-          ======================================================== */}
+      {/* 1. STICKY TOP APP BAR */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 px-4 sm:px-8 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="flex items-center gap-1.5 text-xs font-bold text-stone-800 hover:text-rose-600 p-2 -ml-2 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-bold text-stone-800 hover:text-[#FF5B37] p-2 -ml-2 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
             aria-label="Back to Store"
           >
             <ArrowLeft className="w-5 h-5" />
-            <span className="hidden sm:inline">Back to Collection</span>
+            <span className="hidden sm:inline">Back to Top Offers</span>
           </button>
 
           <div className="h-4 w-px bg-stone-200 hidden sm:block" />
 
           {/* Breadcrumbs */}
           <div className="flex items-center gap-1.5 text-xs text-stone-500 overflow-hidden text-ellipsis whitespace-nowrap max-w-[180px] sm:max-w-md">
-            <span>Home</span>
+            <span>XAPIC</span>
             <span>/</span>
-            <span>Kids Wear</span>
+            <span>Top Offers</span>
             <span>/</span>
             <span className="font-semibold text-stone-900 truncate">{product.title}</span>
           </div>
@@ -210,12 +209,12 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
             onClick={() => onToggleWishlist(product.id)}
             className={`p-2 rounded-full transition-colors cursor-pointer ${
               isWishlisted 
-                ? 'text-rose-600 bg-rose-50' 
-                : 'text-stone-600 hover:text-rose-600 hover:bg-stone-100'
+                ? 'text-[#FF5B37] bg-orange-50' 
+                : 'text-stone-600 hover:text-[#FF5B37] hover:bg-stone-100'
             }`}
-            title={isWishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}
+            title={isWishlisted ? 'Saved in Shortlist' : 'Add to Shortlist'}
           >
-            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current text-[#FF5B37]' : ''}`} />
           </button>
 
           {/* Close X button */}
@@ -229,15 +228,11 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
         </div>
       </header>
 
-      {/* ========================================================
-          2. MAIN PRODUCT CONTENT (FULL-BLEED / EDGE-TO-EDGE)
-          ======================================================== */}
+      {/* 2. MAIN PRODUCT CONTENT */}
       <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-4 sm:py-8 pb-32">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           
-          {/* ========================================================
-              LEFT COLUMN: Full-Bleed Multi-Image Gallery (5 cols)
-              ======================================================== */}
+          {/* LEFT COLUMN: Gallery */}
           <div className="lg:col-span-6 flex flex-col space-y-4">
             
             {/* Big Main Image */}
@@ -251,23 +246,23 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
 
               {/* Badges on Image */}
               <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                <span className="bg-stone-900 text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
+                <span className="bg-[#FF5B37] text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
                   {product.tag}
                 </span>
-                {discountPercent > 50 && (
-                  <span className="bg-[#E11D48] text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
+                {discountPercent > 40 && (
+                  <span className="bg-[#FFD200] text-stone-950 text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
                     {discountPercent}% OFF
                   </span>
                 )}
               </div>
 
-              {/* Floating Myntra-style Rating Tag on Image */}
+              {/* Rating Tag on Image */}
               <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-lg text-xs font-bold text-stone-900 shadow-sm flex items-center gap-1.5 border border-stone-200">
                 <span>{product.rating}</span>
-                <Star className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600" />
+                <Star className="w-3.5 h-3.5 text-[#FFB300] fill-[#FFB300]" />
                 <span className="text-stone-300">|</span>
                 <span className="text-stone-500 font-normal">
-                  {product.reviewsCount.toLocaleString()} Ratings
+                  {product.reviewsCount.toLocaleString()} Verified Ratings
                 </span>
               </div>
 
@@ -309,7 +304,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                   onClick={() => setSelectedImageIndex(idx)}
                   className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                     selectedImageIndex === idx 
-                      ? 'border-indigo-600 shadow-sm scale-102 ring-2 ring-indigo-100' 
+                      ? 'border-[#FF5B37] shadow-sm scale-102 ring-2 ring-orange-100' 
                       : 'border-stone-200 hover:border-stone-400 opacity-80 hover:opacity-100'
                   }`}
                 >
@@ -326,37 +321,35 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
             <div className="p-4 bg-stone-50 border border-stone-200/90 rounded-2xl grid grid-cols-3 gap-2 text-center text-xs text-stone-600">
               <div className="flex flex-col items-center">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 mb-1" />
-                <span className="font-bold text-stone-800">100% Cotton</span>
-                <span className="text-[11px] text-stone-400">Authentic Mill Direct</span>
+                <span className="font-bold text-stone-800">100% Combed Cotton</span>
+                <span className="text-[11px] text-stone-400">Tiruppur Mill Direct</span>
               </div>
               <div className="flex flex-col items-center border-x border-stone-200 px-1">
-                <RotateCcw className="w-4 h-4 text-indigo-600 mb-1" />
-                <span className="font-bold text-stone-800">7 Days Return</span>
-                <span className="text-[11px] text-stone-400">Hassle-free Exchange</span>
+                <RotateCcw className="w-4 h-4 text-[#FF5B37] mb-1" />
+                <span className="font-bold text-stone-800">15 Days Return</span>
+                <span className="text-[11px] text-stone-400">Free Doorstep Pickup</span>
               </div>
               <div className="flex flex-col items-center">
                 <Truck className="w-4 h-4 text-amber-600 mb-1" />
                 <span className="font-bold text-stone-800">COD Available</span>
-                <span className="text-[11px] text-stone-400">Doorstep Verification</span>
+                <span className="text-[11px] text-stone-400">19,000+ PIN Codes</span>
               </div>
             </div>
 
           </div>
 
-          {/* ========================================================
-              RIGHT COLUMN: Product Story, Pricing, Delivery, Specs, Reviews (6 cols)
-              ======================================================== */}
-          <div className="lg:col-span-6 flex flex-col space-y-6">
+          {/* RIGHT COLUMN: Product Story, Pricing, Delivery, Specs, Reviews */}
+          <div className="lg:col-span-6 flex flex-col space-y-6 text-left">
             
             {/* Brand & Title */}
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">
-                <span>{product.brand || 'FLYIND by XAPIC'}</span>
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF5B37] mb-1">
+                <span>{product.brand || 'XAPIC KIDS'}</span>
                 <span className="text-stone-300">&bull;</span>
                 <span className="text-stone-500 font-medium">Tiruppur Knitwear Direct</span>
               </div>
               
-              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-stone-900 font-extrabold leading-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl text-stone-900 font-extrabold leading-tight">
                 {product.title}
               </h1>
 
@@ -370,31 +363,38 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                   {product.reviewsCount.toLocaleString()} Ratings & {product.reviews?.length || 418} Reviews
                 </span>
                 <span className="text-stone-300">&bull;</span>
-                <div className="flex items-center gap-1 text-[#2874f0] font-bold">
-                  <CheckCircle2 className="w-4 h-4 fill-[#2874f0] text-white" />
-                  <span className="italic">XAPIC Assured</span>
+                <div className="flex items-center gap-1 text-emerald-700 font-bold">
+                  <CheckCircle2 className="w-4 h-4 fill-emerald-700 text-white" />
+                  <span>XAPIC Certified Quality</span>
                 </div>
               </div>
             </div>
 
             {/* Price Box */}
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-stone-50 to-amber-50/40 rounded-2xl border border-stone-200">
-              <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-1">
-                Special Direct Factory Price
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FFFDF8] via-[#FFF9EB] to-[#FFF3D6]/70 rounded-2xl border border-amber-200">
+              <div className="text-[11px] font-bold text-[#FF5B37] uppercase tracking-wider mb-1">
+                Special Direct Factory Offer
               </div>
-              <div className="flex items-baseline gap-3">
+              <div className="flex items-baseline gap-3 flex-wrap">
                 <span className="text-3xl sm:text-4xl font-mono font-extrabold text-stone-900">
                   ₹{product.price}
                 </span>
                 <span className="text-base font-mono text-stone-400 line-through">
                   ₹{product.originalPrice}
                 </span>
-                <span className="text-base font-bold text-[#E11D48]">
-                  {discountPercent}% OFF
+                <span className="text-base font-black text-[#FF5B37]">
+                  ({discountPercent}% OFF)
                 </span>
               </div>
-              <p className="text-xs text-stone-500 mt-1">
-                Inclusive of all taxes &bull; Tiruppur mill direct dispatch: <strong className="text-emerald-700">Free</strong>
+
+              {/* Club Price Pill */}
+              <div className="mt-2.5 inline-flex items-center gap-2 bg-[#FFF3D6] border border-[#FDE68A] text-[#B45309] text-xs font-black px-3 py-1.5 rounded-xl">
+                <Crown className="w-4 h-4 fill-current" />
+                <span>XAPIC Club VIP Price: ₹{Math.round(product.price * 0.95)} (Extra 5% OFF)</span>
+              </div>
+
+              <p className="text-xs text-stone-500 mt-2">
+                Inclusive of all taxes &bull; Factory direct dispatch from Tiruppur: <strong className="text-emerald-700">Free Express Delivery</strong>
               </p>
             </div>
 
@@ -402,20 +402,20 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
             <div className="space-y-2">
               <div className="text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
                 <Tag className="w-4 h-4 text-emerald-600" />
-                <span>Available Offers</span>
+                <span>Applicable Coupon & Offers</span>
               </div>
               <div className="space-y-1.5 text-xs text-stone-600">
                 <div className="flex items-start gap-2">
-                  <span className="font-bold text-emerald-700 shrink-0">Bank Offer:</span>
-                  <span>5% Unlimited Cashback on Axis Bank Credit Card & Instant UPI.</span>
+                  <span className="font-bold text-[#FF5B37] shrink-0">Coupon DWL40:</span>
+                  <span>Extra festive combo savings on multi-item orders.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="font-bold text-emerald-700 shrink-0">Special Coupon:</span>
-                  <span>Flat 10% Extra Discount with code <strong className="font-mono bg-stone-100 text-stone-900 px-1 py-0.5 rounded">XAPIC10</strong>.</span>
+                  <span className="font-bold text-[#FF5B37] shrink-0">Code XAPIC10:</span>
+                  <span>Flat 10% Extra Discount on your first order.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="font-bold text-emerald-700 shrink-0">Partner Benefit:</span>
-                  <span>Direct Tiruppur cluster dispatch guarantees zero middleman cost.</span>
+                  <span className="font-bold text-emerald-700 shrink-0">Direct Mill Benefit:</span>
+                  <span>Direct Tiruppur cluster dispatch guarantees pure organic combed yarn.</span>
                 </div>
               </div>
             </div>
@@ -427,7 +427,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                   <span className="text-xs font-bold uppercase tracking-wider text-stone-800">
                     Color: <strong className="text-stone-900 normal-case">{selectedColor}</strong>
                   </span>
-                  <span className="text-[11px] text-stone-400">{product.colors.length} shades</span>
+                  <span className="text-[11px] text-stone-400">{product.colors.length} shades available</span>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
                   {product.colors.map(col => (
@@ -437,8 +437,8 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                       onClick={() => setSelectedColor(col.name)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition-all cursor-pointer ${
                         selectedColor === col.name
-                          ? 'border-indigo-600 bg-indigo-50/70 text-indigo-950 font-bold shadow-2xs'
-                          : 'border-stone-200 text-stone-700 hover:border-stone-400'
+                          ? 'border-[#FF5B37] bg-orange-50/70 text-stone-900 font-bold shadow-2xs'
+                          : 'border-stone-200 text-stone-700 hover:border-stone-400 bg-white'
                       }`}
                     >
                       <span 
@@ -456,12 +456,12 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-stone-800">
-                  Select Size / Age:
+                  Select Age / Size:
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsSizeChartOpen(true)}
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="text-xs font-bold text-[#FF5B37] hover:text-[#E04826] flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Ruler className="w-3.5 h-3.5" />
                   <span>Size Chart & Guide</span>
@@ -476,7 +476,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                     onClick={() => setSelectedSize(s)}
                     className={`text-xs px-4 py-2 border rounded-xl font-bold transition-all cursor-pointer ${
                       selectedSize === s
-                        ? 'border-stone-900 bg-stone-900 text-white shadow-sm'
+                        ? 'border-[#FF5B37] bg-[#FF5B37] text-white shadow-sm'
                         : 'border-stone-200 text-stone-700 hover:border-stone-900 bg-white'
                     }`}
                   >
@@ -485,8 +485,8 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                 ))}
               </div>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-700 font-medium">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Hurry! Only 4 units left in <strong>{selectedSize}</strong> at Tiruppur Hub</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                <span>Ready for instant dispatch in size <strong>{selectedSize}</strong> from Tiruppur Hub</span>
               </div>
             </div>
 
@@ -494,7 +494,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
             <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200">
               <span className="text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center gap-1.5 mb-2">
                 <Truck className="w-4 h-4 text-stone-700" />
-                <span>Delivery & Service Check</span>
+                <span>Check Delivery Date & Pincode</span>
               </span>
 
               <form onSubmit={handleCheckPincode} className="flex gap-2 max-w-sm">
@@ -504,13 +504,13 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                   value={pincodeInput}
                   onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
                   placeholder="Enter 6-digit Pincode"
-                  className="flex-1 text-xs px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:border-stone-900 bg-white font-mono"
+                  className="flex-1 text-xs px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:border-[#FF5B37] bg-white font-mono"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 transition-colors cursor-pointer"
+                  className="px-5 py-2.5 bg-[#FF5B37] hover:bg-[#E04826] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
-                  Check
+                  Verify
                 </button>
               </form>
 
@@ -545,7 +545,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-stone-600">
                   {product.highlights.map((h, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-stone-400 mt-1.5 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF5B37] mt-1.5 shrink-0" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -563,14 +563,14 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
               </p>
             </div>
 
-            {/* Specifications Table (Flipkart 2-Column Structure) */}
+            {/* Specifications Table */}
             {product.specs && product.specs.length > 0 && (
               <div className="border-t border-stone-200 pt-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold uppercase tracking-wider text-stone-900">
-                    Specifications
+                    Product Specifications
                   </h3>
-                  <span className="text-[11px] text-stone-400">Factory Certified</span>
+                  <span className="text-[11px] text-stone-400">Tiruppur Mill Certified</span>
                 </div>
 
                 <div className="space-y-4">
@@ -602,10 +602,10 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-lg font-bold text-stone-900">
-                    Ratings & Customer Reviews
+                    Customer Ratings & Reviews
                   </h3>
                   <p className="text-xs text-stone-500">
-                    From certified parents across India
+                    Feedback from verified parents across India
                   </p>
                 </div>
 
@@ -626,13 +626,13 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                     <span className="text-4xl font-extrabold text-stone-900 font-mono">
                       {product.rating}
                     </span>
-                    <Star className="w-7 h-7 text-emerald-600 fill-emerald-600" />
+                    <Star className="w-7 h-7 text-[#FFB300] fill-[#FFB300]" />
                   </div>
                   <p className="text-xs text-stone-500 mt-1">
-                    {product.reviewsCount.toLocaleString()} Ratings &bull; {reviewsList.length} Reviews
+                    {product.reviewsCount.toLocaleString()} Ratings &bull; {reviewsList.length} Verified Reviews
                   </p>
                   <span className="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    94% of buyers recommend this style
+                    95% of parents recommend this style
                   </span>
                 </div>
 
@@ -687,7 +687,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                       : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                   }`}
                 >
-                  5 Stars Only
+                  5 Stars
                 </button>
                 <button
                   onClick={() => setReviewFilter('4')}
@@ -743,7 +743,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                             <img
                               key={pIdx}
                               src={photo}
-                              alt="Customer review"
+                              alt="Customer review photo"
                               className="w-16 h-16 object-cover rounded-lg border border-stone-200 shadow-2xs cursor-pointer hover:opacity-90"
                               onClick={() => setSelectedImageIndex(0)}
                             />
@@ -801,19 +801,17 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
         </div>
       </main>
 
-      {/* ========================================================
-          3. STICKY BOTTOM ACTION BAR (EDGE-TO-EDGE FLIPKART & MYNTRA STYLE)
-          ======================================================== */}
+      {/* 3. STICKY BOTTOM ACTION BAR */}
       <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 sm:px-8 lg:px-12 xl:px-16 py-3 shadow-lg">
         <div className="w-full flex items-center justify-between gap-3">
           
           {/* Left mini price summary on desktop */}
-          <div className="hidden sm:flex flex-col">
-            <span className="text-[11px] text-stone-500 font-medium">Special Factory Direct Price</span>
+          <div className="hidden sm:flex flex-col text-left">
+            <span className="text-[11px] text-stone-500 font-medium">Direct Mill Special Offer</span>
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-xl font-bold text-stone-900">₹{product.price}</span>
               <span className="font-mono text-xs text-stone-400 line-through">₹{product.originalPrice}</span>
-              <span className="text-xs font-bold text-emerald-700">({discountPercent}% OFF)</span>
+              <span className="text-xs font-bold text-[#FF5B37]">({discountPercent}% OFF)</span>
             </div>
           </div>
 
@@ -824,7 +822,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                 onAddToCart(product.id, selectedSize, selectedColor);
                 onClose();
               }}
-              className="flex-1 sm:flex-initial py-3.5 px-6 bg-[#ff9f00] hover:bg-[#f39700] text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="flex-1 sm:flex-initial py-3.5 px-6 bg-[#FFD200] hover:bg-[#FFC200] text-stone-950 font-black rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>ADD TO CART</span>
@@ -835,7 +833,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                 onBuyNow(product.id, selectedSize, selectedColor);
                 onClose();
               }}
-              className="flex-1 sm:flex-initial py-3.5 px-7 bg-[#fb641b] hover:bg-[#e85b14] text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="flex-1 sm:flex-initial py-3.5 px-7 bg-[#FF5B37] hover:bg-[#E04826] text-white font-black rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <Zap className="w-4 h-4 fill-current" />
               <span>BUY NOW</span>
@@ -845,17 +843,15 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
         </div>
       </div>
 
-      {/* ==========================================================
-          SIZE CHART MODAL
-          ========================================================== */}
+      {/* SIZE CHART MODAL */}
       {isSizeChartOpen && (
         <div className="fixed inset-0 z-60 overflow-y-auto">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setIsSizeChartOpen(false)} />
           <div className="flex items-center justify-center min-h-screen p-0 sm:p-4">
-            <div className="relative bg-white sm:rounded-2xl max-w-2xl w-full min-h-screen sm:min-h-0 shadow-2xl p-6 border border-stone-200 z-10 space-y-4">
+            <div className="relative bg-white sm:rounded-2xl max-w-2xl w-full min-h-screen sm:min-h-0 shadow-2xl p-6 border border-stone-200 z-10 space-y-4 text-left">
               <div className="flex items-center justify-between border-b border-stone-200 pb-3">
                 <div className="flex items-center gap-2">
-                  <Ruler className="w-5 h-5 text-indigo-600" />
+                  <Ruler className="w-5 h-5 text-[#FF5B37]" />
                   <h3 className="font-serif text-xl font-bold text-stone-900">Garment Size Chart</h3>
                 </div>
                 <button 
@@ -909,7 +905,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                       <tr 
                         key={row.size} 
                         className={`hover:bg-stone-50 transition-colors ${
-                          selectedSize.startsWith(row.size) ? 'bg-indigo-50/60 font-semibold' : ''
+                          selectedSize.startsWith(row.size) ? 'bg-orange-50/60 font-semibold' : ''
                         }`}
                       >
                         <td className="px-3 py-2 font-bold text-stone-900">{row.size}</td>
@@ -925,7 +921,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
               </div>
 
               <div className="p-3 bg-stone-50 rounded-xl text-[11px] text-stone-500 flex items-center gap-2">
-                <Info className="w-4 h-4 text-indigo-600 shrink-0" />
+                <Info className="w-4 h-4 text-[#FF5B37] shrink-0" />
                 <span>Tip: If your child is between sizes, we recommend choosing one size up for a comfortable drape.</span>
               </div>
             </div>
@@ -933,17 +929,15 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
         </div>
       )}
 
-      {/* ==========================================================
-          WRITE REVIEW MODAL
-          ========================================================== */}
+      {/* WRITE REVIEW MODAL */}
       {isWriteReviewOpen && (
         <div className="fixed inset-0 z-60 overflow-y-auto">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setIsWriteReviewOpen(false)} />
           <div className="flex items-center justify-center min-h-screen p-0 sm:p-4">
-            <div className="relative bg-white sm:rounded-2xl max-w-lg w-full min-h-screen sm:min-h-0 shadow-2xl p-6 border border-stone-200 z-10 space-y-4">
+            <div className="relative bg-white sm:rounded-2xl max-w-lg w-full min-h-screen sm:min-h-0 shadow-2xl p-6 border border-stone-200 z-10 space-y-4 text-left">
               <div className="flex items-center justify-between border-b border-stone-200 pb-3">
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-stone-900">Write a Customer Review</h3>
+                  <h3 className="font-serif text-xl font-bold text-stone-900">Write a Parent Review</h3>
                   <p className="text-xs text-stone-500">{product.title}</p>
                 </div>
                 <button 
@@ -970,7 +964,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                         <Star 
                           className={`w-6 h-6 ${
                             star <= newRating 
-                              ? 'text-amber-500 fill-amber-500' 
+                              ? 'text-[#FFB300] fill-[#FFB300]' 
                               : 'text-stone-300'
                           }`} 
                         />
@@ -1014,7 +1008,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                     placeholder="e.g. Super soft fleece! True value for money"
                     value={newReviewTitle}
                     onChange={(e) => setNewReviewTitle(e.target.value)}
-                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-900"
+                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
                   />
                 </div>
 
@@ -1028,7 +1022,7 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                     placeholder="Share your thoughts on the fabric quality, stitching, graphics, and comfort..."
                     value={newReviewComment}
                     onChange={(e) => setNewReviewComment(e.target.value)}
-                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-900"
+                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
                   />
                 </div>
 
@@ -1039,22 +1033,22 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Karthik R."
+                      placeholder="e.g. Anand R."
                       value={newReviewAuthor}
                       onChange={(e) => setNewReviewAuthor(e.target.value)}
-                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-900"
+                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 uppercase mb-1">
-                      City / State
+                      City
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Coimbatore, TN"
+                      placeholder="e.g. Coimbatore"
                       value={newReviewCity}
                       onChange={(e) => setNewReviewCity(e.target.value)}
-                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-900"
+                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
                     />
                   </div>
                 </div>
@@ -1063,13 +1057,13 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsWriteReviewOpen(false)}
-                    className="px-4 py-2 border border-stone-300 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+                    className="px-4 py-2 border border-stone-200 text-stone-600 rounded-xl text-xs hover:bg-stone-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    className="px-5 py-2 bg-[#FF5B37] hover:bg-[#E04826] text-white font-bold rounded-xl text-xs shadow-xs cursor-pointer"
                   >
                     Submit Review
                   </button>
@@ -1080,22 +1074,42 @@ export const FlipkartProductModal: React.FC<FlipkartProductModalProps> = ({
         </div>
       )}
 
-      {/* ==========================================================
-          FULLSCREEN IMAGE LIGHTBOX
-          ========================================================== */}
+      {/* FULLSCREEN LIGHTBOX */}
       {isImageLightboxOpen && (
-        <div className="fixed inset-0 z-70 bg-black/95 flex items-center justify-center p-2 sm:p-4">
-          <button
-            onClick={() => setIsImageLightboxOpen(false)}
-            className="absolute top-4 right-4 text-white p-2.5 rounded-full hover:bg-white/20 cursor-pointer"
-          >
-            <X className="w-6 h-6" />
-          </button>
-          <img
-            src={images[selectedImageIndex] || product.image}
-            alt={product.title}
-            className="max-h-[90vh] max-w-[95vw] object-contain rounded-lg"
-          />
+        <div className="fixed inset-0 z-70 bg-black/95 flex flex-col justify-between p-4">
+          <div className="flex justify-between items-center text-white">
+            <span className="text-xs font-semibold">
+              {product.title} ({selectedImageIndex + 1} of {images.length})
+            </span>
+            <button
+              onClick={() => setIsImageLightboxOpen(false)}
+              className="p-2 text-white hover:text-stone-300 rounded-full cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-center max-h-[80vh]">
+            <img
+              src={images[selectedImageIndex] || product.image}
+              alt="Fullscreen product view"
+              className="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl"
+            />
+          </div>
+
+          <div className="flex justify-center gap-2 overflow-x-auto py-2">
+            {images.map((img, idx) => (
+              <button
+                key={idx}
+                onClick={() => setSelectedImageIndex(idx)}
+                className={`w-12 h-14 rounded-lg overflow-hidden border-2 cursor-pointer ${
+                  selectedImageIndex === idx ? 'border-[#FF5B37]' : 'border-stone-700 opacity-60'
+                }`}
+              >
+                <img src={img} alt="thumbnail" className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
