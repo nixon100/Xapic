@@ -1,8 +1,41 @@
 export type Gender = 'boys' | 'girls';
 
+export interface ProductReview {
+  id: string;
+  author: string;
+  location: string;
+  rating: number;
+  date: string;
+  title: string;
+  comment: string;
+  verifiedBuyer: boolean;
+  helpfulCount: number;
+  unhelpfulCount?: number;
+  images?: string[];
+  sizeBought?: string;
+  fitFeedback?: 'Runs small' | 'True to size' | 'Runs large';
+}
+
+export interface ProductSpecItem {
+  label: string;
+  value: string;
+}
+
+export interface ProductSpecSection {
+  title: string;
+  items: ProductSpecItem[];
+}
+
+export interface ProductColor {
+  name: string;
+  hex: string;
+  image?: string;
+}
+
 export interface Product {
   id: string;
   title: string;
+  brand?: string;
   category: Gender;
   genderLabel: 'Boys' | 'Girls';
   price: number;
@@ -12,7 +45,29 @@ export interface Product {
   rating: number;
   reviewsCount: number;
   image: string;
+  images?: string[];
   description: string;
+  longDescription?: string;
+  highlights?: string[];
+  specs?: ProductSpecSection[];
+  colors?: ProductColor[];
+  reviews?: ProductReview[];
+  ratingsBreakdown?: {
+    5: number;
+    4: number;
+    3: number;
+    2: number;
+    1: number;
+  };
+  featureRatings?: {
+    name: string;
+    score: number;
+  }[];
+  fabric?: string;
+  gsm?: number;
+  sku?: string;
+  inStock?: boolean;
+  stockCount?: number;
 }
 
 export interface CartItem {
@@ -22,6 +77,7 @@ export interface CartItem {
   image: string;
   size: string;
   qty: number;
+  color?: string;
 }
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';

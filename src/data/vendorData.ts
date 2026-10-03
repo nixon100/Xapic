@@ -3,6 +3,7 @@ import { VendorProduct, VendorOrder, PayoutRecord, VendorNotification } from '..
 
 /* Fabric and GSM assignment map for Tiruppur manufacturing */
 const fabricSpecs: Record<string, { fabric: string; gsm: number; costPrice: number }> = {
+  sw1: { fabric: '260 GSM Combed Cotton Fleece with Peach Finish', gsm: 260, costPrice: 155 },
   b1: { fabric: 'European Linen Blend & Coconut Buttons', gsm: 220, costPrice: 380 },
   b2: { fabric: 'Combed Cotton Chino Twill', gsm: 240, costPrice: 290 },
   b3: { fabric: 'Pure Combed Honeycomb Waffle Knit', gsm: 280, costPrice: 420 },

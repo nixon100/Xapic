@@ -2,6 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { products } from './data/products';
 import { Product, CartItem, SortOption, ShippingAddress, PlacedOrder } from './types';
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
+import { FlipkartProductModal } from './components/FlipkartProductModal';
+import { FirstCryKidsBanners } from './components/FirstCryKidsBanners';
+import { FirstCryClubModal } from './components/FirstCryClubModal';
+import { FirstCryPincodeModal } from './components/FirstCryPincodeModal';
+import { Crown, MapPin, Truck, Sparkles, Percent, Heart, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 export default function App() {
   // App Mode: 'partner' (Vendor/Partner Hub) or 'store' (Customer E-Commerce Storefront)
@@ -46,6 +51,19 @@ export default function App() {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+
+  // FirstCry Location & Club Membership States
+  const [isClubModalOpen, setIsClubModalOpen] = useState(false);
+  const [isPincodeModalOpen, setIsPincodeModalOpen] = useState(false);
+  const [userLocation, setUserLocation] = useState({ city: 'Chennai', pincode: '600001' });
+  const [isClubMember, setIsClubMember] = useState(false);
+
+  const activateClubMembership = () => {
+    setIsClubMember(true);
+    setCouponCode('FIRSTCRY10');
+    setDiscountRate(0.10);
+    showToast('🌟 FirstCry Club VIP activated! 10% Extra Discount Applied.');
+  };
 
   // Customer Details for Checkout
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
@@ -100,12 +118,12 @@ export default function App() {
   }, [isMobileMenuOpen, isCartOpen, isCheckoutOpen, quickViewProduct]);
 
   // Cart Operations
-  const quickAddToCart = (productId: string, chosenSize: string) => {
+  const quickAddToCart = (productId: string, chosenSize: string, color?: string) => {
     const product = products.find((p) => p.id === productId);
     if (!product) return;
 
     setCart((prev) => {
-      const idx = prev.findIndex((i) => i.id === productId && i.size === chosenSize);
+      const idx = prev.findIndex((i) => i.id === productId && i.size === chosenSize && (!color || i.color === color));
       if (idx > -1) {
         const next = [...prev];
         next[idx] = { ...next[idx], qty: next[idx].qty + 1 };
@@ -120,13 +138,21 @@ export default function App() {
             image: product.image,
             size: chosenSize,
             qty: 1,
+            color,
           },
         ];
       }
     });
 
-    showToast(`Added ${product.title} (${chosenSize}) to your bag`);
+    showToast(`Added ${product.title} (${chosenSize}${color ? ` - ${color}` : ''}) to your bag`);
     setIsCartOpen(true);
+  };
+
+  const buyNow = (productId: string, chosenSize: string, color?: string) => {
+    quickAddToCart(productId, chosenSize, color);
+    setIsCartOpen(false);
+    setCheckoutStep(1);
+    setIsCheckoutOpen(true);
   };
 
   const changeQuantity = (index: number, delta: number) => {
@@ -301,139 +327,167 @@ export default function App() {
   return (
     <div className="bg-[#FAF8F5] text-[#1C1917] font-sans antialiased selection:bg-[#8C7A6B] selection:text-white flex flex-col min-h-screen">
       
-      {/* 1. Slim Top Announcement Bar */}
-      <div className="bg-[#2E2B2A] text-[#EBE7DF] text-xs font-medium py-2.5 px-4 text-center tracking-wider uppercase flex items-center justify-center gap-3 border-b border-stone-800">
-        <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-        <span>Festive Autumn 2026 Collection &bull; Free express shipping on orders over ₹999 &bull; Direct from Tiruppur Mills</span>
+      {/* 1. FirstCry Top Utility Bar (Location & Club Links) */}
+      <div className="bg-[#FFFDF6] border-b border-amber-200/80 text-stone-700 text-xs py-1.5 px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="flex items-center justify-between gap-4">
+          
+          {/* Left: Location & Tiruppur Mill Direct */}
+          <div className="flex items-center gap-3 text-[11px]">
+            <button
+              onClick={() => setIsPincodeModalOpen(true)}
+              className="flex items-center gap-1.5 hover:text-stone-950 transition-colors font-semibold cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#FF5B37]" />
+              <span>Deliver to: <strong className="text-stone-900">{userLocation.city} - {userLocation.pincode}</strong></span>
+              <span className="text-[#FF5B37] underline font-bold ml-0.5">Change</span>
+            </button>
+            <span className="text-stone-300 hidden sm:inline">&bull;</span>
+            <span className="hidden sm:inline text-stone-500">
+              🌱 Direct from Tiruppur Knitwear Mills &bull; 100% Skin-Safe Certified
+            </span>
+          </div>
+
+          {/* Right: FirstCry Club & Care */}
+          <div className="flex items-center gap-4 text-[11px]">
+            <button
+              onClick={() => setIsClubModalOpen(true)}
+              className="flex items-center gap-1.5 text-[#B45309] font-bold hover:underline cursor-pointer"
+            >
+              <Crown className="w-3.5 h-3.5 text-[#D97706] fill-[#D97706]" />
+              <span>FirstCry Club VIP</span>
+              <span className="bg-[#FFD200] text-stone-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+                {isClubMember ? 'ACTIVE' : 'SAVE 10%'}
+              </span>
+            </button>
+            <span className="text-stone-300 hidden md:inline">&bull;</span>
+            <button
+              onClick={() => showToast('Parenting & Sizing: Recommended for 0 to 14 Years')}
+              className="hidden md:inline hover:text-stone-900"
+            >
+              Parenting Guide
+            </button>
+            <span className="text-stone-300 hidden lg:inline">&bull;</span>
+            <button
+              onClick={() => showToast('Live Order Tracking enabled for BlueDart Express')}
+              className="hidden lg:inline hover:text-stone-900"
+            >
+              Track Order
+            </button>
+          </div>
+
+        </div>
       </div>
 
-      {/* 2. Main Sticky Header */}
+      {/* 2. Main FirstCry Header (Logo, Search, Shortlist, Bag) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 transition-all duration-300 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+          <div className="flex items-center justify-between h-20 gap-3">
             
             {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-[#1C1917] hover:text-[#8C7A6B] transition-colors"
+              className="lg:hidden p-2 text-stone-800 hover:text-[#FF5B37] transition-colors"
               aria-label="Toggle menu"
             >
               <i className="fa-solid fa-bars-staggered text-xl" />
             </button>
 
-            {/* Brand Identity */}
-            <div className="flex items-center gap-8">
-              <button
-                onClick={() => {
-                  setActiveCategory('all');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="flex flex-col items-baseline leading-none group text-left"
-              >
-                <span className="font-serif text-3xl md:text-4xl tracking-widest font-semibold text-[#1C1917] group-hover:text-[#8C7A6B] transition-colors">
-                  XAPIC
+            {/* Playful FirstCry Style Logo */}
+            <button
+              onClick={() => {
+                setActiveCategory('all');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="flex flex-col items-baseline leading-none group text-left cursor-pointer"
+            >
+              <div className="flex items-center tracking-tight font-black text-2xl sm:text-3xl">
+                <span className="text-[#FF5B37]">X</span>
+                <span className="text-[#FFB300]">A</span>
+                <span className="text-[#1E88E5]">P</span>
+                <span className="text-[#43A047]">I</span>
+                <span className="text-[#8E24AA]">C</span>
+                <span className="text-[10px] bg-[#FF5B37] text-white font-extrabold px-1.5 py-0.5 rounded-full ml-1.5 uppercase shadow-2xs">
+                  Baby & Kids
                 </span>
-                <span className="text-[9px] tracking-[0.35em] text-[#78716C] uppercase font-medium mt-0.5">
-                  atelier &bull; kids
-                </span>
-              </button>
+              </div>
+              <span className="text-[9px] tracking-wide text-stone-500 font-semibold uppercase mt-0.5">
+                India&apos;s Kids Store &bull; Tiruppur Direct
+              </span>
+            </button>
 
-              {/* Desktop Navigation */}
-              <nav className="hidden lg:flex items-center space-x-8 text-sm font-medium text-[#78716C]">
-                <button
-                  onClick={() => setActiveCategory('all')}
-                  className={`nav-link py-1 relative transition-colors ${
-                    activeCategory === 'all' && !searchQuery ? 'text-[#1C1917] font-semibold' : 'hover:text-[#8C7A6B]'
-                  }`}
-                >
-                  All Editions
-                </button>
-                <button
-                  onClick={() => setActiveCategory('boys')}
-                  className={`nav-link py-1 relative transition-colors ${
-                    activeCategory === 'boys' ? 'text-[#1C1917] font-semibold' : 'hover:text-[#8C7A6B]'
-                  }`}
-                >
-                  Boys (15)
-                </button>
-                <button
-                  onClick={() => setActiveCategory('girls')}
-                  className={`nav-link py-1 relative transition-colors ${
-                    activeCategory === 'girls' ? 'text-[#1C1917] font-semibold' : 'hover:text-[#8C7A6B]'
-                  }`}
-                >
-                  Girls (15)
-                </button>
-                <button
-                  onClick={() => filterByTag('Festive')}
-                  className="nav-link hover:text-[#8C7A6B] transition-colors py-1 relative"
-                >
-                  Festive Edit
-                </button>
-                <button
-                  onClick={() => filterByTag('Organic')}
-                  className="nav-link hover:text-[#8C7A6B] transition-colors py-1 relative"
-                >
-                  100% Organic
-                </button>
-              </nav>
-            </div>
-
-            {/* Search, Wishlist & Cart Icons */}
-            <div className="flex items-center space-x-3 sm:space-x-5">
-              
-              {/* Live Search Input */}
-              <div className="relative hidden sm:block w-48 md:w-64">
-                <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs" />
+            {/* FirstCry Signature Search Bar */}
+            <div className="flex-1 max-w-xl mx-2 sm:mx-6 hidden md:block">
+              <div className="relative flex items-center">
                 <input
                   type="text"
-                  placeholder="Search fabric, style, sizes..."
+                  placeholder="Search for Baby Clothes, Sweatshirts, Dresses, Linen..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-8 py-1.5 text-xs bg-[#F7F6F2] border border-stone-200 rounded-full focus:outline-none focus:border-[#1C1917] focus:bg-white transition-all text-stone-800 placeholder-stone-400"
+                  className="w-full pl-5 pr-14 py-2.5 text-xs bg-stone-50 border-2 border-stone-200 rounded-full focus:outline-none focus:border-[#FF5B37] focus:bg-white text-stone-800 placeholder-stone-400 font-medium transition-all"
                 />
-                {searchQuery && (
+                {searchQuery ? (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs"
+                    className="absolute right-12 text-stone-400 hover:text-stone-700 text-xs p-1"
                   >
                     <i className="fa-solid fa-xmark" />
                   </button>
-                )}
+                ) : null}
+                <button
+                  onClick={() => document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="absolute right-1 w-10 h-8 rounded-full bg-[#FFD200] hover:bg-[#FFC200] text-stone-950 flex items-center justify-center font-bold shadow-2xs cursor-pointer transition-colors"
+                  aria-label="Search"
+                >
+                  <i className="fa-solid fa-magnifying-glass text-xs" />
+                </button>
               </div>
+            </div>
 
+            {/* Right Icons: FirstCry Club, Wishlist, Cart, Partner */}
+            <div className="flex items-center space-x-2.5 sm:space-x-4">
+              
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
-                className="sm:hidden p-2 text-stone-700 hover:text-black"
+                className="md:hidden p-2 text-stone-700 hover:text-[#FF5B37]"
                 aria-label="Toggle mobile search"
               >
                 <i className="fa-solid fa-magnifying-glass text-lg" />
               </button>
 
-              {/* Wishlist */}
+              {/* FirstCry Club Gold Membership Button */}
               <button
-                onClick={() => showToast(`You have ${wishlist.length} saved favorites in your private edit.`)}
-                className="relative p-2 text-stone-700 hover:text-[#1C1917] transition-colors"
-                title="Wishlist"
+                onClick={() => setIsClubModalOpen(true)}
+                className="hidden lg:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF3D6] border border-[#FDE68A] text-[#B45309] text-xs font-black shadow-2xs hover:bg-[#FDE68A] transition-colors cursor-pointer"
+                title="FirstCry Club VIP"
               >
-                <i className={`fa-regular fa-heart text-xl ${wishlist.length > 0 ? 'text-[#A85A48]' : ''}`} />
+                <Crown className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" />
+                <span>Club VIP</span>
+              </button>
+
+              {/* Wishlist / Shortlist */}
+              <button
+                onClick={() => showToast(`You have ${wishlist.length} saved garments in your shortlist.`)}
+                className="relative p-2 text-stone-700 hover:text-[#FF5B37] transition-colors"
+                title="Shortlist"
+              >
+                <i className={`text-xl ${wishlist.length > 0 ? 'fa-solid text-[#FF5B37] fa-heart' : 'fa-regular fa-heart'}`} />
                 {wishlist.length > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-[#A85A48] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-[#FF5B37] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                     {wishlist.length}
                   </span>
                 )}
               </button>
 
-              {/* Cart Trigger Button */}
+              {/* Cart Button */}
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#1C1917] text-white hover:bg-stone-800 transition-all shadow-xs active:scale-95"
-                aria-label="View shopping bag"
+                className="relative flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FF5B37] text-white hover:bg-[#E04826] transition-all shadow-md active:scale-95 cursor-pointer"
+                aria-label="View shopping cart"
               >
-                <i className="fa-solid fa-bag-shopping text-sm" />
-                <span className="text-xs font-semibold tracking-wide hidden md:inline">BAG</span>
-                <span className="bg-[#E7E2D7] text-[#1C1917] text-[11px] font-bold px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+                <i className="fa-solid fa-cart-shopping text-sm" />
+                <span className="text-xs font-black tracking-wide hidden sm:inline">CART</span>
+                <span className="bg-[#FFD200] text-stone-950 text-[11px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
                   {cartItemCount}
                 </span>
               </button>
@@ -441,30 +495,108 @@ export default function App() {
               {/* Partner Hub Quick Switcher */}
               <button
                 onClick={() => setAppMode('partner')}
-                className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
+                className="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
                 title="Switch to Vendor/Partner Dashboard"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>Partner Hub</span>
               </button>
             </div>
+
           </div>
 
           {/* Mobile Search Bar (Expandable) */}
           {isMobileSearchOpen && (
-            <div className="sm:hidden pb-4 pt-1">
+            <div className="md:hidden pb-3 pt-1">
               <div className="relative">
-                <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs" />
                 <input
                   type="text"
-                  placeholder="Search dress, shirt, kurta, linen..."
+                  placeholder="Search for baby clothes, sizes, colors..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-stone-100 border border-stone-200 rounded-lg focus:outline-none focus:border-[#1C1917]"
+                  className="w-full pl-4 pr-10 py-2 text-xs bg-stone-100 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
                 />
+                <button
+                  onClick={() => document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-900"
+                >
+                  <i className="fa-solid fa-magnifying-glass text-sm" />
+                </button>
               </div>
             </div>
           )}
+        </div>
+
+        {/* 3. FirstCry Category Navigation Strip (Yellow Edge-to-Edge Ribbon) */}
+        <div className="w-full bg-[#FFD200] text-stone-950 border-t border-amber-300/80 px-4 sm:px-8 lg:px-12 xl:px-16 py-1.5 overflow-x-auto scrollbar-none shadow-xs">
+          <nav className="flex items-center space-x-6 sm:space-x-8 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+            <button
+              onClick={() => {
+                setActiveCategory('all');
+                setSearchQuery('');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`py-1 relative transition-colors cursor-pointer ${
+                activeCategory === 'all' && !searchQuery ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
+              }`}
+            >
+              All Categories
+            </button>
+            <button
+              onClick={() => {
+                setActiveCategory('boys');
+                setSearchQuery('');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`py-1 relative transition-colors cursor-pointer ${
+                activeCategory === 'boys' ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
+              }`}
+            >
+              Boy Fashion (15)
+            </button>
+            <button
+              onClick={() => {
+                setActiveCategory('girls');
+                setSearchQuery('');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`py-1 relative transition-colors cursor-pointer ${
+                activeCategory === 'girls' ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
+              }`}
+            >
+              Girl Fashion (15)
+            </button>
+            <button
+              onClick={() => {
+                setActiveSize('2-3Y');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <span>Baby & Infant (0-2Y)</span>
+              <span className="text-[9px] bg-[#FF5B37] text-white px-1.5 py-0.2 rounded font-black">NEW</span>
+            </button>
+            <button
+              onClick={() => filterByTag('Graphic')}
+              className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <span>Sweatshirts Deal (₹367)</span>
+              <span className="text-[9px] bg-rose-600 text-white px-1.5 py-0.2 rounded font-black">81% OFF</span>
+            </button>
+            <button
+              onClick={() => filterByTag('Festive')}
+              className="py-1 hover:text-stone-950 transition-colors cursor-pointer"
+            >
+              Festive & Ethnic
+            </button>
+            <button
+              onClick={() => filterByTag('Organic')}
+              className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <span>100% Organic Cotton</span>
+              <span className="text-[9px] bg-emerald-700 text-white px-1.5 py-0.2 rounded font-black">GOTS</span>
+            </button>
+          </nav>
         </div>
       </header>
 
@@ -693,109 +825,30 @@ export default function App() {
         </div>
       </div>
 
-      {/* 3. Hero Section */}
-      <section className="relative bg-gradient-to-b from-[#F2EEE9] to-[#FAF8F5] border-b border-stone-200 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            
-            {/* Hero Text */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-stone-200 text-xs tracking-wider uppercase text-[#2E2B2A]">
-                <span className="w-2 h-2 rounded-full bg-[#607261]" />
-                Crafted in Tiruppur &bull; Natural Organic Fibers
-              </div>
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#1C1917] leading-[1.12] tracking-tight font-medium">
-                Thoughtful tailoring for <span className="italic font-normal">growing minds</span> and gentle skin.
-              </h1>
-              <p className="text-stone-600 text-base sm:text-lg max-w-xl font-light leading-relaxed">
-                Contemporary silhouettes made without harsh chemicals. Designed with breathable combed cotton, durable French seams, and playful timeless poise.
-              </p>
-              
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <button
-                  onClick={() => document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-7 py-3.5 bg-[#1C1917] text-white rounded-full text-xs font-semibold tracking-widest uppercase hover:bg-stone-800 transition-all shadow-xs hover:shadow active:scale-95"
-                >
-                  Explore Collection
-                </button>
-                <button
-                  onClick={() => {
-                    setActiveCategory('boys');
-                    document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-6 py-3.5 bg-white border border-stone-300 text-[#1C1917] rounded-full text-xs font-semibold tracking-wider uppercase hover:border-[#1C1917] transition-all"
-                >
-                  Shop Boys
-                </button>
-                <button
-                  onClick={() => {
-                    setActiveCategory('girls');
-                    document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-6 py-3.5 bg-white border border-stone-300 text-[#1C1917] rounded-full text-xs font-semibold tracking-wider uppercase hover:border-[#1C1917] transition-all"
-                >
-                  Shop Girls
-                </button>
-              </div>
-
-              {/* Trust Badges Under Hero */}
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-stone-200/80 text-xs text-stone-600 max-w-lg">
-                <div>
-                  <p className="font-semibold text-stone-900">100% Pure Combed</p>
-                  <p className="text-[11px] text-stone-500">Knit & woven in Tiruppur</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-stone-900">Zero Scratch Labels</p>
-                  <p className="text-[11px] text-stone-500">Tagless necklines</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-stone-900">Easy 7-Day Returns</p>
-                  <p className="text-[11px] text-stone-500">Doorstep pickups</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Visual Collage */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/5] bg-stone-200">
-                  <img
-                    src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=900&auto=format&fit=crop"
-                    alt="XAPIC Contemporary Kids Wear"
-                    className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-6 left-6 right-6 text-white">
-                    <span className="editorial-badge text-[10px] tracking-widest uppercase bg-white/20 backdrop-blur-md px-2.5 py-1 rounded">
-                      Volume 04
-                    </span>
-                    <p className="font-serif text-2xl font-medium mt-1">Autumn Capsule &bull; 2026</p>
-                    <p className="text-xs text-stone-200">Featuring 30 distinct tailored essentials</p>
-                  </div>
-                </div>
-
-                {/* Floating Pill Badge */}
-                <div className="absolute -top-4 -left-4 bg-white/95 backdrop-blur-md shadow-lg border border-stone-200 rounded-2xl p-3 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-stone-100 flex items-center justify-center text-[#1C1917]">
-                    <i className="fa-solid fa-leaf text-base text-[#607261]" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold tracking-tight text-stone-900">GOTS Certified Cotton</p>
-                    <p className="text-[10px] text-stone-500">Soft, hypoallergenic dyes</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
+      {/* 3. FirstCry Signature Kids Banner Experience */}
+      <section className="w-full px-0 pt-0 pb-4">
+        <FirstCryKidsBanners
+          onSelectCategory={(cat) => {
+            setActiveCategory(cat);
+            setSearchQuery('');
+          }}
+          onSelectSize={(sz) => {
+            setActiveSize(sz);
+          }}
+          onFilterTag={(tag) => {
+            filterByTag(tag);
+          }}
+          onOpenProductModal={(prod) => {
+            openQuickView(prod);
+          }}
+          featuredProduct={products.find(p => p.id === 'sw1') || products[0]}
+          onShowToast={showToast}
+          onOpenClubModal={() => setIsClubModalOpen(true)}
+        />
       </section>
 
       {/* 4. Main Product Catalog Section */}
-      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full" id="catalogSection">
+      <main className="flex-grow w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10" id="catalogSection">
         
         {/* Section Title & Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 pb-6 mb-8">
@@ -819,7 +872,7 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setActiveCategory('all')}
-              className={`category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider transition-all ${
+              className={`category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider transition-all cursor-pointer ${
                 activeCategory === 'all'
                   ? 'bg-[#1C1917] text-white shadow-xs'
                   : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -829,7 +882,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setActiveCategory('boys')}
-              className={`category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider transition-all ${
+              className={`category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider transition-all cursor-pointer ${
                 activeCategory === 'boys'
                   ? 'bg-[#1C1917] text-white shadow-xs'
                   : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -839,7 +892,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setActiveCategory('girls')}
-              className={`category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider transition-all ${
+              className={`category-tab px-5 py-2 rounded-full text-xs font-semibold tracking-wider transition-all cursor-pointer ${
                 activeCategory === 'girls'
                   ? 'bg-[#1C1917] text-white shadow-xs'
                   : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -851,7 +904,7 @@ export default function App() {
         </div>
 
         {/* Secondary Filter Bar (Sizes & Sorting) */}
-        <div className="bg-white p-4 rounded-2xl border border-stone-200 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+        <div className="bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-stone-200/90 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
           
           {/* Size Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
@@ -860,10 +913,10 @@ export default function App() {
               <button
                 key={s || 'all'}
                 onClick={() => setActiveSize(s)}
-                className={`text-xs px-3 py-1 rounded-full border transition-all ${
+                className={`text-xs px-3.5 py-1.5 rounded-full border transition-all cursor-pointer ${
                   activeSize === s
-                    ? 'border-stone-800 bg-stone-900 text-white'
-                    : 'border-stone-200 text-stone-700 hover:border-stone-800'
+                    ? 'border-stone-800 bg-stone-900 text-white font-bold shadow-2xs'
+                    : 'border-stone-200 text-stone-700 hover:border-stone-800 bg-white/70'
                 }`}
               >
                 {s ? s : 'All Sizes'}
@@ -901,13 +954,13 @@ export default function App() {
             <p className="text-sm text-stone-500 mt-1 max-w-sm mx-auto">Try clearing search keywords or selecting different size/gender options.</p>
             <button
               onClick={resetAllFilters}
-              className="mt-5 px-6 py-2.5 bg-[#1C1917] text-white rounded-full text-xs font-semibold tracking-wider uppercase hover:bg-stone-800 transition-all"
+              className="mt-5 px-6 py-2.5 bg-[#1C1917] text-white rounded-full text-xs font-semibold tracking-wider uppercase hover:bg-stone-800 transition-all cursor-pointer"
             >
               Reset All Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
             {filteredProducts.map((item) => {
               const discountPercent = Math.round(
                 ((item.originalPrice - item.price) / item.originalPrice) * 100
@@ -917,116 +970,144 @@ export default function App() {
               return (
                 <div
                   key={item.id}
-                  className="group flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-stone-200/80 hover:border-stone-400 hover:shadow-lg transition-all duration-300"
+                  className="group flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-amber-200/70 hover:border-[#FF5B37] hover:shadow-xl transition-all duration-300 shadow-2xs text-left"
                 >
-                  {/* Product Image Container */}
-                  <div
-                    className="relative aspect-product bg-stone-100 overflow-hidden cursor-pointer"
-                    onClick={() => openQuickView(item)}
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
-                      loading="lazy"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop';
-                      }}
-                    />
+                    {/* Product Image Container */}
+                    <div
+                      className="relative aspect-product bg-stone-100 overflow-hidden cursor-pointer"
+                      onClick={() => openQuickView(item)}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop';
+                        }}
+                      />
 
-                    {/* Subtle Tag Pill */}
-                    <span className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs text-[10px] uppercase tracking-wider font-semibold px-2 py-1 rounded text-stone-800 shadow-xs border border-stone-100">
-                      {item.tag}
-                    </span>
+                      {/* FirstCry Tag Pill */}
+                      <span className="absolute top-2.5 left-2.5 bg-[#FF5B37] text-white text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-md shadow-2xs">
+                        {item.tag}
+                      </span>
 
-                    {/* Discount Tag */}
-                    <span className="absolute top-2.5 right-2.5 bg-[#A85A48] text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-xs">
-                      -{discountPercent}%
-                    </span>
-
-                    {/* Quick View Floating Button on Hover */}
-                    <div className="absolute inset-x-3 bottom-3 hidden sm:flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      {/* Floating Shortlist / Wishlist Button */}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          openQuickView(item);
+                          toggleWishlist(item.id);
                         }}
-                        className="w-full py-2 bg-white/95 backdrop-blur-xs text-stone-900 text-xs font-semibold rounded-xl shadow-md hover:bg-[#1C1917] hover:text-white transition-all flex items-center justify-center gap-1.5"
+                        className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-xs flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
+                        title={isWishlisted ? 'Saved in Shortlist' : 'Add to Shortlist'}
                       >
-                        <i className="fa-regular fa-eye text-xs" />
-                        <span>Quick View</span>
+                        <i className={`${isWishlisted ? 'fa-solid text-[#FF5B37]' : 'fa-regular text-stone-500 hover:text-[#FF5B37]'} fa-heart text-xs`} />
                       </button>
+
+                      {/* Rating Badge */}
+                      <div className="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md text-[11px] font-extrabold text-stone-900 shadow-xs flex items-center gap-1 border border-stone-200/60">
+                        <span>{item.rating}</span>
+                        <i className="fa-solid fa-star text-[9px] text-[#FFB300]" />
+                        <span className="text-stone-300">|</span>
+                        <span className="text-stone-500 font-normal">
+                          {item.reviewsCount > 999 ? `${(item.reviewsCount / 1000).toFixed(1)}k` : item.reviewsCount}
+                        </span>
+                      </div>
+
+                      {/* Quick View Floating Button on Hover */}
+                      <div className="absolute inset-x-3 bottom-3 hidden sm:flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openQuickView(item);
+                          }}
+                          className="w-full py-2 bg-white/95 backdrop-blur-xs text-stone-900 text-xs font-bold rounded-xl shadow-md hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <i className="fa-regular fa-eye text-xs" />
+                          <span>View Specs & Reviews</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Details Box (FirstCry Layout) */}
+                    <div className="p-3.5 sm:p-4 flex flex-col flex-grow justify-between text-left">
+                      <div>
+                        {/* Brand Label */}
+                        <p className="text-[11px] font-black uppercase tracking-wider text-[#FF5B37] truncate">
+                          {item.brand || 'BABYHUG by XAPIC'}
+                        </p>
+
+                        {/* Title */}
+                        <h3
+                          className="text-xs font-semibold text-stone-800 line-clamp-1 group-hover:text-[#FF5B37] transition-colors cursor-pointer mt-0.5"
+                          onClick={() => openQuickView(item)}
+                          title={item.title}
+                        >
+                          {item.title}
+                        </h3>
+
+                        {/* Price Row */}
+                        <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+                          <span className="font-mono text-base font-black text-stone-950">
+                            ₹{item.price}
+                          </span>
+                          <span className="font-mono text-xs text-stone-400 line-through">
+                            ₹{item.originalPrice}
+                          </span>
+                          <span className="text-xs font-extrabold text-[#FF5B37]">
+                            ({discountPercent}% OFF)
+                          </span>
+                        </div>
+
+                        {/* FirstCry Club Price Pill */}
+                        <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#B45309] bg-[#FFF3D6] border border-[#FDE68A] px-2 py-0.5 rounded-md w-fit">
+                          <Crown className="w-3 h-3 fill-current" />
+                          <span>Club Price: ₹{Math.round(item.price * 0.95)}</span>
+                        </div>
+
+                        {/* Delivery Promise */}
+                        <p className="text-[10px] text-stone-500 mt-1.5 flex items-center gap-1 font-medium">
+                          <Truck className="w-3 h-3 text-[#FF5B37] shrink-0" />
+                          <span className="truncate">Get it by Tomorrow &bull; Free Delivery</span>
+                        </p>
+
+                        {/* Fast Size Selector Chips */}
+                        <div className="mt-2.5 flex flex-wrap gap-1">
+                          {item.sizes.slice(0, 5).map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => quickAddToCart(item.id, s)}
+                              title={`Quick add size ${s}`}
+                              className="text-[10px] px-2 py-0.5 border border-stone-200 rounded-md text-stone-700 hover:border-[#FF5B37] hover:bg-[#FF5B37] hover:text-white transition-colors cursor-pointer bg-stone-50/70"
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Quick Add & View Details Actions */}
+                      <div className="mt-3.5 pt-3 border-t border-stone-100 flex items-center gap-2">
+                        <button
+                          onClick={() => quickAddToCart(item.id, item.sizes[0])}
+                          className="flex-1 py-2 bg-[#FF5B37] hover:bg-[#E04826] text-white text-xs font-extrabold rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                        >
+                          <i className="fa-solid fa-cart-plus text-xs" />
+                          <span>Add to Cart</span>
+                        </button>
+
+                        <button
+                          onClick={() => openQuickView(item)}
+                          className="p-2 border border-stone-200 hover:border-stone-800 text-stone-600 hover:text-stone-900 rounded-xl transition-colors text-xs cursor-pointer"
+                          title="View Full Specifications & Reviews"
+                        >
+                          <i className="fa-solid fa-circle-info" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-
-                  {/* Details Box */}
-                  <div className="p-3.5 sm:p-4 flex flex-col flex-grow justify-between">
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] text-stone-500 mb-1">
-                        <span className="uppercase tracking-wider font-medium">{item.genderLabel} &bull; Tiruppur</span>
-                        <span className="flex items-center gap-1 text-stone-700">
-                          <i className="fa-solid fa-star text-[10px] text-amber-500" /> {item.rating}
-                        </span>
-                      </div>
-
-                      <h3
-                        className="font-serif text-base sm:text-lg text-stone-900 font-medium leading-snug line-clamp-1 group-hover:text-[#8C7A6B] transition-colors cursor-pointer"
-                        onClick={() => openQuickView(item)}
-                        title={item.title}
-                      >
-                        {item.title}
-                      </h3>
-
-                      {/* Price Block */}
-                      <div className="mt-2 flex items-baseline gap-2">
-                        <span className="font-mono text-sm sm:text-base font-bold text-stone-900">
-                          ₹{item.price}
-                        </span>
-                        <span className="font-mono text-xs text-stone-400 line-through">
-                          ₹{item.originalPrice}
-                        </span>
-                      </div>
-
-                      {/* Size Selector Pills for Fast Add */}
-                      <div className="mt-2.5 flex flex-wrap gap-1">
-                        {item.sizes.map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => quickAddToCart(item.id, s)}
-                            title={`Add size ${s}`}
-                            className="text-[10px] px-2 py-0.5 border border-stone-200 rounded text-stone-600 hover:border-[#1C1917] hover:bg-[#1C1917] hover:text-white transition-colors"
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Quick Add Action */}
-                    <div className="mt-4 pt-3 border-t border-stone-100 flex items-center gap-2">
-                      <button
-                        onClick={() => quickAddToCart(item.id, item.sizes[0])}
-                        className="flex-1 py-2 bg-stone-100 hover:bg-[#1C1917] hover:text-white text-stone-800 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5"
-                      >
-                        <i className="fa-solid fa-plus text-[10px]" />
-                        <span>Add ({item.sizes[0]})</span>
-                      </button>
-                      <button
-                        onClick={() => toggleWishlist(item.id)}
-                        className={`p-2 border rounded-lg transition-colors ${
-                          isWishlisted
-                            ? 'text-red-500 border-red-200 bg-red-50'
-                            : 'border-stone-200 text-stone-400 hover:text-red-500 hover:border-stone-400'
-                        }`}
-                        title={isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}
-                      >
-                        <i className={`${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart text-xs`} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
               );
             })}
           </div>
@@ -1237,122 +1318,47 @@ export default function App() {
         </div>
       </div>
 
-      {/* 6. Quick View Modal */}
+      {/* 6. Flipkart / FirstCry Style Product Detail Modal with Specifications & Reviews */}
       {quickViewProduct && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="fixed inset-0 drawer-backdrop" onClick={closeQuickView} />
-          <div className="flex items-center justify-center min-h-screen p-4">
-            <div className="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-stone-200 z-10">
-              <button
-                onClick={closeQuickView}
-                className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/80 backdrop-blur-xs text-stone-500 hover:text-stone-900 flex items-center justify-center"
-              >
-                <i className="fa-solid fa-xmark" />
-              </button>
-
-              <div className="grid grid-cols-1 md:grid-cols-2">
-                {/* Image */}
-                <div className="relative aspect-[3/4] bg-stone-100">
-                  <img
-                    src={quickViewProduct.image}
-                    alt={quickViewProduct.title}
-                    className="w-full h-full object-cover object-top"
-                  />
-                  <span className="absolute top-3 left-3 bg-[#1C1917] text-white text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded">
-                    {quickViewProduct.tag}
-                  </span>
-                </div>
-
-                {/* Product Story */}
-                <div className="p-6 md:p-8 flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs font-semibold text-[#78716C] uppercase tracking-widest">
-                      {quickViewProduct.genderLabel} Wardrobe
-                    </span>
-                    <h2 className="font-serif text-2xl md:text-3xl text-stone-900 mt-1 mb-2">
-                      {quickViewProduct.title}
-                    </h2>
-                    
-                    <div className="flex items-center gap-3 text-xs mb-4">
-                      <span className="text-amber-500">
-                        <i className="fa-solid fa-star" /> {quickViewProduct.rating}
-                      </span>
-                      <span className="text-stone-400">({quickViewProduct.reviewsCount} verified reviews)</span>
-                      <span className="text-stone-300">&bull;</span>
-                      <span className="text-emerald-700 font-medium">In Stock (Tiruppur Hub)</span>
-                    </div>
-
-                    <div className="flex items-baseline gap-3 mb-4">
-                      <span className="font-mono text-2xl font-bold text-stone-900">
-                        ₹{quickViewProduct.price}
-                      </span>
-                      <span className="font-mono text-sm text-stone-400 line-through">
-                        ₹{quickViewProduct.originalPrice}
-                      </span>
-                      <span className="text-xs text-[#A85A48] font-bold">
-                        Save ₹{quickViewProduct.originalPrice - quickViewProduct.price}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-stone-600 leading-relaxed mb-6">
-                      {quickViewProduct.description}
-                    </p>
-
-                    {/* Size selector */}
-                    <div className="mb-6">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-2">
-                        Select Age / Size:
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        {quickViewProduct.sizes.map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => setSelectedQuickSize(s)}
-                            className={`text-xs px-3 py-1.5 border rounded-lg transition-colors ${
-                              selectedQuickSize === s
-                                ? 'border-stone-900 bg-stone-900 text-white font-semibold'
-                                : 'border-stone-300 text-stone-700 hover:border-stone-700'
-                            }`}
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <button
-                      onClick={() => {
-                        quickAddToCart(quickViewProduct.id, selectedQuickSize || quickViewProduct.sizes[0]);
-                        closeQuickView();
-                      }}
-                      className="w-full py-3.5 bg-[#1C1917] text-white rounded-xl text-xs font-semibold uppercase tracking-widest hover:bg-stone-800 transition-all flex items-center justify-center gap-2"
-                    >
-                      <i className="fa-solid fa-bag-shopping" />
-                      <span>Add To Wardrobe Bag</span>
-                    </button>
-                    
-                    <p className="text-[11px] text-stone-400 text-center flex items-center justify-center gap-2">
-                      <i className="fa-solid fa-shield-cat text-[#607261]" />
-                      <span>100% Skin Safe Guarantee &bull; Pre-shrunk</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <FlipkartProductModal
+          product={quickViewProduct}
+          isOpen={Boolean(quickViewProduct)}
+          onClose={closeQuickView}
+          onAddToCart={(productId, size, color) => quickAddToCart(productId, size, color)}
+          onBuyNow={(productId, size, color) => buyNow(productId, size, color)}
+          onToggleWishlist={toggleWishlist}
+          isWishlisted={wishlist.includes(quickViewProduct.id)}
+          onShowToast={showToast}
+        />
       )}
+
+      {/* 6B. FirstCry Club VIP Membership Modal */}
+      <FirstCryClubModal
+        isOpen={isClubModalOpen}
+        onClose={() => setIsClubModalOpen(false)}
+        onApplyClubCoupon={activateClubMembership}
+        isClubActive={isClubMember}
+      />
+
+      {/* 6C. FirstCry Delivery Location / Pincode Modal */}
+      <FirstCryPincodeModal
+        isOpen={isPincodeModalOpen}
+        onClose={() => setIsPincodeModalOpen(false)}
+        currentPincode={userLocation.pincode}
+        currentCity={userLocation.city}
+        onSelectLocation={(pincode, city) => {
+          setUserLocation({ pincode, city });
+          showToast(`📍 Delivery location set to ${city} (${pincode})`);
+        }}
+      />
 
       {/* 7. 3-Step Checkout Modal */}
       {isCheckoutOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="fixed inset-0 drawer-backdrop" onClick={() => setIsCheckoutOpen(false)} />
           
-          <div className="flex items-center justify-center min-h-screen p-4">
-            <div className="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-stone-200 z-10">
+          <div className="flex items-center justify-center min-h-screen p-0 sm:p-4">
+            <div className="relative bg-white sm:rounded-3xl max-w-2xl w-full min-h-screen sm:min-h-0 shadow-2xl overflow-hidden border-0 sm:border border-stone-200 z-10 flex flex-col">
               
               {/* Modal Top Bar */}
               <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
@@ -1681,18 +1687,69 @@ export default function App() {
         </div>
       )}
 
-      {/* 9. Editorial Footer */}
-      <footer className="bg-[#1C1917] text-stone-300 pt-16 pb-12 border-t border-stone-800 mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 9. FirstCry Trust Assurance Strip & Editorial Footer */}
+      <div className="w-full bg-[#FFFDF6] border-y-2 border-[#FFD200] py-6 px-4 sm:px-8 lg:px-12 xl:px-16 mt-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#FF5B37] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-stone-900">100% Genuine Brands</h4>
+              <p className="text-[11px] text-stone-500">Direct from Tiruppur Knit Mills</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#FFD200] text-stone-950 flex items-center justify-center shrink-0 shadow-xs">
+              <Truck className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-stone-900">Free Express Delivery</h4>
+              <p className="text-[11px] text-stone-500">Across 19,000+ Indian Pincodes</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <i className="fa-solid fa-rotate-left text-sm" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-stone-900">15-Day Free Returns</h4>
+              <p className="text-[11px] text-stone-500">Hassle-free doorstep pickup</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center shrink-0 shadow-xs">
+              <Crown className="w-5 h-5 fill-current" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-stone-900">FirstCry Club VIP</h4>
+              <p className="text-[11px] text-stone-500">Extra 10% off + Zero shipping</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer className="bg-[#1C1917] text-stone-300 pt-16 pb-12 border-t border-stone-800">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-stone-800">
             
             {/* Brand Summary */}
             <div className="lg:col-span-2 space-y-4">
-              <span className="font-serif text-3xl font-semibold tracking-widest text-white block">
-                XAPIC
-              </span>
+              <div className="flex items-center tracking-tight font-black text-3xl">
+                <span className="text-[#FF5B37]">X</span>
+                <span className="text-[#FFB300]">A</span>
+                <span className="text-[#1E88E5]">P</span>
+                <span className="text-[#43A047]">I</span>
+                <span className="text-[#8E24AA]">C</span>
+                <span className="text-[11px] bg-[#FF5B37] text-white font-extrabold px-2 py-0.5 rounded-full ml-2 uppercase shadow-2xs">
+                  Baby & Kids
+                </span>
+              </div>
               <p className="text-xs text-stone-400 max-w-sm leading-relaxed">
-                Contemporary children&apos;s wear handcrafted with precision in India&apos;s knitwear capital, Tiruppur. Thoughtful natural materials, clean aesthetics, and gentle seam finishes.
+                India&apos;s leading kids & baby fashion store handcrafted with precision in India&apos;s knitwear capital, Tiruppur. Thoughtful natural cotton, skin-safe finishes, and direct factory pricing.
               </p>
               <div className="flex items-center gap-3 text-stone-400 pt-2">
                 <a

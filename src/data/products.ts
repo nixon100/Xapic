@@ -1,6 +1,168 @@
 import { Product } from '../types';
 
 export const products: Product[] = [
+  // ----------------- FEATURED / FLIPKART SPOTLIGHT (Sweatshirt) -----------------
+  {
+    id: 'sw1',
+    title: 'FLYIND OUTFIT Full Sleeve Graphic Print Sweatshirt',
+    brand: 'FLYIND by XAPIC',
+    category: 'boys',
+    genderLabel: 'Boys',
+    price: 367,
+    originalPrice: 1999,
+    sizes: ['S (6-7Y)', 'M (8-9Y)', 'L (10-11Y)', 'XL (12-14Y)', 'XXL (14-16Y)'],
+    tag: 'Flipkart Best Deal',
+    rating: 4.2,
+    reviewsCount: 3429,
+    image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=900&auto=format&fit=crop',
+    images: [
+      'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1578587018452-892bacefd3f2?q=80&w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?q=80&w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=900&auto=format&fit=crop'
+    ],
+    description: 'FLYIND OUTFIT Full Sleeve Graphic Print Sweatshirt with 260 GSM brushed cotton fleece lining, rib-knit cuffs, and non-cracking typography print.',
+    longDescription: 'The FLYIND OUTFIT Full Sleeve Graphic Print Sweatshirt is precision-engineered for ultimate comfort and authentic streetwear appeal. Knitted in Tiruppur from premium 260 GSM combed cotton-rich fleece, it features an ultra-soft peach-finished interior that locks in body heat during breezy mornings while allowing skin to breathe naturally. The high-density chest typography graphic is heat-cured with non-toxic, eco-friendly inks that resist cracking or fading even after 50+ wash cycles. Tailored with a durable round neck collar, spandex-reinforced ribbed wrist cuffs, and an itch-free tagless neck for sensitive skin.',
+    highlights: [
+      'Type: Graphic Crewneck Sweatshirt',
+      'Sleeve: Full Sleeve with elasticated ribbed memory cuffs',
+      'Fit: Regular Comfort Fit tailored for active youngsters',
+      'Fabric: 80% Combed Cotton, 20% Polyester Anti-Pilling Fleece',
+      'Pattern: High-Density Typography Graphic Print',
+      'Neck: Ribbed Round Crew Neck with inner neck tape reinforcement',
+      'Fabric Care: Machine wash cold with like colors, gentle cycle, do not iron on print',
+      'Occasion: Casual, Daily Streetwear, Winter Layering, School & Play'
+    ],
+    specs: [
+      {
+        title: 'In The Box',
+        items: [
+          { label: 'Sales Package', value: '1 Full Sleeve Graphic Sweatshirt' },
+          { label: 'Pack of', value: '1' }
+        ]
+      },
+      {
+        title: 'General Details',
+        items: [
+          { label: 'Style Code', value: 'FLY-GR-SWT-01' },
+          { label: 'Closure', value: 'Pull On' },
+          { label: 'Fit', value: 'Regular Fit' },
+          { label: 'Fabric', value: 'Cotton Blend Fleece' },
+          { label: 'Sleeve', value: 'Full Sleeve' },
+          { label: 'Pattern', value: 'Graphic Print' },
+          { label: 'Neck', value: 'Round Neck' },
+          { label: 'Reversible', value: 'No' },
+          { label: 'Hooded', value: 'No' },
+          { label: 'Pockets', value: 'No Pockets' },
+          { label: 'Ideal For', value: 'Unisex Kids, Boys & Girls' },
+          { label: 'Suitable For', value: 'Western Wear / Casual Streetwear' }
+        ]
+      },
+      {
+        title: 'Fabric & Care',
+        items: [
+          { label: 'Fabric Composition', value: '80% Combed Cotton, 20% Anti-Pill Polyester' },
+          { label: 'Fabric Weight', value: '260 GSM Brushed Fleece' },
+          { label: 'Fabric Care', value: 'Gentle Machine Wash, Cold Water, Do Not Bleach, Tumble Dry Low, Warm Iron on Reverse Side' },
+          { label: 'Pilling Rating', value: 'Grade 4 (Certified Anti-Pill Performance)' }
+        ]
+      },
+      {
+        title: 'Manufacturing & Seller Details',
+        items: [
+          { label: 'Country of Origin', value: 'India (Tiruppur Knitwear Hub)' },
+          { label: 'Manufacturer', value: 'XAPIC Apparels Private Limited, Unit 4, Avinashi Road, Tiruppur, TN 641603' },
+          { label: 'Packer', value: 'XAPIC Hub Tiruppur #XP-882' },
+          { label: 'Generic Name', value: 'Sweatshirt' },
+          { label: 'Net Quantity', value: '1 Piece' }
+        ]
+      }
+    ],
+    colors: [
+      { name: 'Jet Black', hex: '#18181B' },
+      { name: 'Navy Blue', hex: '#1E293B' },
+      { name: 'Melange Grey', hex: '#94A3B8' },
+      { name: 'Crimson Maroon', hex: '#881337' },
+      { name: 'Forest Green', hex: '#14532D' }
+    ],
+    ratingsBreakdown: {
+      5: 2180,
+      4: 710,
+      3: 290,
+      2: 110,
+      1: 139
+    },
+    featureRatings: [
+      { name: 'Fabric Quality', score: 4.6 },
+      { name: 'Value for Money', score: 4.8 },
+      { name: 'Comfort & Softness', score: 4.5 },
+      { name: 'Graphic Print Finish', score: 4.7 }
+    ],
+    reviews: [
+      {
+        id: 'rev-fl-1',
+        author: 'Karthik Raja',
+        location: 'Coimbatore, Tamil Nadu',
+        rating: 5,
+        date: '2 days ago',
+        title: 'Outstanding quality for ₹367! Total steal deal',
+        comment: 'I was hesitant given the low price of ₹367, but the moment I unpacked it, the quality amazed me. The inside fleece is super soft and warm, and the chest graphic print is sharp and thick. Doesn\'t fade after washing.',
+        verifiedBuyer: true,
+        helpfulCount: 84,
+        sizeBought: 'M (8-9Y)',
+        fitFeedback: 'True to size',
+        images: [
+          'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=400&auto=format&fit=crop'
+        ]
+      },
+      {
+        id: 'rev-fl-2',
+        author: 'Priya Sundaram',
+        location: 'Chennai, Tamil Nadu',
+        rating: 5,
+        date: '5 days ago',
+        title: 'Authentic Tiruppur cotton fleece, very comfortable',
+        comment: 'Bought this for my 8-year-old nephew. He loved the street style graphic! Ribbed cuffs fit snugly so the sleeves don\'t slide down over his hands. Fast 24-hr delivery from Tiruppur.',
+        verifiedBuyer: true,
+        helpfulCount: 52,
+        sizeBought: 'M (8-9Y)',
+        fitFeedback: 'True to size',
+        images: [
+          'https://images.unsplash.com/photo-1516257984-b1b4d707412e?q=80&w=400&auto=format&fit=crop'
+        ]
+      },
+      {
+        id: 'rev-fl-3',
+        author: 'Arulmozhi V.',
+        location: 'Tiruppur, Tamil Nadu',
+        rating: 4,
+        date: '1 week ago',
+        title: 'True to size and very neat stitching',
+        comment: 'Nice warm fabric for winter evenings. The neck rib doesn\'t sag after washing. Truly factory direct pricing with no middleman markup.',
+        verifiedBuyer: true,
+        helpfulCount: 39,
+        sizeBought: 'L (10-11Y)',
+        fitFeedback: 'True to size'
+      },
+      {
+        id: 'rev-fl-4',
+        author: 'Meera Nair',
+        location: 'Bengaluru, Karnataka',
+        rating: 5,
+        date: '2 weeks ago',
+        title: 'Better than many ₹1500 mall brands',
+        comment: 'Color is deep and rich. Zero pilling on the outer surface. Also no scratchy tags inside, which is great for kids.',
+        verifiedBuyer: true,
+        helpfulCount: 26,
+        sizeBought: 'S (6-7Y)',
+        fitFeedback: 'True to size',
+        images: [
+          'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?q=80&w=400&auto=format&fit=crop'
+        ]
+      }
+    ]
+  },
   // ----------------- BOYS (15 Items) -----------------
   {
     id: 'b1',
