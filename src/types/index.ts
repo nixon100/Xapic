@@ -91,6 +91,13 @@ export interface ShippingAddress {
   pincode: string;
 }
 
+export interface AuthUser {
+  phoneNumber: string;
+  role: 'admin' | 'user';
+  name?: string;
+  isLoggedIn: boolean;
+}
+
 export type PaymentMethod = 'upi' | 'card' | 'cod';
 
 export interface PlacedOrder {

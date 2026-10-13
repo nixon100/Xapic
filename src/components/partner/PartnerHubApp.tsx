@@ -15,7 +15,8 @@ import {
   VendorProduct, 
   VendorOrder, 
   VendorNotification, 
-  OrderFulfillmentStatus 
+  OrderFulfillmentStatus,
+  AuthUser
 } from '../../types';
 import { 
   initialVendorProducts, 
@@ -26,9 +27,15 @@ import { CheckCircle2 } from 'lucide-react';
 
 interface PartnerHubAppProps {
   onSwitchToStore: () => void;
+  currentUser?: AuthUser | null;
+  onLogout?: () => void;
 }
 
-export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({ onSwitchToStore }) => {
+export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({ 
+  onSwitchToStore,
+  currentUser,
+  onLogout
+}) => {
   // Navigation & UI States
   const [currentTab, setCurrentTab] = useState<PartnerNavTab>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -180,6 +187,8 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({ onSwitchToStore })
           onMarkNotificationRead={markNotificationRead}
           onOpenAddProduct={handleOpenAddProduct}
           onSwitchToStore={onSwitchToStore}
+          currentUser={currentUser}
+          onLogout={onLogout}
         />
 
         {/* Dynamic Tab Body (Edge-to-Edge Fluid) */}

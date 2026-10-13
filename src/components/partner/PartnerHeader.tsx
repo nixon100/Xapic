@@ -10,9 +10,12 @@ import {
   AlertTriangle, 
   TrendingUp, 
   ChevronDown,
-  X
+  X,
+  Crown,
+  LogOut,
+  ShoppingBag
 } from 'lucide-react';
-import { PartnerNavTab, DateRangeOption, VendorNotification } from '../../types';
+import { PartnerNavTab, DateRangeOption, VendorNotification, AuthUser } from '../../types';
 
 interface PartnerHeaderProps {
   currentTab: PartnerNavTab;
@@ -25,6 +28,8 @@ interface PartnerHeaderProps {
   onMarkNotificationRead: (id: string) => void;
   onOpenAddProduct: () => void;
   onSwitchToStore: () => void;
+  currentUser?: AuthUser | null;
+  onLogout?: () => void;
 }
 
 export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
@@ -37,7 +42,9 @@ export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
   notifications,
   onMarkNotificationRead,
   onOpenAddProduct,
-  onSwitchToStore
+  onSwitchToStore,
+  currentUser,
+  onLogout
 }) => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
@@ -247,11 +254,39 @@ export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
           {/* Primary CTA: Add Product */}
           <button
             onClick={onOpenAddProduct}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Plus size={15} />
             <span>Add Product</span>
           </button>
+
+          {/* Admin User Info Pill */}
+          <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-900">
+              <Crown size={13} className="text-amber-600 fill-current" />
+              <span>Admin: +91 {currentUser?.phoneNumber || '98421 88200'}</span>
+            </div>
+
+            <button
+              onClick={onSwitchToStore}
+              className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              title="Return to Customer Storefront"
+            >
+              <ShoppingBag size={13} />
+              <span>Storefront</span>
+            </button>
+
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                title="Logout of Admin Portal"
+              >
+                <LogOut size={13} />
+                <span>Logout</span>
+              </button>
+            )}
+          </div>
 
         </div>
 

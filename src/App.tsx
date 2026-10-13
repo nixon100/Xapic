@@ -1,12 +1,28 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { products } from './data/products';
-import { Product, CartItem, SortOption, ShippingAddress, PlacedOrder } from './types';
+import { Product, CartItem, SortOption, ShippingAddress, PlacedOrder, AuthUser } from './types';
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
 import { XapicProductModal } from './components/XapicProductModal';
 import { XapicOffersBanners } from './components/XapicOffersBanners';
 import { XapicClubModal } from './components/XapicClubModal';
 import { XapicPincodeModal } from './components/XapicPincodeModal';
-import { Crown, MapPin, Truck, Sparkles, Percent, Heart, ShoppingBag, ShieldCheck } from 'lucide-react';
+import { AuthModal, ADMIN_PHONE_NUMBERS } from './components/auth/AuthModal';
+import { AdminRestrictedModal } from './components/auth/AdminRestrictedModal';
+import { 
+  Crown, 
+  MapPin, 
+  Truck, 
+  Sparkles, 
+  Percent, 
+  Heart, 
+  ShoppingBag, 
+  ShieldCheck,
+  User,
+  LogIn,
+  LogOut,
+  Phone,
+  KeyRound
+} from 'lucide-react';
 
 export default function App() {
   // App Mode: 'partner' (Vendor/Partner Hub) or 'store' (Customer E-Commerce Storefront)
@@ -74,6 +90,72 @@ export default function App() {
     state: 'Tamil Nadu',
     pincode: '641018',
   });
+
+  // User Authentication State (OTP based - No passwords)
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
+    try {
+      const saved = localStorage.getItem('xapic_auth_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authInitialAdminHint, setAuthInitialAdminHint] = useState(false);
+  const [isAdminRestrictedOpen, setIsAdminRestrictedOpen] = useState(false);
+
+  // Sync Auth User to LocalStorage
+  useEffect(() => {
+    try {
+      if (currentUser) {
+        localStorage.setItem('xapic_auth_user', JSON.stringify(currentUser));
+      } else {
+        localStorage.removeItem('xapic_auth_user');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, [currentUser]);
+
+  // Handle Admin Portal Protected Access
+  const handleAccessAdminPortal = () => {
+    if (currentUser && currentUser.role === 'admin') {
+      setAppMode('partner');
+    } else if (currentUser && currentUser.role === 'user') {
+      setIsAdminRestrictedOpen(true);
+    } else {
+      setAuthInitialAdminHint(true);
+      setIsAuthModalOpen(true);
+    }
+  };
+
+  const handleLoginSuccess = (user: AuthUser, redirectAdmin: boolean) => {
+    setCurrentUser(user);
+    setIsAuthModalOpen(false);
+
+    // Auto-update mobile number for checkout
+    if (user.phoneNumber) {
+      setShippingAddress((prev) => ({
+        ...prev,
+        phone: `+91 ${user.phoneNumber}`,
+      }));
+    }
+
+    if (redirectAdmin || user.role === 'admin') {
+      setAppMode('partner');
+      showToast('🔐 Welcome, Admin! Accessing XAPIC Operations Hub.');
+    } else {
+      setAppMode('store');
+      showToast(`🎉 Signed in successfully (+91 ${user.phoneNumber}). Happy shopping!`);
+    }
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setAppMode('store');
+    showToast('Signed out of XAPIC session.');
+  };
 
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod'>('upi');
   const [confirmedOrder, setConfirmedOrder] = useState<PlacedOrder | null>(null);
@@ -325,7 +407,13 @@ export default function App() {
   };
 
   if (appMode === 'partner') {
-    return <PartnerHubApp onSwitchToStore={() => setAppMode('store')} />;
+    return (
+      <PartnerHubApp 
+        onSwitchToStore={() => setAppMode('store')} 
+        currentUser={currentUser}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   return (
@@ -351,8 +439,8 @@ export default function App() {
             </span>
           </div>
 
-          {/* Right: XAPIC Club & Care */}
-          <div className="flex items-center gap-4 text-[11px]">
+          {/* Right: XAPIC Club, Auth Status & Admin Portal */}
+          <div className="flex items-center gap-3 sm:gap-4 text-[11px]">
             <button
               onClick={() => setIsClubModalOpen(true)}
               className="flex items-center gap-1.5 text-[#B45309] font-bold hover:underline cursor-pointer"
@@ -363,19 +451,44 @@ export default function App() {
                 {isClubMember ? 'ACTIVE' : 'SAVE 10%'}
               </span>
             </button>
+
+            {currentUser?.isLoggedIn ? (
+              <div className="flex items-center gap-2 pl-2 border-l border-amber-200">
+                <span className="text-stone-800 font-semibold flex items-center gap-1">
+                  <User className="w-3 h-3 text-stone-500" />
+                  <span>+91 {currentUser.phoneNumber}</span>
+                  {currentUser.role === 'admin' && (
+                    <span className="bg-amber-100 text-amber-900 text-[9px] px-1.5 py-0.2 rounded font-black border border-amber-300">ADMIN</span>
+                  )}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="text-stone-400 hover:text-rose-600 transition-colors cursor-pointer text-[10px] underline"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setAuthInitialAdminHint(false);
+                  setIsAuthModalOpen(true);
+                }}
+                className="flex items-center gap-1 text-[#FF5B37] font-bold hover:underline cursor-pointer pl-2 border-l border-amber-200"
+              >
+                <LogIn className="w-3 h-3" />
+                <span>Sign In (Mobile OTP)</span>
+              </button>
+            )}
+
             <span className="text-stone-300 hidden md:inline">&bull;</span>
             <button
-              onClick={() => showToast('Parenting & Sizing: Recommended for 0 to 14 Years')}
-              className="hidden md:inline hover:text-stone-900"
+              onClick={handleAccessAdminPortal}
+              className="hidden md:flex items-center gap-1 text-slate-700 hover:text-slate-950 font-bold cursor-pointer"
+              title="Access Admin & Mill Operations Portal"
             >
-              Parenting Guide
-            </button>
-            <span className="text-stone-300 hidden lg:inline">&bull;</span>
-            <button
-              onClick={() => showToast('Live Order Tracking enabled for BlueDart Express')}
-              className="hidden lg:inline hover:text-stone-900"
-            >
-              Track Order
+              <Crown className="w-3 h-3 text-amber-600 fill-current" />
+              <span>Admin Portal</span>
             </button>
           </div>
 
@@ -496,14 +609,45 @@ export default function App() {
                 </span>
               </button>
 
-              {/* Partner Hub Quick Switcher */}
+              {/* User Profile / OTP Login Button */}
+              {currentUser?.isLoggedIn ? (
+                <div className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full bg-stone-100 border border-stone-200 text-stone-800 text-xs font-semibold">
+                  <User className="w-3.5 h-3.5 text-stone-600" />
+                  <span className="font-mono text-[11px]">+91 {currentUser.phoneNumber}</span>
+                  {currentUser.role === 'admin' && (
+                    <span className="bg-amber-100 text-amber-900 text-[9px] px-1 py-0.2 rounded font-black border border-amber-300">ADMIN</span>
+                  )}
+                  <button
+                    onClick={handleLogout}
+                    className="text-stone-400 hover:text-rose-600 ml-1 p-0.5 rounded transition-colors cursor-pointer"
+                    title="Sign Out"
+                  >
+                    <LogOut className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => {
+                    setAuthInitialAdminHint(false);
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-all active:scale-95 cursor-pointer border border-stone-200"
+                  title="Sign In with Mobile & OTP"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#FF5B37]" />
+                  <span>Login / OTP</span>
+                </button>
+              )}
+
+              {/* Admin Portal Quick Switcher (Protected) */}
               <button
-                onClick={() => setAppMode('partner')}
-                className="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
-                title="Switch to Vendor/Partner Dashboard"
+                onClick={handleAccessAdminPortal}
+                className="hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all active:scale-95 cursor-pointer"
+                title="Access Admin & Mill Operations Portal"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Partner Hub</span>
+                <Crown className="w-3.5 h-3.5 text-amber-400 fill-current" />
+                <span>Admin Portal</span>
               </button>
             </div>
 
@@ -792,21 +936,65 @@ export default function App() {
                 Track Live Order Status
               </button>
             </div>
-            {/* Partner Hub Switcher in Mobile Menu */}
-            <div className="pt-2">
+            {/* User Auth in Mobile Drawer */}
+            <div className="pt-2 px-6 pb-2 border-t border-stone-100">
+              {currentUser?.isLoggedIn ? (
+                <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center text-stone-700">
+                      <User className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-stone-900">+91 {currentUser.phoneNumber}</p>
+                      <span className={`text-[10px] font-black uppercase px-1.5 py-0.2 rounded ${
+                        currentUser.role === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'
+                      }`}>
+                        {currentUser.role === 'admin' ? 'Admin Access' : 'Verified Customer'}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg cursor-pointer"
+                    title="Logout"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setAuthInitialAdminHint(false);
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="w-full py-2.5 px-3 rounded-xl bg-orange-50 border border-orange-200 text-[#FF5B37] font-bold text-xs flex items-center justify-center gap-2 shadow-2xs hover:bg-orange-100 transition-all cursor-pointer"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Login / Register with Mobile (OTP)</span>
+                </button>
+              )}
+            </div>
+
+            {/* Admin Portal Switcher in Mobile Menu (Protected) */}
+            <div className="pt-1 px-6 pb-2">
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
-                  setAppMode('partner');
+                  handleAccessAdminPortal();
                 }}
-                className="w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white font-medium text-xs flex items-center justify-between shadow-xs hover:bg-indigo-600 transition-all"
+                className="w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white font-medium text-xs flex items-center justify-between shadow-xs hover:bg-indigo-600 transition-all cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>XAPIC Partner Hub</span>
+                  <Crown className="w-3.5 h-3.5 text-amber-400 fill-current" />
+                  <span>Admin & Operations Portal</span>
                 </span>
-                <span className="text-[10px] text-indigo-300 font-mono font-bold bg-slate-800 px-1.5 py-0.5 rounded">
-                  #XP-882
+                <span className="text-[10px] text-amber-300 font-mono font-bold bg-slate-800 px-1.5 py-0.5 rounded">
+                  OTP Login
                 </span>
               </button>
             </div>
@@ -1356,6 +1544,26 @@ export default function App() {
         onSelectLocation={(pincode, city) => {
           setUserLocation({ pincode, city });
           showToast(`📍 Delivery location set to ${city} (${pincode})`);
+        }}
+      />
+
+      {/* 6D. XAPIC Mobile OTP Auth Modal (User & Admin Authentication) */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onLoginSuccess={handleLoginSuccess}
+        initialAdminHint={authInitialAdminHint}
+        onShowToast={showToast}
+      />
+
+      {/* 6E. Admin Access Restricted Alert Modal */}
+      <AdminRestrictedModal
+        isOpen={isAdminRestrictedOpen}
+        onClose={() => setIsAdminRestrictedOpen(false)}
+        currentUser={currentUser}
+        onOpenAdminLogin={() => {
+          setAuthInitialAdminHint(true);
+          setIsAuthModalOpen(true);
         }}
       />
 
@@ -1928,14 +2136,18 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Floating Switcher back to Partner Hub */}
+      {/* Floating Switcher to Admin Portal (Protected via Phone & OTP) */}
       <button
-        onClick={() => setAppMode('partner')}
-        className="fixed bottom-6 left-6 z-40 bg-slate-900/95 backdrop-blur-md hover:bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-slate-700/80 flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95 group"
+        onClick={handleAccessAdminPortal}
+        className="fixed bottom-6 left-6 z-40 bg-slate-900/95 backdrop-blur-md hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-slate-700/80 flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95 group cursor-pointer"
+        title="Admin & Mill Operations Portal"
       >
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-        <span className="font-mono text-slate-300 group-hover:text-white">XAPIC Partner Hub</span>
-        <span className="text-[10px] text-indigo-300 bg-slate-800 px-1.5 py-0.5 rounded font-bold">#XP-882</span>
+        <Crown className="w-3.5 h-3.5 text-amber-400 fill-current" />
+        <span className="text-slate-200 group-hover:text-white font-bold">Admin Portal</span>
+        <span className="text-[10px] text-amber-300 bg-slate-800 px-1.5 py-0.5 rounded font-mono font-bold">
+          OTP
+        </span>
       </button>
 
     </div>
