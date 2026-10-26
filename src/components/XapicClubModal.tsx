@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, Check, X, Sparkles, Truck, ShieldCheck, Percent, Gift } from 'lucide-react';
+import { Crown, X, Sparkles, Truck, Percent, Gift } from 'lucide-react';
 
 interface XapicClubModalProps {
   isOpen: boolean;
@@ -25,86 +25,86 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stone-200 z-10 text-left">
+      <div className="relative bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-amber-200/80 z-10 text-left">
         
         {/* Golden Crown Header */}
-        <div className="bg-gradient-to-r from-[#FAF7F2] via-[#F4EFE6] to-[#FAF7F2] p-6 border-b border-stone-200 text-center relative">
+        <div className="bg-gradient-to-b from-amber-50 to-orange-50/40 p-6 border-b border-amber-200/70 text-center relative">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-stone-700 flex items-center justify-center shadow-xs cursor-pointer"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center shadow-xs cursor-pointer border border-slate-200"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="w-14 h-14 rounded-2xl bg-[#D95338] text-white flex items-center justify-center mx-auto shadow-md mb-3">
-            <Crown className="w-8 h-8 fill-current" />
+          <div className="w-14 h-14 rounded-2xl bg-[#FFB703] text-white flex items-center justify-center mx-auto shadow-md mb-3">
+            <Crown className="w-7 h-7 fill-white" />
           </div>
 
-          <span className="text-[11px] font-black uppercase tracking-widest text-[#9A3412] bg-[#FFF5EB] px-3 py-1 rounded-full border border-[#FCD34D]/70">
-            VIP PRIVILEGE PROGRAM
+          <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-amber-900 bg-amber-200/80 px-3 py-1 rounded-full border border-amber-300">
+            🌟 XAPIC KIDS CLUB VIP
           </span>
 
-          <h2 className="text-2xl font-black text-stone-900 mt-2">
-            XAPIC Club VIP Member
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+            Unlock Joyful VIP Savings 🎈
           </h2>
-          <p className="text-xs text-stone-600 max-w-xs mx-auto mt-1">
-            Exclusive mill-direct benefits, extra discounts, and zero delivery charges for privileged parents.
+          <p className="text-xs text-slate-600 max-w-sm mx-auto mt-1 font-sans font-medium">
+            Direct mill privileges, complimentary express dispatch, and extra 10% discount for happy parents!
           </p>
         </div>
 
         {/* Club Perks List */}
-        <div className="p-6 space-y-4">
+        <div className="p-6 space-y-4 font-sans">
           <div className="space-y-3">
             
             {/* Perk 1 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
-              <div className="w-8 h-8 rounded-xl bg-[#D95338] text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200/70">
+              <div className="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                 <Percent className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-stone-900">Flat Extra 5% - 10% Club Discount</h4>
-                <p className="text-[11px] text-stone-600 mt-0.5">
-                  Lower Club pricing on all XAPIC kids and baby apparel direct from Tiruppur.
+                <h4 className="text-xs font-bold text-slate-900">Complimentary 10% VIP Savings</h4>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Private VIP price on all handcrafted kids clothes directly from Tiruppur looms.
                 </p>
               </div>
             </div>
 
             {/* Perk 2 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
-              <div className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/70">
+              <div className="w-8 h-8 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                 <Truck className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-stone-900">Zero Delivery Fee On All Orders</h4>
-                <p className="text-[11px] text-stone-600 mt-0.5">
-                  No minimum order value required. Fast priority air dispatch across India.
+                <h4 className="text-xs font-bold text-slate-900">Zero Delivery Fee On All Orders</h4>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Priority express dispatch across 19,000+ Indian postal codes with zero delivery fees.
                 </p>
               </div>
             </div>
 
             {/* Perk 3 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
-              <div className="w-8 h-8 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70">
+              <div className="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center shrink-0 shadow-2xs">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-stone-900">Early Access to Festive Drops & Offers</h4>
-                <p className="text-[11px] text-stone-600 mt-0.5">
-                  Shop exclusive capsule collections 24 hours prior to public launch.
+                <h4 className="text-xs font-bold text-slate-900">Early Access to New Drops</h4>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Shop festive collections and limited editions 24 hours prior to public release.
                 </p>
               </div>
             </div>
 
             {/* Perk 4 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
-              <div className="w-8 h-8 rounded-xl bg-stone-900 text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
+              <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
                 <Gift className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-stone-900">Festive Coupon DWL40 / XAPIC10 Activated</h4>
-                <p className="text-[11px] text-stone-600 mt-0.5">
-                  Automatic extra discounts applied directly to your shopping bag.
+                <h4 className="text-xs font-bold text-slate-900">Automatic Promo Code DWL40</h4>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Exclusive savings automatically deducted at final checkout without hunting for coupons.
                 </p>
               </div>
             </div>
@@ -118,13 +118,13 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
                 onApplyClubCoupon();
                 onClose();
               }}
-              className="w-full py-3.5 bg-[#D95338] hover:bg-[#C2442B] text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-md shadow-[#D95338]/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="w-full py-3.5 bg-[#FF4769] hover:bg-[#E02E52] text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
-              <Crown className="w-4 h-4 fill-current" />
-              <span>{isClubActive ? 'XAPIC Club Active (Code XAPIC10 Applied)' : 'Activate XAPIC Club VIP (Free Access)'}</span>
+              <Crown className="w-4 h-4 fill-white text-white" />
+              <span>{isClubActive ? 'VIP Active (Code DWL40 Applied)' : 'Activate VIP Perks (Free Access)'}</span>
             </button>
-            <p className="text-[10px] text-center text-stone-400 mt-2">
-              No credit card needed &bull; Zero subscription fees for our valued community
+            <p className="text-[10px] text-center text-slate-400 mt-2 font-medium">
+              100% Free Membership &bull; Built for happy growing families
             </p>
           </div>
         </div>

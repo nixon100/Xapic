@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Clock, 
-  Flame, 
   ChevronLeft, 
   ChevronRight, 
   Copy, 
@@ -41,7 +40,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
   const [isCopied, setIsCopied] = useState(false);
   const ageScrollRef = useRef<HTMLDivElement>(null);
 
-  // Countdown timer for Top Offer Deal of the Day (Hours, Mins, Secs)
+  // Countdown timer for Curated Spotlight (Hours, Mins, Secs)
   const [timeLeft, setTimeLeft] = useState({ hours: 4, minutes: 28, seconds: 45 });
 
   useEffect(() => {
@@ -56,25 +55,21 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
     return () => clearInterval(timer);
   }, []);
 
-  // Top Offers Curated Promotional Slides
+  // Curated Cheerful Kids Slides
   const heroSlides = [
     {
       id: 'slide-sweatshirt',
-      tabLabel: '🧸 Sweatshirt Deal ₹367',
-      badge: '🔥 XAPIC MEGA TOP OFFER',
-      title: 'FLEECE GRAPHIC STREET SWEATSHIRTS',
-      subtitle: '260 GSM combed cotton fleece with crack-proof typography art & snug ribbed cuffs',
+      tabLabel: '🎈 Graphic Fleece Hoodies · ₹367',
+      kicker: '🧸 SUPER COZY WINTER EDIT',
+      title: 'Playful Fleece Graphic Sweatshirts',
+      subtitle: '260 GSM cloud-soft combed cotton fleece with cheerful crack-proof art & stretchable snug cuffs built for play!',
       priceTag: '₹367',
       oldPrice: 'MRP ₹1,999',
-      discount: '81% OFF',
+      discount: '81% OFF · DIRECT MILL',
       clubPrice: '₹349',
-      rating: '4.8 ★ (1,420+ Ratings)',
-      ctaText: 'Grab Offer at ₹367',
-      stickers: [
-        { text: '🧸 Peach Fleece Interior', color: 'bg-[#D95338] text-white' },
-        { text: '👑 Club Price: ₹349', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
-        { text: '⚡ 81% OFF Mill Direct', color: 'bg-stone-900 text-white font-extrabold' }
-      ],
+      rating: '4.8 ★ · 1,420+ Happy Parents',
+      ctaText: 'Grab Deal at ₹367',
+      specs: ['☁️ 100% Combed Cotton Fleece', '🧸 Zero-Itch Scratch-Free Interior', '🏭 Tiruppur Mill Direct'],
       action: () => {
         if (featuredProduct) {
           onOpenProductModal(featuredProduct);
@@ -83,101 +78,80 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         }
       },
       image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FFF5EF] via-[#FDECE4] to-[#F8DED2]',
-      accentColor: 'text-[#D95338]',
-      buttonBg: 'bg-[#D95338] hover:bg-[#C2442B] shadow-md shadow-[#D95338]/20'
+      bgGradient: 'from-[#FFF1F2] via-[#FFE4E6] to-[#FED7AA]',
+      accentColor: 'text-[#FF4769]'
     },
     {
       id: 'slide-festive',
-      tabLabel: '👑 Festive Twirl & Kurtas',
-      badge: '✨ DIWALI & CELEBRATION TOP OFFER',
-      title: 'FESTIVE TWIRL FROCKS & SILK KURTAS',
-      subtitle: 'Hand-smocked muslin dresses, broderie lace frocks & heritage mandarin collar kurta sets',
+      tabLabel: '✨ Festive Twirl Frocks & Kurtas',
+      kicker: '🎉 CELEBRATION & TWIRL CAPSULE',
+      title: 'Festive Twirl Frocks & Silk Kurtas',
+      subtitle: '360° twirl-ready muslin gowns, delicate lace frocks & heritage silk kurta sets with gentle 100% cotton inner lining.',
       priceTag: 'From ₹899',
       oldPrice: 'MRP ₹1,799',
       discount: '50% OFF',
       clubPrice: '₹849',
-      rating: '4.9 ★ (2,100+ Twirls)',
-      ctaText: 'Shop Festive Offers',
-      stickers: [
-        { text: '👑 360° Twirl Flare', color: 'bg-purple-700 text-white' },
-        { text: '👑 Club Price: ₹849', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
-        { text: '🪡 Pure Zari Handwork', color: 'bg-[#F4A261] text-stone-950 font-bold' }
-      ],
+      rating: '4.9 ★ · 2,100+ Happy Parents',
+      ctaText: 'Shop Festive Twirl Sets',
+      specs: ['💃 360° Twirl Flare', '✨ Soft Golden Zari Accents', '☁️ Gentle Pure Cotton Lining'],
       action: () => onFilterTag('Festive'),
       image: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FAF5FF] via-[#F3E8FF] to-[#FCE7F3]',
-      accentColor: 'text-purple-800',
-      buttonBg: 'bg-purple-700 hover:bg-purple-800 shadow-purple-200'
+      bgGradient: 'from-[#FEF3C7] via-[#FDE68A] to-[#FCE7F3]',
+      accentColor: 'text-[#D97706]'
     },
     {
       id: 'slide-organic',
-      tabLabel: '🍼 Baby & 100% Organic',
-      badge: '🌱 100% GOTS ORGANIC COTTON',
-      title: 'TIRUPPUR BABY CLOUD ESSENTIALS',
-      subtitle: 'Zero-itch tagless rompers, camp collar tees & breezy linen shorts for delicate skin',
+      tabLabel: '🍼 Baby Rompers & Cotton Clouds',
+      kicker: '🌿 100% GOTS CERTIFIED ORGANIC',
+      title: 'Baby Cloud Rompers & Sleepsuits',
+      subtitle: 'Dermatologist-tested, zero-scratch tagless rompers, snap suits & gentle bloomers woven specially for tender newborn skin.',
       priceTag: 'Under ₹599',
       oldPrice: 'MRP ₹1,499',
       discount: '60% OFF',
       clubPrice: '₹549',
-      rating: '4.9 ★ (890+ Ratings)',
-      ctaText: 'Shop Baby & Organic',
-      stickers: [
-        { text: '☁️ Zero-Scratch Tagless', color: 'bg-emerald-700 text-white' },
-        { text: '👑 Club Price: ₹549', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
-        { text: '👶 Dermatologically Safe', color: 'bg-white text-stone-800 border border-stone-200 shadow-2xs' }
-      ],
+      rating: '4.9 ★ · 890+ Happy Parents',
+      ctaText: 'Explore Baby Cloudwear',
+      specs: ['🌿 GOTS Certified 100% Organic', '🍼 Nickel-Free Easy Snaps', '☁️ Breathable & Anti-Allergic'],
       action: () => onFilterTag('Organic'),
       image: 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#F0F7F2] via-[#E4EFE7] to-[#DBEBE0]',
-      accentColor: 'text-emerald-800',
-      buttonBg: 'bg-emerald-700 hover:bg-emerald-800 shadow-emerald-200'
+      bgGradient: 'from-[#ECFDF5] via-[#D1FAE5] to-[#E0F2FE]',
+      accentColor: 'text-[#059669]'
     },
     {
       id: 'slide-boys',
-      tabLabel: '🚀 Boys Active Champs',
-      badge: '🚀 SUPERSTAR BOYS TOP OFFERS',
-      title: 'COOL HOODIES, POLOS & PLAY CARGOS',
-      subtitle: 'Reinforced knee stitches, deep utility pockets & 240 GSM heavy twill built for unhindered play',
+      tabLabel: '👦 Boys Playground Cargos & Polos',
+      kicker: '⚡ PLAYGROUND-READY ACTIVE GEAR',
+      title: 'Heavy Twill Cargos & Piqué Polos',
+      subtitle: 'Reinforced knee stitches, deep snack & toy pockets, stretchy waistband & heavy 240 GSM combed cotton for non-stop action!',
       priceTag: 'Combos from ₹599',
       oldPrice: 'MRP ₹1,299',
-      discount: 'BUY 2 SAVE 15%',
+      discount: 'SPECIAL COMBO',
       clubPrice: '₹549',
-      rating: '4.8 ★ (1,150+ Ratings)',
-      ctaText: 'Shop Boys Offers',
-      stickers: [
-        { text: '🛹 Skater Approved', color: 'bg-blue-700 text-white' },
-        { text: '👑 Club Price: ₹549', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
-        { text: '🚀 Heavy-Duty Cotton', color: 'bg-white text-stone-800 border border-stone-200 shadow-2xs' }
-      ],
+      rating: '4.8 ★ · 1,150+ Happy Parents',
+      ctaText: 'Shop Boys Squad',
+      specs: ['🏃 Knee-Patch Reinforced', '🎈 Deep Utility Pockets', '🛡️ Durable Active Wash'],
       action: () => onSelectCategory('boys'),
       image: 'https://images.unsplash.com/photo-1519457431-44ccd64a579b?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#EFF6FF] via-[#F0F9FF] to-[#ECFEFF]',
-      accentColor: 'text-blue-800',
-      buttonBg: 'bg-blue-700 hover:bg-blue-800 shadow-blue-200'
+      bgGradient: 'from-[#EFF6FF] via-[#DBEAFE] to-[#E0E7FF]',
+      accentColor: 'text-[#2563EB]'
     },
     {
       id: 'slide-girls',
-      tabLabel: '🌸 Girls Blossom Frocks',
-      badge: '🌸 FAIRY DREAMS & FLORAL CAPSULES',
-      title: 'MUSLIN SUNDRESSES & BLOSSOM SETS',
-      subtitle: 'Featherlight breathable cambric cotton with wooden button accents & matching hair accessories',
+      tabLabel: '👧 Girls Blossom Muslin Frocks',
+      kicker: '🌸 FAIRY BLOSSOM SPRING COLLECTION',
+      title: 'Muslin Twirl Frocks & Petal Sets',
+      subtitle: 'Featherlight breathable cambric cotton with natural shell button accents & matching free organic hair bow accessory!',
       priceTag: 'Under ₹549',
       oldPrice: 'MRP ₹1,099',
-      discount: 'FLAT 50% OFF',
+      discount: '50% OFF',
       clubPrice: '₹499',
-      rating: '4.9 ★ (950+ Ratings)',
+      rating: '4.9 ★ · 950+ Happy Parents',
       ctaText: 'Shop Girls Blossom',
-      stickers: [
-        { text: '🦄 Fairy Pastel Magic', color: 'bg-rose-600 text-white' },
-        { text: '👑 Club Price: ₹499', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
-        { text: '🎀 Free Matching Hairbow', color: 'bg-[#F4A261] text-stone-950 font-bold' }
-      ],
+      specs: ['🌸 Featherlight Cambric Cotton', '🎀 Free Matching Hair Bow', '☀️ Cool Summer Comfort'],
       action: () => onSelectCategory('girls'),
       image: 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FFF7F4] via-[#FDF2F4] to-[#FEF3F2]',
-      accentColor: 'text-rose-800',
-      buttonBg: 'bg-rose-600 hover:bg-rose-700 shadow-rose-200'
+      bgGradient: 'from-[#FDF2F8] via-[#FCE7F3] to-[#FEF3C7]',
+      accentColor: 'text-[#DB2777]'
     }
   ];
 
@@ -185,7 +159,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
   useEffect(() => {
     const slideTimer = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % heroSlides.length);
-    }, 6000);
+    }, 7000);
     return () => clearInterval(slideTimer);
   }, [heroSlides.length]);
 
@@ -203,207 +177,196 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
     }
   };
 
-  // Age Selector Avatars
+  // Cheerful Age Selector Avatars
   const ageCategories = [
     {
       id: 'age-0',
-      emoji: '🍼',
       label: '0 - 6 Months',
-      sub: 'Newborn Baby',
+      sub: '🍼 Newborn Baby',
       size: '2-3Y',
+      borderCol: 'border-pink-300 group-hover:border-pink-500',
       image: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-amber-400 via-yellow-400 to-orange-400'
     },
     {
       id: 'age-1',
-      emoji: '👶',
       label: '6 - 12 Months',
-      sub: 'Infant Clothes',
+      sub: '👶 Infant Crawlers',
       size: '2-3Y',
+      borderCol: 'border-amber-300 group-hover:border-amber-500',
       image: 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-orange-400 via-rose-400 to-pink-400'
     },
     {
       id: 'age-2',
-      emoji: '🧸',
       label: '1 - 2 Years',
-      sub: 'Toddler Sets',
+      sub: '🧸 Toddler Sets',
       size: '2-3Y',
+      borderCol: 'border-emerald-300 group-hover:border-emerald-500',
       image: 'https://images.unsplash.com/photo-1471286174890-9c112ffca56a?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-yellow-400 via-amber-400 to-emerald-400'
     },
     {
       id: 'age-3',
-      emoji: '🚀',
       label: '2 - 4 Years',
-      sub: 'Little Champs',
+      sub: '🎈 Little Champs',
       size: '2-3Y',
+      borderCol: 'border-sky-300 group-hover:border-sky-500',
       image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-blue-400 via-sky-400 to-indigo-400'
     },
     {
       id: 'age-4',
-      emoji: '🛹',
       label: '4 - 6 Years',
-      sub: 'Junior Squad',
+      sub: '🎒 Junior Squad',
       size: '4-5Y',
+      borderCol: 'border-purple-300 group-hover:border-purple-500',
       image: 'https://images.unsplash.com/photo-1519457431-44ccd64a579b?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-emerald-400 via-teal-400 to-cyan-400'
     },
     {
       id: 'age-5',
-      emoji: '✨',
       label: '6 - 9 Years',
-      sub: 'Explorers',
+      sub: '🚀 Explorers',
       size: '6-7Y',
+      borderCol: 'border-orange-300 group-hover:border-orange-500',
       image: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-purple-400 via-pink-400 to-rose-400'
     },
     {
       id: 'age-6',
-      emoji: '👑',
       label: '10 - 14 Years',
-      sub: 'Cool Teens',
+      sub: '🛹 Cool Teens',
       size: '10-12Y',
+      borderCol: 'border-indigo-300 group-hover:border-indigo-500',
       image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-indigo-400 via-blue-500 to-sky-400'
     },
     {
       id: 'cat-sweatshirt',
-      emoji: '🔥',
       label: 'Sweatshirts',
-      sub: 'Deal ₹367',
+      sub: '🎨 Mill Deal ₹367',
       tag: 'Deal',
+      borderCol: 'border-rose-300 group-hover:border-rose-500',
       image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-red-500 via-orange-500 to-amber-500'
     },
     {
       id: 'cat-organic',
-      emoji: '🌱',
       label: '100% Organic',
-      sub: 'GOTS Cotton',
+      sub: '🌿 Pure GOTS',
       tag: 'Organic',
+      borderCol: 'border-teal-300 group-hover:border-teal-500',
       image: 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?q=80&w=300&auto=format&fit=crop',
-      ringColor: 'from-teal-400 via-emerald-400 to-green-500'
     }
   ];
 
   const currentHero = heroSlides[currentSlide];
 
   return (
-    <div className="w-full space-y-5 sm:space-y-7">
+    <div className="w-full space-y-5 sm:space-y-6">
       
-      {/* 1. XAPIC CLUB VIP MEMBERSHIP STRIP */}
-      <div className="w-full bg-gradient-to-r from-[#FAF7F2] via-[#F4EFE6] to-[#FAF7F2] border-y border-stone-200/90 px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-[#D95338] text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <Crown className="w-3.5 h-3.5 fill-current" />
+      {/* 1. XAPIC CLUB VIP JOYFUL PERKS STRIP */}
+      <div className="w-full bg-[#FFF8E7] border-y border-amber-200/80 px-4 sm:px-8 lg:px-12 xl:px-16 py-2.5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="w-7 h-7 rounded-full bg-[#FFB703] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Crown className="w-4 h-4 fill-white" />
             </span>
-            <span className="font-bold text-stone-900">
-              XAPIC CLUB VIP:
+            <span className="font-serif font-bold text-amber-950 tracking-wide text-sm flex items-center gap-1.5">
+              <span>XAPIC Kids Club VIP</span>
+              <span className="text-[10px] bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full font-bold">10% OFF</span>
             </span>
-            <span className="text-stone-700">
-              Save extra 5-10% on every garment + FREE express delivery on all orders!
+            <span className="text-amber-400 hidden md:inline">·</span>
+            <span className="text-amber-900 font-medium hidden sm:inline">
+              🚚 Free Express Delivery across India + Extra 10% Savings on every order!
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <button
-              onClick={onOpenClubModal || (() => onShowToast('XAPIC Club VIP activated! Extra 10% coupon applied.'))}
-              className="px-3.5 py-1 bg-[#D95338] hover:bg-[#C2442B] text-white font-extrabold text-[11px] rounded-full uppercase tracking-wider transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
+              onClick={onOpenClubModal || (() => onShowToast('🌟 XAPIC Kids Club VIP activated! Extra 10% savings applied.'))}
+              className="px-4 py-1.5 bg-[#FF4769] hover:bg-[#E02E52] text-white font-bold text-xs rounded-full transition-all shadow-xs active:scale-95 cursor-pointer flex items-center gap-1.5"
             >
-              <Crown className="w-3 h-3" />
-              <span>Explore Club Perks</span>
+              <Crown className="w-3.5 h-3.5 fill-white text-white" />
+              <span>Unlock VIP Savings</span>
             </button>
-            <span className="text-[11px] font-mono text-stone-600 hidden md:inline">
-              Use Coupon: <strong className="text-stone-900 bg-white px-1.5 py-0.5 rounded border border-stone-300">DWL40</strong>
+            <span className="text-xs font-sans text-amber-900 hidden md:inline">
+              Use Coupon: <strong className="font-mono text-rose-600 bg-white px-2 py-0.5 rounded-md border border-amber-300 font-bold">DWL40</strong>
             </span>
           </div>
         </div>
       </div>
 
-      {/* 2. TOP OFFERS QUICK CATEGORY PILLS STRIP */}
-      <div className="w-full bg-white/95 border-b border-stone-200/90 backdrop-blur-md px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
+      {/* 2. CHEERFUL CATEGORY TABS */}
+      <div className="w-full bg-white/90 border-b border-slate-100 backdrop-blur-md px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 justify-start md:justify-center">
           {heroSlides.map((slide, idx) => (
             <button
               key={slide.id}
               onClick={() => setCurrentSlide(idx)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`shrink-0 px-4 py-2 rounded-full text-xs transition-all cursor-pointer font-sans font-bold flex items-center gap-1.5 ${
                 currentSlide === idx
-                  ? 'bg-stone-900 text-white shadow-sm font-bold scale-102'
-                  : 'bg-white text-stone-700 hover:bg-stone-100 hover:text-stone-900 border border-stone-200'
+                  ? 'bg-[#FF4769] text-white shadow-sm scale-102'
+                  : 'bg-slate-100/80 text-slate-700 hover:text-slate-900 hover:bg-slate-200/70 border border-slate-200/50'
               }`}
             >
               <span>{slide.tabLabel}</span>
-              {currentSlide === idx && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D95338] animate-ping ml-1" />
-              )}
             </button>
           ))}
         </div>
       </div>
 
-      {/* 3. HERO PROMOTIONAL BANNER */}
-      <div className="relative w-full overflow-hidden group shadow-2xs">
+      {/* 3. HERO VIBRANT KIDS LOOKBOOK BANNER */}
+      <div className="relative w-full overflow-hidden group">
         <div 
-          className={`w-full transition-all duration-700 bg-gradient-to-r ${currentHero.bgGradient} px-4 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-12 md:py-16`}
+          className={`w-full transition-all duration-700 bg-gradient-to-r ${currentHero.bgGradient} px-4 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-12 md:py-14 border-y border-slate-200/60`}
         >
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Left Column Content */}
-            <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-left z-10">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5 text-left z-10">
               
-              {/* Badge & Rating */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-xs font-extrabold uppercase tracking-wider text-[#D95338] shadow-2xs border border-orange-200">
-                  <Flame className="w-3.5 h-3.5 fill-[#D95338] animate-bounce" />
-                  <span>{currentHero.badge}</span>
+              {/* Kicker & Parent Rating */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[11px] font-sans uppercase font-bold tracking-wider text-rose-600 bg-white/80 px-2.5 py-1 rounded-full border border-rose-200/60 shadow-2xs">
+                  {currentHero.kicker}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 text-[11px] font-semibold text-stone-700 border border-stone-200/60">
-                  <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                <span className="inline-flex items-center gap-1 text-xs font-sans font-bold text-slate-700 bg-white/80 px-2.5 py-1 rounded-full border border-amber-200/80 shadow-2xs">
+                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                   <span>{currentHero.rating}</span>
                 </span>
               </div>
 
-              {/* Headline */}
-              <h1 className="font-sans text-3xl sm:text-5xl md:text-6xl text-stone-950 font-black leading-[1.08] tracking-tight">
+              {/* Display Headline */}
+              <h1 className="font-serif text-3xl sm:text-5xl md:text-5xl lg:text-6xl text-slate-900 font-bold leading-[1.1] tracking-tight">
                 {currentHero.title}
               </h1>
 
               {/* Subtitle */}
-              <p className="text-stone-700 text-sm sm:text-base md:text-lg max-w-2xl font-medium leading-relaxed">
+              <p className="text-slate-700 text-sm sm:text-base md:text-lg max-w-2xl font-normal leading-relaxed">
                 {currentHero.subtitle}
               </p>
 
-              {/* Price & Club Spotlight */}
-              <div className="flex flex-wrap items-baseline gap-3 pt-1">
-                <span className="font-mono text-3xl sm:text-4xl font-extrabold text-stone-950">
+              {/* Price & Mill Lockup */}
+              <div className="flex flex-wrap items-baseline gap-3.5 pt-1">
+                <span className="font-serif text-3xl sm:text-4xl font-bold text-slate-900">
                   {currentHero.priceTag}
                 </span>
-                <span className="font-mono text-base sm:text-lg text-stone-400 line-through">
+                <span className="font-mono text-base sm:text-lg text-slate-400 line-through">
                   {currentHero.oldPrice}
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#D95338] text-white font-extrabold text-xs uppercase tracking-wider shadow-2xs">
+                <span className="text-xs font-bold uppercase tracking-wider text-white bg-rose-500 px-2.5 py-1 rounded-full shadow-2xs">
                   {currentHero.discount}
                 </span>
                 
-                {/* Club Price Pill */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FFF5EB] border border-[#FCD34D]/70 text-xs font-bold text-[#9A3412] shadow-2xs">
-                  <Crown className="w-3.5 h-3.5 fill-current text-[#D95338]" />
-                  <span>Club Price: <strong>{currentHero.clubPrice}</strong></span>
+                {/* VIP Club Price Pill */}
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900">
+                  <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                  <span>VIP Club: <strong>{currentHero.clubPrice}</strong></span>
                 </div>
               </div>
 
-              {/* Value Stickers */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {currentHero.stickers.map((stk, sIdx) => (
-                  <span
+              {/* Feature Specs */}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 font-semibold pt-1">
+                {currentHero.specs.map((spec, sIdx) => (
+                  <span 
                     key={sIdx}
-                    className={`text-xs px-2.5 py-1 rounded-lg font-medium ${stk.color} flex items-center gap-1 shadow-2xs`}
+                    className="bg-white/80 border border-slate-200/60 px-3 py-1 rounded-full shadow-2xs"
                   >
-                    {stk.text}
+                    {spec}
                   </span>
                 ))}
               </div>
@@ -412,63 +375,63 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
                 <button
                   onClick={currentHero.action}
-                  className={`px-8 py-3.5 ${currentHero.buttonBg} text-white rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-lg transition-all flex items-center gap-2.5 cursor-pointer active:scale-95 hover:scale-102`}
+                  className="px-7 py-3.5 bg-[#FF4769] hover:bg-[#E02E52] text-white rounded-full text-xs sm:text-sm font-bold tracking-wide transition-all flex items-center gap-2.5 cursor-pointer shadow-md hover:shadow-lg active:scale-95"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>{currentHero.ctaText}</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
+                  <ArrowRight className="w-4 h-4 ml-0.5" />
                 </button>
 
                 <button
                   onClick={() => {
                     document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="px-6 py-3.5 bg-white hover:bg-stone-50 text-stone-900 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider border-2 border-stone-300 hover:border-stone-900 transition-all shadow-2xs cursor-pointer"
+                  className="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 rounded-full text-xs sm:text-sm font-bold tracking-wide border border-slate-200 shadow-xs hover:border-slate-400 transition-all cursor-pointer"
                 >
-                  Browse Top Offers
+                  Explore All Kids Wear
                 </button>
               </div>
 
-              {/* Trust Row */}
-              <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-stone-600 font-medium">
-                <span className="flex items-center gap-1.5 text-emerald-800">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> 100% Cotton Mill Direct
+              {/* Reassurance Badges */}
+              <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-600 font-medium">
+                <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> 100% Cotton · Scratch-Free Tags
                 </span>
-                <span>&bull;</span>
-                <span className="flex items-center gap-1.5 text-amber-900">
-                  <Truck className="w-4 h-4 text-[#D95338]" /> Free Express Dispatch
+                <span className="text-slate-300">·</span>
+                <span className="flex items-center gap-1.5 text-blue-700 font-semibold">
+                  <Truck className="w-4 h-4 text-blue-600" /> Express Dispatch within 24h
                 </span>
-                <span>&bull;</span>
-                <span className="flex items-center gap-1.5 text-purple-800">
-                  <Sparkles className="w-4 h-4 text-purple-600" /> 15-Day Easy Doorstep Returns
+                <span className="text-slate-300">·</span>
+                <span className="flex items-center gap-1.5 text-amber-700 font-semibold">
+                  <Sparkles className="w-4 h-4 text-amber-500" /> 15-Day Free Doorstep Return
                 </span>
               </div>
             </div>
 
             {/* Right Column Visual Showcase */}
             <div className="lg:col-span-5 relative flex justify-center">
-              <div className="relative w-full max-w-md aspect-[4/4] sm:aspect-[4/4] rounded-3xl overflow-hidden shadow-2xl border-4 border-white group-hover:scale-101 transition-transform duration-500 bg-white">
+              <div className="relative w-full max-w-sm sm:max-w-md aspect-[3/4] rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
                 <img
                   src={currentHero.image}
                   alt={currentHero.title}
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-103"
                 />
 
-                {/* Floating Discount Tag */}
-                <div className="absolute top-4 right-4 bg-stone-900 text-white font-black px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 text-xs">
-                  <Percent className="w-3.5 h-3.5 text-[#F4A261]" />
+                {/* Cheerful Discount Sticker */}
+                <div className="absolute top-4 right-4 bg-[#FF4769] text-white font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 text-xs">
+                  <Percent className="w-3.5 h-3.5" />
                   <span>{currentHero.discount}</span>
                 </div>
 
                 {/* Floating Bottom Card */}
-                <div className="absolute bottom-4 left-4 right-4 p-3.5 bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200/80 shadow-lg flex items-center justify-between">
+                <div className="absolute bottom-4 left-4 right-4 p-3.5 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-100 shadow-lg flex items-center justify-between">
                   <div className="text-left">
-                    <p className="text-[10px] uppercase font-bold text-[#D95338]">XAPIC Quality Assured</p>
-                    <p className="text-xs font-black text-stone-900">Pre-Shrunk Bio-Washed Cotton</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">Kid-Approved Comfort</p>
+                    <p className="font-serif text-sm font-bold text-slate-900">Pre-Washed Natural Cotton</p>
                   </div>
                   <button
                     onClick={currentHero.action}
-                    className="text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2442B] px-3.5 py-1.5 rounded-xl cursor-pointer shadow-xs transition-colors flex items-center gap-1"
+                    className="text-xs font-bold text-white bg-[#FF4769] hover:bg-[#E02E52] px-3.5 py-1.5 rounded-full cursor-pointer transition-colors flex items-center gap-1 shadow-xs"
                   >
                     <span>View Deal</span>
                     <ArrowRight className="w-3 h-3" />
@@ -483,18 +446,18 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         {/* Carousel Arrow Controls */}
         <button
           onClick={() => setCurrentSlide(prev => (prev === 0 ? heroSlides.length - 1 : prev - 1))}
-          className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow-lg flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-110 cursor-pointer"
+          className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-105 cursor-pointer border border-slate-200"
           aria-label="Previous Slide"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
 
         <button
           onClick={() => setCurrentSlide(prev => (prev + 1) % heroSlides.length)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow-lg flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-110 cursor-pointer"
+          className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-105 cursor-pointer border border-slate-200"
           aria-label="Next Slide"
         >
-          <ChevronRight className="w-6 h-6" />
+          <ChevronRight className="w-5 h-5" />
         </button>
 
         {/* Slide Indicators */}
@@ -504,7 +467,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               key={idx}
               onClick={() => setCurrentSlide(idx)}
               className={`h-2 rounded-full transition-all cursor-pointer ${
-                currentSlide === idx ? 'w-8 bg-[#D95338]' : 'w-2 bg-stone-300 hover:bg-stone-500'
+                currentSlide === idx ? 'w-8 bg-[#FF4769]' : 'w-2 bg-slate-300 hover:bg-slate-400'
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
@@ -512,31 +475,31 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         </div>
       </div>
 
-      {/* 4. TOP OFFER DEAL OF THE DAY TICKER & COUPON RIBBON */}
+      {/* 4. CHEERFUL DEAL TICKER & PROMO CODE */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FAF6F0] via-[#F6EFE6] to-[#FAF3EB] border-2 border-[#D95338]/30 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-amber-50 via-rose-50 to-orange-50 border border-amber-200/80 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
           
           {/* Deal Countdown Clock */}
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#D95338] text-white flex items-center justify-center shadow-xs shrink-0">
-              <Clock className="w-6 h-6 animate-pulse" />
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-[#FF4769] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Clock className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-stone-950 uppercase tracking-wide">
-                <span>Top Offer Deal of the Day</span>
-                <span className="px-1.5 py-0.5 rounded bg-stone-900 text-white text-[10px] animate-pulse">LIVE NOW</span>
+              <div className="flex items-center gap-2 text-xs font-serif font-bold text-slate-900 tracking-wide">
+                <span>⚡ TODAY'S KIDS FLASH OFFER</span>
+                <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">LIMITED TIME</span>
               </div>
-              <div className="flex items-center gap-1.5 mt-0.5 text-xs font-mono text-stone-800">
-                <span>Ends in:</span>
-                <span className="bg-stone-900 text-white font-bold px-1.5 py-0.5 rounded shadow-2xs">
+              <div className="flex items-center gap-1.5 mt-1 text-xs font-mono font-bold text-slate-800">
+                <span className="text-slate-500 font-sans text-xs">Ends in:</span>
+                <span className="bg-slate-900 text-white px-2 py-0.5 rounded-md">
                   {String(timeLeft.hours).padStart(2, '0')}h
                 </span>
                 <span>:</span>
-                <span className="bg-stone-900 text-white font-bold px-1.5 py-0.5 rounded shadow-2xs">
+                <span className="bg-slate-900 text-white px-2 py-0.5 rounded-md">
                   {String(timeLeft.minutes).padStart(2, '0')}m
                 </span>
                 <span>:</span>
-                <span className="bg-stone-900 text-white font-bold px-1.5 py-0.5 rounded shadow-2xs">
+                <span className="bg-slate-900 text-white px-2 py-0.5 rounded-md">
                   {String(timeLeft.seconds).padStart(2, '0')}s
                 </span>
               </div>
@@ -547,51 +510,50 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
           {featuredProduct && (
             <div 
               onClick={() => onOpenProductModal(featuredProduct)}
-              className="flex items-center gap-3 bg-white hover:bg-[#FFFDF8] px-4 py-2 rounded-xl border border-stone-200 shadow-2xs cursor-pointer transition-all hover:scale-102"
+              className="flex items-center gap-3.5 bg-white hover:bg-slate-50 px-4 py-2.5 rounded-2xl border border-rose-200 cursor-pointer transition-all hover:border-rose-400 shadow-xs"
             >
               <img 
                 src={featuredProduct.image} 
                 alt={featuredProduct.title}
-                className="w-12 h-12 rounded-lg object-cover border border-stone-200" 
+                className="w-12 h-14 rounded-xl object-cover border border-slate-200" 
               />
               <div className="text-left text-xs">
-                <span className="font-extrabold text-[#D95338] uppercase text-[10px] flex items-center gap-1">
-                  <Flame className="w-3 h-3 fill-current" />
-                  <span>XAPIC BESTSELLER OFFER</span>
+                <span className="font-bold text-[#FF4769] uppercase text-[10px] tracking-wider block">
+                  🌟 TODAY'S TOP PICK
                 </span>
-                <span className="font-bold text-stone-900 line-clamp-1">{featuredProduct.title}</span>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-mono font-extrabold text-stone-900">₹{featuredProduct.price}</span>
-                  <span className="line-through font-mono text-[11px] text-stone-400">₹{featuredProduct.originalPrice}</span>
-                  <span className="text-emerald-700 font-extrabold text-[11px] bg-emerald-50 px-1 rounded">(81% OFF)</span>
-                  <span className="text-[#9A3412] font-bold text-[10px] bg-[#FFF5EB] border border-[#FCD34D]/70 px-1 rounded">Club: ₹349</span>
+                <span className="font-serif text-sm font-bold text-slate-900 line-clamp-1">{featuredProduct.title}</span>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="font-serif font-bold text-slate-950 text-base">₹{featuredProduct.price}</span>
+                  <span className="line-through font-mono text-xs text-slate-400">₹{featuredProduct.originalPrice}</span>
+                  <span className="text-rose-600 font-bold text-xs">(81% Off)</span>
+                  <span className="text-amber-800 font-bold text-[10px] bg-amber-100 px-1.5 py-0.5 rounded-full">VIP: ₹349</span>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Coupon Code Pill */}
+          {/* Coupon Code Lockup */}
           <div className="flex items-center gap-2">
-            <div className="bg-white border-2 border-dashed border-[#D95338] px-3.5 py-1.5 rounded-xl flex items-center gap-2 shadow-2xs">
-              <Gift className="w-4 h-4 text-[#D95338] shrink-0" />
+            <div className="bg-white border border-amber-200 px-3.5 py-1.5 rounded-2xl flex items-center gap-2.5 shadow-2xs">
+              <Gift className="w-5 h-5 text-[#FF4769] shrink-0" />
               <div className="text-left">
-                <span className="text-[10px] text-stone-500 font-bold block uppercase">Festive Coupon Code:</span>
-                <span className="font-mono font-extrabold text-xs text-[#D95338] tracking-wider">DWL40</span>
+                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Special Promo:</span>
+                <span className="font-mono font-bold text-sm text-slate-900 tracking-wider">DWL40</span>
               </div>
             </div>
             <button
               onClick={copyCouponCode}
-              className="px-4 py-2 bg-[#D95338] hover:bg-[#C2442B] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
+              className="px-4 py-2.5 bg-[#FF4769] hover:bg-[#E02E52] text-white text-xs font-bold uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
             >
               {isCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-white" />
-                  <span>Copied!</span>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Applied</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
+                  <span>Copy Code</span>
                 </>
               )}
             </button>
@@ -600,30 +562,27 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         </div>
       </div>
 
-      {/* 5. SHOP BY AGE & CATEGORIES CIRCULAR CAROUSEL */}
+      {/* 5. SHOP BY AGE & SIZING */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200/80">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-stone-900 flex items-center gap-2">
-              <span>EXPLORE BY AGE & CATEGORIES</span>
-              <span className="text-xs font-bold text-[#D95338] bg-orange-50 px-2.5 py-0.5 rounded-full font-sans border border-orange-200">
-                Accurate Age Sizing
-              </span>
+            <h2 className="font-serif text-2xl sm:text-3xl text-slate-900 font-bold">
+              Shop by Kids Age & Sizing 🎈
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">Quickly find the perfect fit for newborn babies up to 14 years</p>
+            <p className="text-xs text-slate-500 mt-0.5">Find true-to-size, comfy clothes crafted for newborns all the way to 14 years</p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollAgeList('left')}
-              className="w-8 h-8 rounded-full border border-stone-200 bg-white hover:bg-stone-100 flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
+              className="w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer shadow-2xs"
               aria-label="Scroll left"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => scrollAgeList('right')}
-              className="w-8 h-8 rounded-full border border-stone-200 bg-white hover:bg-stone-100 flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
+              className="w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer shadow-2xs"
               aria-label="Scroll right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -634,7 +593,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         {/* Circular Avatars Carousel */}
         <div 
           ref={ageScrollRef}
-          className="flex items-center gap-4 sm:gap-6 overflow-x-auto pb-3 pt-1 scrollbar-none"
+          className="flex items-center gap-5 sm:gap-7 overflow-x-auto pb-3 pt-1 scrollbar-none"
         >
           {ageCategories.map(cat => (
             <button
@@ -649,22 +608,19 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               }}
               className="flex flex-col items-center shrink-0 group cursor-pointer focus:outline-none"
             >
-              <div className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr ${cat.ringColor} shadow-sm transition-all duration-300 group-hover:scale-108 group-hover:shadow-md`}>
-                <div className="w-full h-full rounded-full overflow-hidden border-2 border-white bg-white relative">
+              <div className={`relative w-20 h-20 sm:w-22 sm:h-22 rounded-full p-1 border-2 ${cat.borderCol || 'border-rose-300'} transition-all duration-300 group-hover:scale-108 shadow-sm bg-white`}>
+                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 relative">
                   <img
                     src={cat.image}
                     alt={cat.label}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
-                  <div className="absolute top-1 right-1 text-xs bg-white/95 rounded-full w-5 h-5 flex items-center justify-center shadow-xs">
-                    {cat.emoji}
-                  </div>
                 </div>
               </div>
-              <span className="mt-2 text-xs font-bold text-stone-900 group-hover:text-[#D95338] transition-colors">
+              <span className="mt-2 text-xs font-serif font-bold text-slate-900 group-hover:text-rose-600 transition-colors">
                 {cat.label}
               </span>
-              <span className="text-[10px] text-stone-500 font-medium">
+              <span className="text-[11px] font-sans font-medium text-slate-500">
                 {cat.sub}
               </span>
             </button>
@@ -672,9 +628,9 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         </div>
       </div>
 
-      {/* 6. TOP OFFER BOUTIQUES & CATEGORY TILES */}
+      {/* 6. CHEERFUL KIDS CAPSULE TILES */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           
           {/* Tile 1: Boys Active Champs */}
           <div 
@@ -682,20 +638,22 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               onSelectCategory('boys');
               document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] border-2 border-blue-200 hover:border-blue-400 transition-all hover:shadow-lg cursor-pointer group text-left"
+            className="rounded-3xl overflow-hidden p-5 bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200/80 hover:border-blue-400 transition-all hover:shadow-lg cursor-pointer group text-left flex flex-col justify-between"
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🚀 Boys Offers
-            </span>
-            <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-blue-700 transition-colors">
-              Active Champs
-            </h3>
-            <p className="text-xs text-stone-600 mt-0.5 line-clamp-1">Cuban shirts, cargos & graphic tees</p>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs font-bold text-blue-700 group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                Shop Boys &rarr;
+            <div>
+              <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-blue-600 bg-white/90 px-2 py-0.5 rounded-full border border-blue-200 inline-block">
+                👦 BOYS SQUAD
               </span>
-              <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-sm shrink-0">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-blue-600 transition-colors">
+                Active Champs
+              </h3>
+              <p className="text-xs text-slate-600 mt-1 line-clamp-1">Twill cargos, polos & tees</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-3 border-t border-blue-200/50">
+              <span className="text-xs font-sans font-bold text-blue-700 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                Explore Boys &rarr;
+              </span>
+              <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-white shadow-2xs shrink-0">
                 <img 
                   src="https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=200&auto=format&fit=crop" 
                   alt="Boys" 
@@ -711,20 +669,22 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               onSelectCategory('girls');
               document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#FFF1F2] to-[#FFE4E6] border-2 border-pink-200 hover:border-pink-400 transition-all hover:shadow-lg cursor-pointer group text-left"
+            className="rounded-3xl overflow-hidden p-5 bg-gradient-to-br from-pink-50 to-rose-50/70 border border-pink-200/80 hover:border-pink-400 transition-all hover:shadow-lg cursor-pointer group text-left flex flex-col justify-between"
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-pink-800 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🌸 Girls Offers
-            </span>
-            <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-rose-700 transition-colors">
-              Twirl & Blossom
-            </h3>
-            <p className="text-xs text-stone-600 mt-0.5 line-clamp-1">Muslin frocks, eyelet & lace</p>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs font-bold text-rose-700 group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                Shop Girls &rarr;
+            <div>
+              <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-pink-600 bg-white/90 px-2 py-0.5 rounded-full border border-pink-200 inline-block">
+                👧 GIRLS WONDERLAND
               </span>
-              <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-sm shrink-0">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-pink-600 transition-colors">
+                Twirl & Blossom
+              </h3>
+              <p className="text-xs text-slate-600 mt-1 line-clamp-1">Muslin frocks, lace & florals</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-3 border-t border-pink-200/50">
+              <span className="text-xs font-sans font-bold text-pink-700 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                Explore Girls &rarr;
+              </span>
+              <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-white shadow-2xs shrink-0">
                 <img 
                   src="https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=200&auto=format&fit=crop" 
                   alt="Girls" 
@@ -743,20 +703,22 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                 onFilterTag('Graphic');
               }
             }}
-            className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#FFF5EF] to-[#FDE8DF] border-2 border-orange-200/90 hover:border-orange-400 transition-all hover:shadow-lg cursor-pointer group text-left"
+            className="rounded-3xl overflow-hidden p-5 bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200/80 hover:border-amber-400 transition-all hover:shadow-lg cursor-pointer group text-left flex flex-col justify-between"
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-950 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🔥 Special ₹367 Offer
-            </span>
-            <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-[#D95338] transition-colors">
-              Warm Sweatshirts
-            </h3>
-            <p className="text-xs text-stone-600 mt-0.5 line-clamp-1">260 GSM Fleece & Street Prints</p>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs font-bold text-[#D95338] group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                Grab ₹367 Deal &rarr;
+            <div>
+              <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-amber-700 bg-white/90 px-2 py-0.5 rounded-full border border-amber-200 inline-block">
+                🎨 SPECIAL DEAL ₹367
               </span>
-              <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-sm shrink-0">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-amber-700 transition-colors">
+                Fleece Sweatshirts
+              </h3>
+              <p className="text-xs text-slate-600 mt-1 line-clamp-1">260 GSM fleece & street art</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-3 border-t border-amber-200/50">
+              <span className="text-xs font-sans font-bold text-amber-800 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                Claim ₹367 &rarr;
+              </span>
+              <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-white shadow-2xs shrink-0">
                 <img 
                   src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=200&auto=format&fit=crop" 
                   alt="Sweatshirt" 
@@ -766,26 +728,28 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
             </div>
           </div>
 
-          {/* Tile 4: 100% Bio-Wash Organic Line */}
+          {/* Tile 4: 100% GOTS Organic Cotton */}
           <div 
             onClick={() => {
               onFilterTag('Organic');
               document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#ECFDF5] to-[#D1FAE5] border-2 border-emerald-200 hover:border-emerald-400 transition-all hover:shadow-lg cursor-pointer group text-left"
+            className="rounded-3xl overflow-hidden p-5 bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200/80 hover:border-emerald-400 transition-all hover:shadow-lg cursor-pointer group text-left flex flex-col justify-between"
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-white px-2.5 py-1 rounded-md shadow-2xs">
-              🌱 GOTS Certified
-            </span>
-            <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-emerald-800 transition-colors">
-              Cotton Clouds
-            </h3>
-            <p className="text-xs text-stone-600 mt-0.5 line-clamp-1">Zero Itch & Chemical-Free</p>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-800 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+            <div>
+              <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-emerald-700 bg-white/90 px-2 py-0.5 rounded-full border border-emerald-200 inline-block">
+                🌿 100% GOTS ORGANIC
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 mt-2 group-hover:text-emerald-700 transition-colors">
+                Cotton Clouds
+              </h3>
+              <p className="text-xs text-slate-600 mt-1 line-clamp-1">Zero-chemical ultra-soft wear</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-3 border-t border-emerald-200/50">
+              <span className="text-xs font-sans font-bold text-emerald-800 group-hover:translate-x-1 transition-transform flex items-center gap-1">
                 Shop Organic &rarr;
               </span>
-              <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-sm shrink-0">
+              <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-white shadow-2xs shrink-0">
                 <img 
                   src="https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?q=80&w=200&auto=format&fit=crop" 
                   alt="Organic" 

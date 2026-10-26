@@ -96,6 +96,7 @@ export interface AuthUser {
   role: 'admin' | 'user';
   name?: string;
   isLoggedIn: boolean;
+  loginTime?: string;
 }
 
 export type PaymentMethod = 'upi' | 'card' | 'cod';

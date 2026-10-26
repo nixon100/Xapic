@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
   X, 
-  Phone, 
-  ShieldCheck, 
   ArrowRight, 
-  KeyRound, 
-  Sparkles, 
-  CheckCircle2, 
   Lock, 
   User, 
   Crown,
   RotateCcw,
-  Smartphone,
-  ShoppingBag
+  ShoppingBag,
+  Sparkles,
+  CheckCircle2
 } from 'lucide-react';
 import { AuthUser } from '../../types';
 
@@ -75,14 +71,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    // Generate random 4-digit OTP or fixed 4821
+    // Generate random 4-digit OTP
     const newOtp = String(Math.floor(1000 + Math.random() * 9000));
     setGeneratedOtp(newOtp);
     setStep('otp');
     setResendTimer(30);
     setOtp('');
 
-    onShowToast(`OTP sent to +91 ${cleanPhone}. (Code: ${newOtp})`);
+    onShowToast(`Verification code sent to +91 ${cleanPhone}. (Code: ${newOtp})`);
   };
 
   const handleVerifyOtp = (e: React.FormEvent) => {
@@ -98,37 +94,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setIsVerifying(false);
 
       if (otp !== generatedOtp && otp !== '1234' && otp !== '4821') {
-        onShowToast('Invalid OTP. Use the demo code displayed above.', false);
+        onShowToast('Incorrect verification code. Please check SMS.', false);
         return;
       }
 
       const role: 'admin' | 'user' = isAdminNumber ? 'admin' : 'user';
-      const user: AuthUser = {
+
+      const authenticatedUser: AuthUser = {
         phoneNumber: cleanPhone,
         role,
-        name: isAdminNumber ? 'Admin Director (Tiruppur Hub)' : 'XAPIC Customer',
-        isLoggedIn: true
+        isLoggedIn: true,
+        loginTime: new Date().toLocaleTimeString(),
       };
 
-      // Save user to localStorage
-      try {
-        localStorage.setItem('xapic_auth_user', JSON.stringify(user));
-      } catch (err) {
-        console.error(err);
-      }
-
-      onLoginSuccess(user, isAdminNumber);
-      onClose();
+      onLoginSuccess(authenticatedUser, role === 'admin');
     }, 600);
   };
 
-  const handleQuickFill = (targetPhone: string) => {
-    setPhone(targetPhone);
+  const handleQuickFill = (phoneNumber: string) => {
+    setPhone(phoneNumber);
     const newOtp = '4821';
     setGeneratedOtp(newOtp);
     setStep('otp');
-    setOtp(newOtp);
-    onShowToast(`Quick demo OTP filled for +91 ${targetPhone}`);
+    setResendTimer(30);
+    setOtp('4821');
+    onShowToast(`Demo account set (+91 ${phoneNumber}). Code: 4821`);
   };
 
   return (
@@ -139,50 +129,50 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         onClick={onClose} 
       />
 
-      {/* Modal Card */}
-      <div className="relative bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stone-200 z-10 text-left animate-in fade-in zoom-in-95 duration-200">
+      {/* Modal Dialog */}
+      <div className="relative bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-stone-200/90 z-10 text-left">
         
-        {/* Top Header Banner */}
-        <div className="bg-gradient-to-r from-stone-900 via-stone-850 to-stone-900 text-white p-6 relative">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white p-6 relative">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#D95338] to-[#B83E26] text-white flex items-center justify-center font-black text-xl shadow-md">
+            <div className="w-11 h-11 rounded-2xl bg-white text-rose-600 flex items-center justify-center font-serif text-2xl font-bold shadow-md">
               X
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-serif text-2xl font-bold tracking-wider">XAPIC</span>
-                <span className="text-[10px] bg-[#F4A261] text-stone-950 font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                  Mobile Login
+                <span className="font-serif text-2xl font-extrabold tracking-tight">XAPIC</span>
+                <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-amber-950 bg-amber-300 px-2 py-0.5 rounded-full">
+                  KIDS & BABY 🎈
                 </span>
               </div>
-              <p className="text-xs text-stone-300 mt-0.5">
-                Instant OTP Authentication &bull; No Passwords Needed
+              <p className="text-xs text-white/90 mt-0.5 font-sans font-medium">
+                Instant Mobile OTP Verification &bull; Passwordless
               </p>
             </div>
           </div>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-5 font-sans">
           
           {step === 'phone' ? (
             /* STEP 1: ENTER PHONE NUMBER */
             <form onSubmit={handleSendOtp} className="space-y-4">
               
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                  Mobile Phone Number
+                <label className="block text-xs font-medium uppercase tracking-[0.16em] text-stone-600 mb-1.5">
+                  Mobile Number
                 </label>
                 <div className="relative flex items-center">
-                  <div className="absolute left-3.5 flex items-center gap-1.5 text-xs font-bold text-stone-600 bg-stone-100 px-2 py-1 rounded-md border border-stone-200">
+                  <div className="absolute left-3.5 flex items-center gap-1 text-xs font-semibold text-stone-600 bg-stone-100 px-2 py-1 rounded-sm border border-stone-200">
                     <span>🇮🇳</span>
                     <span>+91</span>
                   </div>
@@ -192,40 +182,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     placeholder="Enter 10-digit mobile number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    className="w-full pl-22 pr-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono font-bold text-stone-900 focus:outline-none focus:border-[#D95338] focus:bg-white transition-all tracking-wider"
+                    className="w-full pl-20 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-lg text-sm font-mono font-medium text-stone-900 focus:outline-none focus:border-[#181615] focus:bg-white transition-all tracking-wider"
                     autoFocus
                   />
                 </div>
                 <p className="text-[11px] text-stone-500 mt-1.5 flex items-center gap-1">
                   <Lock className="w-3 h-3 text-stone-400" />
-                  <span>We will send a one-time SMS verification code (OTP).</span>
+                  <span>A 4-digit SMS verification code will be dispatched.</span>
                 </p>
               </div>
 
               {/* Dynamic Number Role Badge */}
               {cleanPhone.length >= 10 && (
-                <div className={`p-3 rounded-2xl border text-xs flex items-center gap-2.5 ${
+                <div className={`p-3 rounded-lg border text-xs flex items-center gap-2.5 ${
                   isAdminNumber 
-                    ? 'bg-amber-50 border-amber-300 text-amber-950' 
-                    : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    ? 'bg-[#FAF5EA] border-[#E8DAC2] text-[#8C6D2B]' 
+                    : 'bg-stone-50 border-stone-200 text-stone-800'
                 }`}>
                   {isAdminNumber ? (
                     <>
-                      <Crown className="w-4 h-4 text-[#D97706] shrink-0 fill-current" />
+                      <Crown className="w-4 h-4 text-[#C59E50] shrink-0 fill-current" />
                       <div>
-                        <span className="font-extrabold block">Admin Phone Number Detected</span>
-                        <span className="text-[11px] text-amber-800">
-                          Logging in will automatically open the <strong>XAPIC Admin Portal</strong>.
+                        <span className="font-semibold block">Admin Credential Identified</span>
+                        <span className="text-[11px] text-stone-600">
+                          Signing in will grant access to <strong>XAPIC Operations Hub</strong>.
                         </span>
                       </div>
                     </>
                   ) : (
                     <>
-                      <User className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <User className="w-4 h-4 text-[#3E5C48] shrink-0" />
                       <div>
-                        <span className="font-extrabold block">Customer Phone Number</span>
-                        <span className="text-[11px] text-emerald-800">
-                          Logging in to Customer Storefront. Add delivery address during order checkout!
+                        <span className="font-semibold block">Customer Account</span>
+                        <span className="text-[11px] text-stone-600">
+                          Accessing Customer Storefront. Delivery details entered at order placement.
                         </span>
                       </div>
                     </>
@@ -237,39 +227,39 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={cleanPhone.length < 10}
-                className="w-full py-3.5 bg-[#D95338] hover:bg-[#C2442B] disabled:bg-stone-300 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                className="w-full py-3.5 bg-[#FF4769] hover:bg-[#E02E52] disabled:bg-stone-300 text-white font-bold text-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed transform active:scale-95"
               >
-                <span>Continue &bull; Get OTP</span>
+                <span>Continue &bull; Request OTP</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               {/* Demo 1-Click Fill Chips */}
               <div className="pt-3 border-t border-stone-100">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">
-                  🧪 Quick 1-Tap Demo Logins:
+                <p className="text-[11px] font-bold text-stone-500 mb-2 flex items-center gap-1.5">
+                  <span>⚡ Quick Demo One-Click Sign In:</span>
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => handleQuickFill('9842188200')}
-                    className="p-2.5 rounded-xl border border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-left transition-colors cursor-pointer flex items-center gap-2"
+                    className="p-2.5 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100/80 text-left transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <Crown className="w-4 h-4 text-[#D97706] fill-current shrink-0" />
+                    <Crown className="w-4 h-4 text-amber-500 fill-current shrink-0" />
                     <div className="min-w-0">
-                      <span className="text-xs font-black text-amber-900 block truncate">Admin Login</span>
-                      <span className="text-[10px] text-amber-700 font-mono">98421 88200 &bull; Portal</span>
+                      <span className="text-xs font-bold text-stone-900 block truncate">Admin Account</span>
+                      <span className="text-[10px] text-amber-700 font-medium">98421 88200 &bull; Portal</span>
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleQuickFill('9840123456')}
-                    className="p-2.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-left transition-colors cursor-pointer flex items-center gap-2"
+                    className="p-2.5 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100/80 text-left transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <User className="w-4 h-4 text-stone-600 shrink-0" />
+                    <User className="w-4 h-4 text-rose-500 shrink-0" />
                     <div className="min-w-0">
-                      <span className="text-xs font-black text-stone-900 block truncate">Customer Login</span>
-                      <span className="text-[10px] text-stone-600 font-mono">98401 23456 &bull; Store</span>
+                      <span className="text-xs font-bold text-stone-900 block truncate">Customer Account</span>
+                      <span className="text-[10px] text-rose-700 font-medium">98401 23456 &bull; Store</span>
                     </div>
                   </button>
                 </div>
@@ -281,63 +271,63 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               
               {/* Simulated OTP Notification Banner */}
-              <div className="p-3.5 bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl flex items-center justify-between gap-2">
+              <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-2xl flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs">
-                  <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                   <div>
-                    <span className="text-[11px] text-amber-800 font-medium block">Simulated SMS Verification Code:</span>
-                    <span className="font-mono font-black text-base text-stone-900 tracking-widest">{generatedOtp}</span>
+                    <span className="text-[11px] text-amber-800 font-medium block">Simulated SMS Code:</span>
+                    <span className="font-mono font-bold text-base text-amber-900 tracking-widest">{generatedOtp}</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOtp(generatedOtp)}
-                  className="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white font-black text-[11px] rounded-xl cursor-pointer transition-colors shrink-0 shadow-2xs"
+                  className="px-3.5 py-1.5 bg-[#FF4769] hover:bg-[#E02E52] text-white font-bold text-xs rounded-full cursor-pointer transition-colors shrink-0 shadow-sm"
                 >
-                  Auto-Fill
+                  Auto-Fill ✨
                 </button>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-stone-700">
-                    Enter 4-Digit OTP
+                  <label className="text-xs font-bold text-stone-700">
+                    Enter 4-Digit Code
                   </label>
                   <button
                     type="button"
                     onClick={() => setStep('phone')}
-                    className="text-xs font-bold text-[#D95338] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#FF4769] hover:underline cursor-pointer"
                   >
                     Change Number
                   </button>
                 </div>
 
                 <div className="text-xs text-stone-500 mb-2">
-                  Sent to <strong className="text-stone-900 font-mono">+91 {cleanPhone}</strong>
+                  Dispatched to <strong className="text-stone-900 font-mono">+91 {cleanPhone}</strong>
                 </div>
 
                 <input
                   type="text"
                   maxLength={4}
-                  placeholder="Enter 4-digit OTP"
+                  placeholder="----"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                  className="w-full text-center py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-2xl font-mono font-black text-stone-900 focus:outline-none focus:border-[#D95338] focus:bg-white tracking-[0.5em] transition-all"
+                  className="w-full text-center py-3 bg-stone-50 border-2 border-amber-200 rounded-2xl text-2xl font-mono font-bold text-stone-900 focus:outline-none focus:border-[#FF4769] focus:bg-white tracking-[0.5em] transition-all"
                   autoFocus
                 />
               </div>
 
               {/* Role Destination Preview */}
-              <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl text-xs flex items-center gap-2">
+              <div className="p-3 bg-stone-50 border border-stone-200 rounded-2xl text-xs flex items-center gap-2">
                 {isAdminNumber ? (
                   <>
-                    <Crown className="w-4 h-4 text-[#D97706] fill-current shrink-0" />
-                    <span>Destination: <strong className="text-amber-900 font-bold">XAPIC Admin Portal</strong></span>
+                    <Crown className="w-4 h-4 text-amber-500 fill-current shrink-0" />
+                    <span>Destination: <strong className="text-stone-900 font-bold">XAPIC Admin Portal 👑</strong></span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Destination: <strong className="text-emerald-900 font-bold">Customer Storefront</strong></span>
+                    <ShoppingBag className="w-4 h-4 text-[#FF4769] shrink-0" />
+                    <span>Destination: <strong className="text-stone-900 font-bold">Kids Wear Storefront 🛍️</strong></span>
                   </>
                 )}
               </div>
@@ -346,14 +336,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={otp.length < 4 || isVerifying}
-                className="w-full py-3.5 bg-[#D95338] hover:bg-[#C2442B] disabled:bg-stone-300 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                className="w-full py-3.5 bg-[#FF4769] hover:bg-[#E02E52] disabled:bg-stone-300 text-white font-bold text-sm rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed transform active:scale-95"
               >
                 {isVerifying ? (
                   <span>Verifying...</span>
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Verify & Continue</span>
+                    <span>Verify & Continue 🎉</span>
                   </>
                 )}
               </button>
@@ -367,12 +357,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     const newOtp = String(Math.floor(1000 + Math.random() * 9000));
                     setGeneratedOtp(newOtp);
                     setResendTimer(30);
-                    onShowToast(`New OTP sent: ${newOtp}`);
+                    onShowToast(`New code dispatched: ${newOtp}`);
                   }}
-                  className="hover:text-stone-900 disabled:opacity-50 font-semibold cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
+                  className="hover:text-stone-900 disabled:opacity-50 font-medium cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Resend OTP {resendTimer > 0 ? `(${resendTimer}s)` : ''}</span>
+                  <span>Resend Code {resendTimer > 0 ? `(${resendTimer}s)` : ''}</span>
                 </button>
 
                 <button
@@ -380,7 +370,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onClick={() => setStep('phone')}
                   className="hover:underline text-stone-500"
                 >
-                  Edit Mobile Number
+                  Edit Number
                 </button>
               </div>
 

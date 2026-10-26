@@ -1,17 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --color-brand-stone: #F7F6F2;
-  --color-brand-surface: #FFFFFF;
-  --color-brand-dark: #1C1917;
-  --color-brand-charcoal: #2E2B2A;
-  --color-brand-muted: #78716C;
-  --color-brand-sand: #E7E2D7;
-  --color-brand-accent: #8C7A6B;
-  --color-brand-terracotta: #A85A48;
-  --color-brand-sage: #607261;
+  --font-serif: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-sans: "Nunito", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-brand-primary: #FF4769;
+  --color-brand-secondary: #FFB703;
+  --color-brand-sky: #0284C7;
+  --color-brand-mint: #10B981;
+  --color-brand-lavender: #8B5CF6;
+  --color-brand-cream: #FFFDF9;
+  --color-brand-dark: #1E293B;
 }
 
 /* Custom refined scrollbars */
