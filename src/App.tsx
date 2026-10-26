@@ -420,7 +420,7 @@ export default function App() {
     <div className="bg-[#FAF8F5] text-[#1C1917] font-sans antialiased selection:bg-[#8C7A6B] selection:text-white flex flex-col min-h-screen">
       
       {/* 1. XAPIC Top Utility Bar (Location & Club Links) */}
-      <div className="bg-[#FFFDF6] border-b border-amber-200/80 text-stone-700 text-xs py-1.5 px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div className="bg-[#F8F6F1] border-b border-stone-200/90 text-stone-600 text-xs py-1.5 px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="flex items-center justify-between gap-4">
           
           {/* Left: Location & Tiruppur Mill Direct */}
@@ -429,9 +429,9 @@ export default function App() {
               onClick={() => setIsPincodeModalOpen(true)}
               className="flex items-center gap-1.5 hover:text-stone-950 transition-colors font-semibold cursor-pointer"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#FF5B37]" />
+              <MapPin className="w-3.5 h-3.5 text-[#D95338]" />
               <span>Deliver to: <strong className="text-stone-900">{userLocation.city} - {userLocation.pincode}</strong></span>
-              <span className="text-[#FF5B37] underline font-bold ml-0.5">Change</span>
+              <span className="text-[#D95338] underline font-bold ml-0.5">Change</span>
             </button>
             <span className="text-stone-300 hidden sm:inline">&bull;</span>
             <span className="hidden sm:inline text-stone-500">
@@ -443,17 +443,17 @@ export default function App() {
           <div className="flex items-center gap-3 sm:gap-4 text-[11px]">
             <button
               onClick={() => setIsClubModalOpen(true)}
-              className="flex items-center gap-1.5 text-[#B45309] font-bold hover:underline cursor-pointer"
+              className="flex items-center gap-1.5 text-stone-700 hover:text-[#D95338] font-bold cursor-pointer transition-colors"
             >
-              <Crown className="w-3.5 h-3.5 text-[#D97706] fill-[#D97706]" />
+              <Crown className="w-3.5 h-3.5 text-[#D95338] fill-current" />
               <span>XAPIC Club VIP</span>
-              <span className="bg-[#FFD200] text-stone-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+              <span className="bg-[#F4A261]/25 text-[#9A3412] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#F4A261]/40">
                 {isClubMember ? 'ACTIVE' : 'SAVE 10%'}
               </span>
             </button>
 
             {currentUser?.isLoggedIn ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-amber-200">
+              <div className="flex items-center gap-2 pl-2 border-l border-stone-300">
                 <span className="text-stone-800 font-semibold flex items-center gap-1">
                   <User className="w-3 h-3 text-stone-500" />
                   <span>+91 {currentUser.phoneNumber}</span>
@@ -474,7 +474,7 @@ export default function App() {
                   setAuthInitialAdminHint(false);
                   setIsAuthModalOpen(true);
                 }}
-                className="flex items-center gap-1 text-[#FF5B37] font-bold hover:underline cursor-pointer pl-2 border-l border-amber-200"
+                className="flex items-center gap-1 text-[#D95338] font-bold hover:underline cursor-pointer pl-2 border-l border-stone-300"
               >
                 <LogIn className="w-3 h-3" />
                 <span>Sign In (Mobile OTP)</span>
@@ -487,7 +487,7 @@ export default function App() {
               className="hidden md:flex items-center gap-1 text-slate-700 hover:text-slate-950 font-bold cursor-pointer"
               title="Access Admin & Mill Operations Portal"
             >
-              <Crown className="w-3 h-3 text-amber-600 fill-current" />
+              <Crown className="w-3 h-3 text-[#D95338] fill-current" />
               <span>Admin Portal</span>
             </button>
           </div>
@@ -503,33 +503,36 @@ export default function App() {
             {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-stone-800 hover:text-[#FF5B37] transition-colors"
+              className="lg:hidden p-2 text-stone-800 hover:text-[#D95338] transition-colors"
               aria-label="Toggle menu"
             >
               <i className="fa-solid fa-bars-staggered text-xl" />
             </button>
 
-            {/* Playful XAPIC Logo */}
+            {/* Unique Bespoke XAPIC Logo */}
             <button
               onClick={() => {
                 setActiveCategory('all');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="flex flex-col items-baseline leading-none group text-left cursor-pointer"
+              className="flex items-center gap-2.5 group text-left cursor-pointer select-none"
             >
-              <div className="flex items-center tracking-tight font-black text-2xl sm:text-3xl">
-                <span className="text-[#FF5B37]">X</span>
-                <span className="text-[#FFB300]">A</span>
-                <span className="text-[#1E88E5]">P</span>
-                <span className="text-[#43A047]">I</span>
-                <span className="text-[#8E24AA]">C</span>
-                <span className="text-[10px] bg-[#FF5B37] text-white font-extrabold px-1.5 py-0.5 rounded-full ml-1.5 uppercase shadow-2xs">
-                  Baby & Kids
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#D95338] via-[#E76F51] to-[#F4A261] text-white flex items-center justify-center font-black text-xl shadow-sm tracking-tight group-hover:scale-105 transition-transform shrink-0">
+                X
+              </div>
+              <div className="flex flex-col leading-none">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-sans font-black text-2xl sm:text-3xl tracking-tight text-stone-900">
+                    XAPIC
+                  </span>
+                  <span className="text-[9px] font-black uppercase tracking-wider text-[#D95338] bg-orange-50 border border-orange-200/80 px-2 py-0.5 rounded-md">
+                    KIDS
+                  </span>
+                </div>
+                <span className="text-[9px] font-bold tracking-widest text-stone-400 uppercase mt-0.5">
+                  Tiruppur &bull; Organic Direct
                 </span>
               </div>
-              <span className="text-[9px] tracking-wide text-stone-500 font-semibold uppercase mt-0.5">
-                Top Offers &bull; Tiruppur Mill Direct
-              </span>
             </button>
 
             {/* XAPIC Search Bar */}
@@ -540,7 +543,7 @@ export default function App() {
                   placeholder="Search for Baby Clothes, Sweatshirts, Dresses, Linen..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-5 pr-14 py-2.5 text-xs bg-stone-50 border-2 border-stone-200 rounded-full focus:outline-none focus:border-[#FF5B37] focus:bg-white text-stone-800 placeholder-stone-400 font-medium transition-all"
+                  className="w-full pl-5 pr-14 py-2.5 text-xs bg-stone-50 border-2 border-stone-200 rounded-full focus:outline-none focus:border-[#D95338] focus:bg-white text-stone-800 placeholder-stone-400 font-medium transition-all"
                 />
                 {searchQuery ? (
                   <button
@@ -552,7 +555,7 @@ export default function App() {
                 ) : null}
                 <button
                   onClick={() => document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="absolute right-1 w-10 h-8 rounded-full bg-[#FFD200] hover:bg-[#FFC200] text-stone-950 flex items-center justify-center font-bold shadow-2xs cursor-pointer transition-colors"
+                  className="absolute right-1 w-10 h-8 rounded-full bg-[#D95338] hover:bg-[#C2442B] text-white flex items-center justify-center font-bold shadow-2xs cursor-pointer transition-colors"
                   aria-label="Search"
                 >
                   <i className="fa-solid fa-magnifying-glass text-xs" />
@@ -566,7 +569,7 @@ export default function App() {
               {/* Mobile Search Trigger */}
               <button
                 onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
-                className="md:hidden p-2 text-stone-700 hover:text-[#FF5B37]"
+                className="md:hidden p-2 text-stone-700 hover:text-[#D95338]"
                 aria-label="Toggle mobile search"
               >
                 <i className="fa-solid fa-magnifying-glass text-lg" />
@@ -585,12 +588,12 @@ export default function App() {
               {/* Wishlist / Shortlist */}
               <button
                 onClick={() => showToast(`You have ${wishlist.length} saved garments in your shortlist.`)}
-                className="relative p-2 text-stone-700 hover:text-[#FF5B37] transition-colors"
+                className="relative p-2 text-stone-700 hover:text-[#D95338] transition-colors cursor-pointer"
                 title="Shortlist"
               >
-                <i className={`text-xl ${wishlist.length > 0 ? 'fa-solid text-[#FF5B37] fa-heart' : 'fa-regular fa-heart'}`} />
+                <i className={`text-xl ${wishlist.length > 0 ? 'fa-solid text-[#D95338] fa-heart' : 'fa-regular fa-heart'}`} />
                 {wishlist.length > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-[#FF5B37] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-[#D95338] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                     {wishlist.length}
                   </span>
                 )}
@@ -599,12 +602,12 @@ export default function App() {
               {/* Cart Button */}
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FF5B37] text-white hover:bg-[#E04826] transition-all shadow-md active:scale-95 cursor-pointer"
+                className="relative flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#D95338] text-white hover:bg-[#C2442B] transition-all shadow-md active:scale-95 cursor-pointer"
                 aria-label="View shopping cart"
               >
                 <i className="fa-solid fa-cart-shopping text-sm" />
-                <span className="text-xs font-black tracking-wide hidden sm:inline">CART</span>
-                <span className="bg-[#FFD200] text-stone-950 text-[11px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+                <span className="text-xs font-black tracking-wide hidden sm:inline">BAG</span>
+                <span className="bg-stone-900 text-white text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
                   {cartItemCount}
                 </span>
               </button>
@@ -634,7 +637,7 @@ export default function App() {
                   className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-all active:scale-95 cursor-pointer border border-stone-200"
                   title="Sign In with Mobile & OTP"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#FF5B37]" />
+                  <Phone className="w-3.5 h-3.5 text-[#D95338]" />
                   <span>Login / OTP</span>
                 </button>
               )}
@@ -662,7 +665,7 @@ export default function App() {
                   placeholder="Search for baby clothes, sizes, colors..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-4 pr-10 py-2 text-xs bg-stone-100 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
+                  className="w-full pl-4 pr-10 py-2 text-xs bg-stone-100 border border-stone-200 rounded-lg focus:outline-none focus:border-[#D95338]"
                 />
                 <button
                   onClick={() => document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' })}
@@ -675,8 +678,8 @@ export default function App() {
           )}
         </div>
 
-        {/* 3. XAPIC Category Navigation Strip (Yellow Edge-to-Edge Ribbon) */}
-        <div className="w-full bg-[#FFD200] text-stone-950 border-t border-amber-300/80 px-4 sm:px-8 lg:px-12 xl:px-16 py-1.5 overflow-x-auto scrollbar-none shadow-xs">
+        {/* 3. XAPIC Category Navigation Strip (Sophisticated Deep Slate Ribbon) */}
+        <div className="w-full bg-[#182333] text-stone-200 border-t border-stone-800 px-4 sm:px-8 lg:px-12 xl:px-16 py-2 overflow-x-auto scrollbar-none shadow-md">
           <nav className="flex items-center space-x-6 sm:space-x-8 text-xs font-bold uppercase tracking-wider whitespace-nowrap">
             <button
               onClick={() => {
@@ -685,7 +688,7 @@ export default function App() {
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`py-1 relative transition-colors cursor-pointer ${
-                activeCategory === 'all' && !searchQuery ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
+                activeCategory === 'all' && !searchQuery ? 'text-white font-extrabold border-b-2 border-[#D95338]' : 'text-stone-300 hover:text-white'
               }`}
             >
               All Top Offers
@@ -697,7 +700,7 @@ export default function App() {
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`py-1 relative transition-colors cursor-pointer ${
-                activeCategory === 'boys' ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
+                activeCategory === 'boys' ? 'text-white font-extrabold border-b-2 border-[#D95338]' : 'text-stone-300 hover:text-white'
               }`}
             >
               Boy Fashion (15)
@@ -709,7 +712,7 @@ export default function App() {
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`py-1 relative transition-colors cursor-pointer ${
-                activeCategory === 'girls' ? 'text-stone-950 font-black border-b-2 border-stone-950' : 'text-stone-800 hover:text-stone-950'
+                activeCategory === 'girls' ? 'text-white font-extrabold border-b-2 border-[#D95338]' : 'text-stone-300 hover:text-white'
               }`}
             >
               Girl Fashion (15)
@@ -719,30 +722,30 @@ export default function App() {
                 setActiveSize('2-3Y');
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
+              className="py-1 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer text-stone-300"
             >
               <span>Baby & Infant (0-2Y)</span>
-              <span className="text-[9px] bg-[#FF5B37] text-white px-1.5 py-0.2 rounded font-black">TOP OFFER</span>
+              <span className="text-[9px] bg-[#D95338] text-white px-1.5 py-0.2 rounded font-black">TOP OFFER</span>
             </button>
             <button
               onClick={() => filterByTag('Graphic')}
-              className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
+              className="py-1 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer text-stone-300"
             >
               <span>Sweatshirts Deal (₹367)</span>
-              <span className="text-[9px] bg-rose-600 text-white px-1.5 py-0.2 rounded font-black">81% OFF</span>
+              <span className="text-[9px] bg-[#F4A261] text-stone-950 px-1.5 py-0.2 rounded font-black">81% OFF</span>
             </button>
             <button
               onClick={() => filterByTag('Festive')}
-              className="py-1 hover:text-stone-950 transition-colors cursor-pointer"
+              className="py-1 hover:text-white transition-colors cursor-pointer text-stone-300"
             >
               Festive & Ethnic
             </button>
             <button
               onClick={() => filterByTag('Organic')}
-              className="py-1 hover:text-stone-950 transition-colors flex items-center gap-1 cursor-pointer"
+              className="py-1 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer text-stone-300"
             >
               <span>100% Organic Cotton</span>
-              <span className="text-[9px] bg-emerald-700 text-white px-1.5 py-0.2 rounded font-black">GOTS</span>
+              <span className="text-[9px] bg-emerald-600 text-white px-1.5 py-0.2 rounded font-black">GOTS</span>
             </button>
           </nav>
         </div>
@@ -971,7 +974,7 @@ export default function App() {
                     setAuthInitialAdminHint(false);
                     setIsAuthModalOpen(true);
                   }}
-                  className="w-full py-2.5 px-3 rounded-xl bg-orange-50 border border-orange-200 text-[#FF5B37] font-bold text-xs flex items-center justify-center gap-2 shadow-2xs hover:bg-orange-100 transition-all cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#FFF5EF] border border-[#FAD8CD] text-[#D95338] font-bold text-xs flex items-center justify-center gap-2 shadow-2xs hover:bg-[#FDE8DF] transition-all cursor-pointer"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Login / Register with Mobile (OTP)</span>
@@ -1045,8 +1048,8 @@ export default function App() {
         {/* Section Title & Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 pb-6 mb-8">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#FF5B37] uppercase tracking-wider mb-1">
-              <span className="w-2 h-2 rounded-full bg-[#FF5B37] animate-pulse" />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#D95338] uppercase tracking-wider mb-1">
+              <span className="w-2 h-2 rounded-full bg-[#D95338] animate-pulse" />
               <span>XAPIC TOP OFFERS &bull; CLOTHES & FASHION</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl text-stone-900 font-black">
@@ -1165,7 +1168,7 @@ export default function App() {
               return (
                 <div
                   key={item.id}
-                  className="group flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-amber-200/70 hover:border-[#FF5B37] hover:shadow-xl transition-all duration-300 shadow-2xs text-left"
+                  className="group flex flex-col justify-between bg-white rounded-2xl overflow-hidden border border-stone-200/90 hover:border-[#D95338] hover:shadow-xl transition-all duration-300 shadow-2xs text-left"
                 >
                     {/* Product Image Container */}
                     <div
@@ -1184,7 +1187,7 @@ export default function App() {
                       />
 
                       {/* XAPIC Offer Tag Pill */}
-                      <span className="absolute top-2.5 left-2.5 bg-[#FF5B37] text-white text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-md shadow-2xs">
+                      <span className="absolute top-2.5 left-2.5 bg-[#D95338] text-white text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-md shadow-2xs">
                         {item.tag}
                       </span>
 
@@ -1197,13 +1200,13 @@ export default function App() {
                         className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-xs flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
                         title={isWishlisted ? 'Saved in Shortlist' : 'Add to Shortlist'}
                       >
-                        <i className={`${isWishlisted ? 'fa-solid text-[#FF5B37]' : 'fa-regular text-stone-500 hover:text-[#FF5B37]'} fa-heart text-xs`} />
+                        <i className={`${isWishlisted ? 'fa-solid text-[#D95338]' : 'fa-regular text-stone-500 hover:text-[#D95338]'} fa-heart text-xs`} />
                       </button>
 
                       {/* Rating Badge */}
                       <div className="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md text-[11px] font-extrabold text-stone-900 shadow-xs flex items-center gap-1 border border-stone-200/60">
                         <span>{item.rating}</span>
-                        <i className="fa-solid fa-star text-[9px] text-[#FFB300]" />
+                        <i className="fa-solid fa-star text-[9px] text-amber-500" />
                         <span className="text-stone-300">|</span>
                         <span className="text-stone-500 font-normal">
                           {item.reviewsCount > 999 ? `${(item.reviewsCount / 1000).toFixed(1)}k` : item.reviewsCount}
@@ -1229,13 +1232,13 @@ export default function App() {
                     <div className="p-3.5 sm:p-4 flex flex-col flex-grow justify-between text-left">
                       <div>
                         {/* Brand Label */}
-                        <p className="text-[11px] font-black uppercase tracking-wider text-[#FF5B37] truncate">
+                        <p className="text-[11px] font-black uppercase tracking-wider text-[#D95338] truncate">
                           {item.brand || 'XAPIC KIDS'}
                         </p>
 
                         {/* Title */}
                         <h3
-                          className="text-xs font-semibold text-stone-800 line-clamp-1 group-hover:text-[#FF5B37] transition-colors cursor-pointer mt-0.5"
+                          className="text-xs font-semibold text-stone-800 line-clamp-1 group-hover:text-[#D95338] transition-colors cursor-pointer mt-0.5"
                           onClick={() => openQuickView(item)}
                           title={item.title}
                         >
@@ -1250,20 +1253,20 @@ export default function App() {
                           <span className="font-mono text-xs text-stone-400 line-through">
                             ₹{item.originalPrice}
                           </span>
-                          <span className="text-xs font-extrabold text-[#FF5B37]">
+                          <span className="text-xs font-extrabold text-[#D95338]">
                             ({discountPercent}% OFF)
                           </span>
                         </div>
 
                         {/* XAPIC Club Price Pill */}
-                        <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#B45309] bg-[#FFF3D6] border border-[#FDE68A] px-2 py-0.5 rounded-md w-fit">
-                          <Crown className="w-3 h-3 fill-current" />
+                        <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#9A3412] bg-[#FFF5EB] border border-[#FCD34D]/70 px-2 py-0.5 rounded-md w-fit">
+                          <Crown className="w-3 h-3 fill-current text-[#D95338]" />
                           <span>Club Price: ₹{Math.round(item.price * 0.95)}</span>
                         </div>
 
                         {/* Delivery Promise */}
                         <p className="text-[10px] text-stone-500 mt-1.5 flex items-center gap-1 font-medium">
-                          <Truck className="w-3 h-3 text-[#FF5B37] shrink-0" />
+                          <Truck className="w-3 h-3 text-emerald-600 shrink-0" />
                           <span className="truncate">Get it by Tomorrow &bull; Free Delivery</span>
                         </p>
 
@@ -1275,7 +1278,7 @@ export default function App() {
                               type="button"
                               onClick={() => quickAddToCart(item.id, s)}
                               title={`Quick add size ${s}`}
-                              className="text-[10px] px-2 py-0.5 border border-stone-200 rounded-md text-stone-700 hover:border-[#FF5B37] hover:bg-[#FF5B37] hover:text-white transition-colors cursor-pointer bg-stone-50/70"
+                              className="text-[10px] px-2 py-0.5 border border-stone-200 rounded-md text-stone-700 hover:border-[#D95338] hover:bg-[#D95338] hover:text-white transition-colors cursor-pointer bg-stone-50/70"
                             >
                               {s}
                             </button>
@@ -1287,7 +1290,7 @@ export default function App() {
                       <div className="mt-3.5 pt-3 border-t border-stone-100 flex items-center gap-2">
                         <button
                           onClick={() => quickAddToCart(item.id, item.sizes[0])}
-                          className="flex-1 py-2 bg-[#FF5B37] hover:bg-[#E04826] text-white text-xs font-extrabold rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                          className="flex-1 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
                           <i className="fa-solid fa-cart-plus text-xs" />
                           <span>Add to Cart</span>
@@ -1903,20 +1906,20 @@ export default function App() {
       )}
 
       {/* 9. XAPIC Trust Assurance Strip & Editorial Footer */}
-      <div className="w-full bg-[#FFFDF6] border-y-2 border-[#FFD200] py-6 px-4 sm:px-8 lg:px-12 xl:px-16 mt-16">
+      <div className="w-full bg-[#FAF7F2] border-y border-stone-200/90 py-6 px-4 sm:px-8 lg:px-12 xl:px-16 mt-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#FF5B37] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#D95338] text-white flex items-center justify-center shrink-0 shadow-xs">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-stone-900">100% Genuine Brands</h4>
+              <h4 className="text-xs font-bold text-stone-900">100% Genuine Apparel</h4>
               <p className="text-[11px] text-stone-500">Direct from Tiruppur Knit Mills</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#FFD200] text-stone-950 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#182333] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Truck className="w-5 h-5" />
             </div>
             <div>
@@ -1926,7 +1929,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
               <i className="fa-solid fa-rotate-left text-sm" />
             </div>
             <div>
@@ -1936,7 +1939,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#F4A261] text-stone-950 flex items-center justify-center shrink-0 shadow-xs">
               <Crown className="w-5 h-5 fill-current" />
             </div>
             <div>
@@ -1953,15 +1956,23 @@ export default function App() {
             
             {/* Brand Summary */}
             <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center tracking-tight font-black text-3xl">
-                <span className="text-[#FF5B37]">X</span>
-                <span className="text-[#FFB300]">A</span>
-                <span className="text-[#1E88E5]">P</span>
-                <span className="text-[#43A047]">I</span>
-                <span className="text-[#8E24AA]">C</span>
-                <span className="text-[11px] bg-[#FF5B37] text-white font-extrabold px-2 py-0.5 rounded-full ml-2 uppercase shadow-2xs">
-                  Baby & Kids
-                </span>
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#D95338] via-[#E76F51] to-[#F4A261] text-white flex items-center justify-center font-black text-xl shadow-sm tracking-tight shrink-0">
+                  X
+                </div>
+                <div className="flex flex-col text-left leading-none">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-sans font-black text-2xl sm:text-3xl tracking-tight text-white">
+                      XAPIC
+                    </span>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-orange-200 bg-white/10 px-2 py-0.5 rounded-md border border-white/20">
+                      KIDS
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-bold tracking-widest text-stone-400 uppercase mt-1">
+                    Direct from Tiruppur Knitwear Mills
+                  </span>
+                </div>
               </div>
               <p className="text-xs text-stone-400 max-w-sm leading-relaxed">
                 India&apos;s leading kids & baby fashion store handcrafted with precision in India&apos;s knitwear capital, Tiruppur. Thoughtful natural cotton, skin-safe finishes, and direct factory pricing.

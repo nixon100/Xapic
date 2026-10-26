@@ -54,9 +54,9 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
       <div className="relative bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stone-200 z-10 text-left">
         
         {/* Header */}
-        <div className="bg-[#FFFDF8] p-5 border-b border-stone-200 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#FF5B37] text-white flex items-center justify-center shadow-xs">
+        <div className="bg-[#FAF7F2] p-5 border-b border-stone-200 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#D95338] text-white flex items-center justify-center shadow-xs">
               <MapPin className="w-4 h-4" />
             </div>
             <div>
@@ -84,11 +84,11 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
                 setInputPincode(e.target.value.replace(/\D/g, ''));
                 setResult(null);
               }}
-              className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-[#FF5B37] focus:bg-white"
+              className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-[#D95338] focus:bg-white"
             />
             <button
               type="submit"
-              className="px-5 py-2.5 bg-[#FF5B37] hover:bg-[#E04826] text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer shadow-xs transition-colors"
+              className="px-5 py-2.5 bg-[#D95338] hover:bg-[#C2442B] text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer shadow-xs transition-colors"
             >
               Verify
             </button>
@@ -134,9 +134,9 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
                     onSelectLocation(item.pin, item.city);
                     onClose();
                   }}
-                  className={`p-2 rounded-xl border text-left text-xs transition-colors cursor-pointer flex items-center justify-between ${
+                  className={`p-2.5 rounded-xl border text-left text-xs transition-colors cursor-pointer flex items-center justify-between ${
                     currentPincode === item.pin
-                      ? 'border-[#FF5B37] bg-orange-50/60 font-bold text-stone-900'
+                      ? 'border-[#D95338] bg-[#FFF5EF] font-bold text-stone-900'
                       : 'border-stone-200 hover:border-stone-400 bg-white text-stone-700'
                   }`}
                 >
@@ -145,7 +145,7 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
                     <span className="text-[10px] text-stone-400 font-mono">{item.pin}</span>
                   </div>
                   {currentPincode === item.pin && (
-                    <Check className="w-3.5 h-3.5 text-[#FF5B37]" />
+                    <Check className="w-3.5 h-3.5 text-[#D95338]" />
                   )}
                 </button>
               ))}

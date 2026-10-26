@@ -172,7 +172,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="flex items-center gap-1.5 text-xs font-bold text-stone-800 hover:text-[#FF5B37] p-2 -ml-2 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-bold text-stone-800 hover:text-[#D95338] p-2 -ml-2 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
             aria-label="Back to Store"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -209,12 +209,12 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             onClick={() => onToggleWishlist(product.id)}
             className={`p-2 rounded-full transition-colors cursor-pointer ${
               isWishlisted 
-                ? 'text-[#FF5B37] bg-orange-50' 
-                : 'text-stone-600 hover:text-[#FF5B37] hover:bg-stone-100'
+                ? 'text-[#D95338] bg-[#FFF5EF]' 
+                : 'text-stone-600 hover:text-[#D95338] hover:bg-stone-100'
             }`}
             title={isWishlisted ? 'Saved in Shortlist' : 'Add to Shortlist'}
           >
-            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current text-[#FF5B37]' : ''}`} />
+            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current text-[#D95338]' : ''}`} />
           </button>
 
           {/* Close X button */}
@@ -246,11 +246,11 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
 
               {/* Badges on Image */}
               <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                <span className="bg-[#FF5B37] text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
+                <span className="bg-[#D95338] text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
                   {product.tag}
                 </span>
                 {discountPercent > 40 && (
-                  <span className="bg-[#FFD200] text-stone-950 text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
+                  <span className="bg-[#F4A261] text-stone-900 text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
                     {discountPercent}% OFF
                   </span>
                 )}
@@ -304,7 +304,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   onClick={() => setSelectedImageIndex(idx)}
                   className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                     selectedImageIndex === idx 
-                      ? 'border-[#FF5B37] shadow-sm scale-102 ring-2 ring-orange-100' 
+                      ? 'border-[#D95338] shadow-sm scale-102 ring-2 ring-orange-100' 
                       : 'border-stone-200 hover:border-stone-400 opacity-80 hover:opacity-100'
                   }`}
                 >
@@ -325,12 +325,12 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 <span className="text-[11px] text-stone-400">Tiruppur Mill Direct</span>
               </div>
               <div className="flex flex-col items-center border-x border-stone-200 px-1">
-                <RotateCcw className="w-4 h-4 text-[#FF5B37] mb-1" />
+                <RotateCcw className="w-4 h-4 text-[#D95338] mb-1" />
                 <span className="font-bold text-stone-800">15 Days Return</span>
                 <span className="text-[11px] text-stone-400">Free Doorstep Pickup</span>
               </div>
               <div className="flex flex-col items-center">
-                <Truck className="w-4 h-4 text-amber-600 mb-1" />
+                <Truck className="w-4 h-4 text-stone-700 mb-1" />
                 <span className="font-bold text-stone-800">COD Available</span>
                 <span className="text-[11px] text-stone-400">19,000+ PIN Codes</span>
               </div>
@@ -343,7 +343,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             
             {/* Brand & Title */}
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF5B37] mb-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D95338] mb-1">
                 <span>{product.brand || 'XAPIC KIDS'}</span>
                 <span className="text-stone-300">&bull;</span>
                 <span className="text-stone-500 font-medium">Tiruppur Knitwear Direct</span>
@@ -371,8 +371,8 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             </div>
 
             {/* Price Box */}
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FFFDF8] via-[#FFF9EB] to-[#FFF3D6]/70 rounded-2xl border border-amber-200">
-              <div className="text-[11px] font-bold text-[#FF5B37] uppercase tracking-wider mb-1">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FAF7F2] via-[#F4EFE6] to-[#FAF3EB] rounded-2xl border border-stone-200/90">
+              <div className="text-[11px] font-bold text-[#D95338] uppercase tracking-wider mb-1">
                 Special Direct Factory Offer
               </div>
               <div className="flex items-baseline gap-3 flex-wrap">
@@ -382,14 +382,14 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 <span className="text-base font-mono text-stone-400 line-through">
                   ₹{product.originalPrice}
                 </span>
-                <span className="text-base font-black text-[#FF5B37]">
+                <span className="text-base font-black text-[#D95338]">
                   ({discountPercent}% OFF)
                 </span>
               </div>
 
               {/* Club Price Pill */}
-              <div className="mt-2.5 inline-flex items-center gap-2 bg-[#FFF3D6] border border-[#FDE68A] text-[#B45309] text-xs font-black px-3 py-1.5 rounded-xl">
-                <Crown className="w-4 h-4 fill-current" />
+              <div className="mt-2.5 inline-flex items-center gap-2 bg-[#FFF5EB] border border-[#FCD34D]/70 text-[#9A3412] text-xs font-black px-3 py-1.5 rounded-xl">
+                <Crown className="w-4 h-4 fill-current text-[#D95338]" />
                 <span>XAPIC Club VIP Price: ₹{Math.round(product.price * 0.95)} (Extra 5% OFF)</span>
               </div>
 
@@ -406,11 +406,11 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
               </div>
               <div className="space-y-1.5 text-xs text-stone-600">
                 <div className="flex items-start gap-2">
-                  <span className="font-bold text-[#FF5B37] shrink-0">Coupon DWL40:</span>
+                  <span className="font-bold text-[#D95338] shrink-0">Coupon DWL40:</span>
                   <span>Extra festive combo savings on multi-item orders.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="font-bold text-[#FF5B37] shrink-0">Code XAPIC10:</span>
+                  <span className="font-bold text-[#D95338] shrink-0">Code XAPIC10:</span>
                   <span>Flat 10% Extra Discount on your first order.</span>
                 </div>
                 <div className="flex items-start gap-2">
@@ -437,7 +437,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                       onClick={() => setSelectedColor(col.name)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition-all cursor-pointer ${
                         selectedColor === col.name
-                          ? 'border-[#FF5B37] bg-orange-50/70 text-stone-900 font-bold shadow-2xs'
+                          ? 'border-[#D95338] bg-orange-50/70 text-stone-900 font-bold shadow-2xs'
                           : 'border-stone-200 text-stone-700 hover:border-stone-400 bg-white'
                       }`}
                     >
@@ -461,7 +461,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsSizeChartOpen(true)}
-                  className="text-xs font-bold text-[#FF5B37] hover:text-[#E04826] flex items-center gap-1 transition-colors cursor-pointer"
+                  className="text-xs font-bold text-[#D95338] hover:text-[#C2442B] flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Ruler className="w-3.5 h-3.5" />
                   <span>Size Chart & Guide</span>
@@ -476,7 +476,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                     onClick={() => setSelectedSize(s)}
                     className={`text-xs px-4 py-2 border rounded-xl font-bold transition-all cursor-pointer ${
                       selectedSize === s
-                        ? 'border-[#FF5B37] bg-[#FF5B37] text-white shadow-sm'
+                        ? 'border-stone-900 bg-stone-900 text-white shadow-sm'
                         : 'border-stone-200 text-stone-700 hover:border-stone-900 bg-white'
                     }`}
                   >
@@ -484,8 +484,8 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   </button>
                 ))}
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-700 font-medium">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-stone-600 font-medium">
+                <Sparkles className="w-3.5 h-3.5 text-[#D95338]" />
                 <span>Ready for instant dispatch in size <strong>{selectedSize}</strong> from Tiruppur Hub</span>
               </div>
             </div>
@@ -504,11 +504,11 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   value={pincodeInput}
                   onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
                   placeholder="Enter 6-digit Pincode"
-                  className="flex-1 text-xs px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:border-[#FF5B37] bg-white font-mono"
+                  className="flex-1 text-xs px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:border-[#D95338] bg-white font-mono"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#FF5B37] hover:bg-[#E04826] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                  className="px-5 py-2.5 bg-[#D95338] hover:bg-[#C2442B] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
                   Verify
                 </button>
@@ -545,7 +545,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-stone-600">
                   {product.highlights.map((h, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF5B37] mt-1.5 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D95338] mt-1.5 shrink-0" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -811,7 +811,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-xl font-bold text-stone-900">₹{product.price}</span>
               <span className="font-mono text-xs text-stone-400 line-through">₹{product.originalPrice}</span>
-              <span className="text-xs font-bold text-[#FF5B37]">({discountPercent}% OFF)</span>
+              <span className="text-xs font-bold text-[#D95338]">({discountPercent}% OFF)</span>
             </div>
           </div>
 
@@ -822,10 +822,10 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 onAddToCart(product.id, selectedSize, selectedColor);
                 onClose();
               }}
-              className="flex-1 sm:flex-initial py-3.5 px-6 bg-[#FFD200] hover:bg-[#FFC200] text-stone-950 font-black rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="flex-1 sm:flex-initial py-3.5 px-6 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <ShoppingBag className="w-4 h-4" />
-              <span>ADD TO CART</span>
+              <span>ADD TO BAG</span>
             </button>
 
             <button
@@ -833,7 +833,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 onBuyNow(product.id, selectedSize, selectedColor);
                 onClose();
               }}
-              className="flex-1 sm:flex-initial py-3.5 px-7 bg-[#FF5B37] hover:bg-[#E04826] text-white font-black rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="flex-1 sm:flex-initial py-3.5 px-7 bg-[#D95338] hover:bg-[#C2442B] text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md shadow-[#D95338]/20 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <Zap className="w-4 h-4 fill-current" />
               <span>BUY NOW</span>
@@ -851,7 +851,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             <div className="relative bg-white sm:rounded-2xl max-w-2xl w-full min-h-screen sm:min-h-0 shadow-2xl p-6 border border-stone-200 z-10 space-y-4 text-left">
               <div className="flex items-center justify-between border-b border-stone-200 pb-3">
                 <div className="flex items-center gap-2">
-                  <Ruler className="w-5 h-5 text-[#FF5B37]" />
+                  <Ruler className="w-5 h-5 text-[#D95338]" />
                   <h3 className="font-serif text-xl font-bold text-stone-900">Garment Size Chart</h3>
                 </div>
                 <button 
@@ -921,7 +921,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
               </div>
 
               <div className="p-3 bg-stone-50 rounded-xl text-[11px] text-stone-500 flex items-center gap-2">
-                <Info className="w-4 h-4 text-[#FF5B37] shrink-0" />
+                <Info className="w-4 h-4 text-[#D95338] shrink-0" />
                 <span>Tip: If your child is between sizes, we recommend choosing one size up for a comfortable drape.</span>
               </div>
             </div>
@@ -964,7 +964,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                         <Star 
                           className={`w-6 h-6 ${
                             star <= newRating 
-                              ? 'text-[#FFB300] fill-[#FFB300]' 
+                              ? 'text-amber-500 fill-amber-500' 
                               : 'text-stone-300'
                           }`} 
                         />
@@ -1008,7 +1008,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                     placeholder="e.g. Super soft fleece! True value for money"
                     value={newReviewTitle}
                     onChange={(e) => setNewReviewTitle(e.target.value)}
-                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
+                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#D95338]"
                   />
                 </div>
 
@@ -1022,7 +1022,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                     placeholder="Share your thoughts on the fabric quality, stitching, graphics, and comfort..."
                     value={newReviewComment}
                     onChange={(e) => setNewReviewComment(e.target.value)}
-                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
+                    className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#D95338]"
                   />
                 </div>
 
@@ -1036,7 +1036,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                       placeholder="e.g. Anand R."
                       value={newReviewAuthor}
                       onChange={(e) => setNewReviewAuthor(e.target.value)}
-                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
+                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#D95338]"
                     />
                   </div>
                   <div>
@@ -1048,7 +1048,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                       placeholder="e.g. Coimbatore"
                       value={newReviewCity}
                       onChange={(e) => setNewReviewCity(e.target.value)}
-                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#FF5B37]"
+                      className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-[#D95338]"
                     />
                   </div>
                 </div>
@@ -1063,7 +1063,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-[#FF5B37] hover:bg-[#E04826] text-white font-bold rounded-xl text-xs shadow-xs cursor-pointer"
+                    className="px-5 py-2 bg-[#D95338] hover:bg-[#C2442B] text-white font-bold rounded-xl text-xs shadow-xs cursor-pointer"
                   >
                     Submit Review
                   </button>
@@ -1103,7 +1103,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 key={idx}
                 onClick={() => setSelectedImageIndex(idx)}
                 className={`w-12 h-14 rounded-lg overflow-hidden border-2 cursor-pointer ${
-                  selectedImageIndex === idx ? 'border-[#FF5B37]' : 'border-stone-700 opacity-60'
+                  selectedImageIndex === idx ? 'border-[#D95338]' : 'border-stone-700 opacity-60'
                 }`}
               >
                 <img src={img} alt="thumbnail" className="w-full h-full object-cover" />

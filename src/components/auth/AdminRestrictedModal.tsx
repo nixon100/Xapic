@@ -79,7 +79,7 @@ export const AdminRestrictedModal: React.FC<AdminRestrictedModalProps> = ({
               }}
               className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
-              <Crown className="w-4 h-4 text-[#FFD200] fill-current" />
+              <Crown className="w-4 h-4 text-amber-400 fill-current" />
               <span>Sign In with Admin Mobile Number</span>
               <ArrowRight className="w-4 h-4" />
             </button>

@@ -71,9 +71,9 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
       rating: '4.8 ★ (1,420+ Ratings)',
       ctaText: 'Grab Offer at ₹367',
       stickers: [
-        { text: '🧸 Peach Fleece Interior', color: 'bg-[#FF5B37] text-white' },
-        { text: '👑 Club Price: ₹349', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
-        { text: '⚡ 81% OFF Mill Direct', color: 'bg-[#FFD200] text-stone-900 font-extrabold' }
+        { text: '🧸 Peach Fleece Interior', color: 'bg-[#D95338] text-white' },
+        { text: '👑 Club Price: ₹349', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
+        { text: '⚡ 81% OFF Mill Direct', color: 'bg-stone-900 text-white font-extrabold' }
       ],
       action: () => {
         if (featuredProduct) {
@@ -83,9 +83,9 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
         }
       },
       image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FFF8E7] via-[#FFF1E6] to-[#FFEBE6]',
-      accentColor: 'text-[#FF5B37]',
-      buttonBg: 'bg-[#FF5B37] hover:bg-[#E04826] shadow-[#FF5B37]/25'
+      bgGradient: 'from-[#FFF5EF] via-[#FDECE4] to-[#F8DED2]',
+      accentColor: 'text-[#D95338]',
+      buttonBg: 'bg-[#D95338] hover:bg-[#C2442B] shadow-md shadow-[#D95338]/20'
     },
     {
       id: 'slide-festive',
@@ -100,14 +100,14 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
       rating: '4.9 ★ (2,100+ Twirls)',
       ctaText: 'Shop Festive Offers',
       stickers: [
-        { text: '👑 360° Twirl Flare', color: 'bg-purple-600 text-white' },
-        { text: '👑 Club Price: ₹849', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
-        { text: '🪡 Pure Zari Handwork', color: 'bg-[#FFD200] text-stone-900 font-bold' }
+        { text: '👑 360° Twirl Flare', color: 'bg-purple-700 text-white' },
+        { text: '👑 Club Price: ₹849', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
+        { text: '🪡 Pure Zari Handwork', color: 'bg-[#F4A261] text-stone-950 font-bold' }
       ],
       action: () => onFilterTag('Festive'),
       image: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FDF4FF] via-[#FAF5FF] to-[#FFF1F2]',
-      accentColor: 'text-purple-700',
+      bgGradient: 'from-[#FAF5FF] via-[#F3E8FF] to-[#FCE7F3]',
+      accentColor: 'text-purple-800',
       buttonBg: 'bg-purple-700 hover:bg-purple-800 shadow-purple-200'
     },
     {
@@ -123,14 +123,14 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
       rating: '4.9 ★ (890+ Ratings)',
       ctaText: 'Shop Baby & Organic',
       stickers: [
-        { text: '☁️ Zero-Scratch Tagless', color: 'bg-emerald-600 text-white' },
-        { text: '👑 Club Price: ₹549', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
+        { text: '☁️ Zero-Scratch Tagless', color: 'bg-emerald-700 text-white' },
+        { text: '👑 Club Price: ₹549', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
         { text: '👶 Dermatologically Safe', color: 'bg-white text-stone-800 border border-stone-200 shadow-2xs' }
       ],
       action: () => onFilterTag('Organic'),
       image: 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#EBFBF3] via-[#F0FDF4] to-[#EBF5FB]',
-      accentColor: 'text-emerald-700',
+      bgGradient: 'from-[#F0F7F2] via-[#E4EFE7] to-[#DBEBE0]',
+      accentColor: 'text-emerald-800',
       buttonBg: 'bg-emerald-700 hover:bg-emerald-800 shadow-emerald-200'
     },
     {
@@ -146,14 +146,14 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
       rating: '4.8 ★ (1,150+ Ratings)',
       ctaText: 'Shop Boys Offers',
       stickers: [
-        { text: '🛹 Skater Approved', color: 'bg-blue-600 text-white' },
-        { text: '👑 Club Price: ₹549', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
+        { text: '🛹 Skater Approved', color: 'bg-blue-700 text-white' },
+        { text: '👑 Club Price: ₹549', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
         { text: '🚀 Heavy-Duty Cotton', color: 'bg-white text-stone-800 border border-stone-200 shadow-2xs' }
       ],
       action: () => onSelectCategory('boys'),
       image: 'https://images.unsplash.com/photo-1519457431-44ccd64a579b?q=80&w=1200&auto=format&fit=crop',
       bgGradient: 'from-[#EFF6FF] via-[#F0F9FF] to-[#ECFEFF]',
-      accentColor: 'text-blue-700',
+      accentColor: 'text-blue-800',
       buttonBg: 'bg-blue-700 hover:bg-blue-800 shadow-blue-200'
     },
     {
@@ -169,15 +169,15 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
       rating: '4.9 ★ (950+ Ratings)',
       ctaText: 'Shop Girls Blossom',
       stickers: [
-        { text: '🦄 Fairy Pastel Magic', color: 'bg-rose-500 text-white' },
-        { text: '👑 Club Price: ₹499', color: 'bg-[#FFF3D6] text-[#B45309] font-bold border border-[#FDE68A]' },
-        { text: '🎀 Free Matching Hairbow', color: 'bg-[#FFD200] text-stone-900 font-bold' }
+        { text: '🦄 Fairy Pastel Magic', color: 'bg-rose-600 text-white' },
+        { text: '👑 Club Price: ₹499', color: 'bg-[#FFF5EB] text-[#9A3412] font-bold border border-[#FCD34D]/70' },
+        { text: '🎀 Free Matching Hairbow', color: 'bg-[#F4A261] text-stone-950 font-bold' }
       ],
       action: () => onSelectCategory('girls'),
       image: 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?q=80&w=1200&auto=format&fit=crop',
-      bgGradient: 'from-[#FFF7ED] via-[#FEF2F2] to-[#FEF9C3]',
-      accentColor: 'text-amber-800',
-      buttonBg: 'bg-[#FF5B37] hover:bg-[#E04826] shadow-[#FF5B37]/25'
+      bgGradient: 'from-[#FFF7F4] via-[#FDF2F4] to-[#FEF3F2]',
+      accentColor: 'text-rose-800',
+      buttonBg: 'bg-rose-600 hover:bg-rose-700 shadow-rose-200'
     }
   ];
 
@@ -294,16 +294,16 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
     <div className="w-full space-y-5 sm:space-y-7">
       
       {/* 1. XAPIC CLUB VIP MEMBERSHIP STRIP */}
-      <div className="w-full bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFFBEB] border-y border-[#FDE68A] px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
+      <div className="w-full bg-gradient-to-r from-[#FAF7F2] via-[#F4EFE6] to-[#FAF7F2] border-y border-stone-200/90 px-4 sm:px-8 lg:px-12 xl:px-16 py-2">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-[#B45309] text-white flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#D95338] text-white flex items-center justify-center shrink-0 shadow-2xs">
               <Crown className="w-3.5 h-3.5 fill-current" />
             </span>
-            <span className="font-bold text-[#92400E]">
+            <span className="font-bold text-stone-900">
               XAPIC CLUB VIP:
             </span>
-            <span className="text-stone-800">
+            <span className="text-stone-700">
               Save extra 5-10% on every garment + FREE express delivery on all orders!
             </span>
           </div>
@@ -311,13 +311,13 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={onOpenClubModal || (() => onShowToast('XAPIC Club VIP activated! Extra 10% coupon applied.'))}
-              className="px-3 py-1 bg-[#D97706] hover:bg-[#B45309] text-white font-extrabold text-[11px] rounded-full uppercase tracking-wider transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
+              className="px-3.5 py-1 bg-[#D95338] hover:bg-[#C2442B] text-white font-extrabold text-[11px] rounded-full uppercase tracking-wider transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
             >
               <Crown className="w-3 h-3" />
               <span>Explore Club Perks</span>
             </button>
             <span className="text-[11px] font-mono text-stone-600 hidden md:inline">
-              Use Coupon: <strong className="text-stone-900 bg-white px-1.5 py-0.5 rounded border border-amber-300">DWL40</strong>
+              Use Coupon: <strong className="text-stone-900 bg-white px-1.5 py-0.5 rounded border border-stone-300">DWL40</strong>
             </span>
           </div>
         </div>
@@ -332,13 +332,13 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               onClick={() => setCurrentSlide(idx)}
               className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all flex items-center gap-1.5 cursor-pointer ${
                 currentSlide === idx
-                  ? 'bg-[#FF5B37] text-white shadow-sm font-bold scale-102'
-                  : 'bg-[#FFF9EB] text-stone-700 hover:bg-[#FFEFC7] hover:text-stone-900 border border-amber-200/60'
+                  ? 'bg-stone-900 text-white shadow-sm font-bold scale-102'
+                  : 'bg-white text-stone-700 hover:bg-stone-100 hover:text-stone-900 border border-stone-200'
               }`}
             >
               <span>{slide.tabLabel}</span>
               {currentSlide === idx && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FFD200] animate-ping ml-1" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D95338] animate-ping ml-1" />
               )}
             </button>
           ))}
@@ -357,12 +357,12 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               
               {/* Badge & Rating */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-xs font-extrabold uppercase tracking-wider text-[#FF5B37] shadow-2xs border border-orange-200">
-                  <Flame className="w-3.5 h-3.5 fill-[#FF5B37] animate-bounce" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-xs font-extrabold uppercase tracking-wider text-[#D95338] shadow-2xs border border-orange-200">
+                  <Flame className="w-3.5 h-3.5 fill-[#D95338] animate-bounce" />
                   <span>{currentHero.badge}</span>
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 text-[11px] font-semibold text-stone-700 border border-stone-200/60">
-                  <Star className="w-3 h-3 text-[#FFD200] fill-[#FFD200]" />
+                  <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
                   <span>{currentHero.rating}</span>
                 </span>
               </div>
@@ -385,13 +385,13 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                 <span className="font-mono text-base sm:text-lg text-stone-400 line-through">
                   {currentHero.oldPrice}
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#FF5B37] text-white font-extrabold text-xs uppercase tracking-wider shadow-2xs">
+                <span className="px-2.5 py-1 rounded-lg bg-[#D95338] text-white font-extrabold text-xs uppercase tracking-wider shadow-2xs">
                   {currentHero.discount}
                 </span>
                 
                 {/* Club Price Pill */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FFF3D6] border border-[#FDE68A] text-xs font-bold text-[#B45309] shadow-2xs">
-                  <Crown className="w-3.5 h-3.5 fill-current" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FFF5EB] border border-[#FCD34D]/70 text-xs font-bold text-[#9A3412] shadow-2xs">
+                  <Crown className="w-3.5 h-3.5 fill-current text-[#D95338]" />
                   <span>Club Price: <strong>{currentHero.clubPrice}</strong></span>
                 </div>
               </div>
@@ -435,8 +435,8 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                   <ShieldCheck className="w-4 h-4 text-emerald-600" /> 100% Cotton Mill Direct
                 </span>
                 <span>&bull;</span>
-                <span className="flex items-center gap-1.5 text-amber-800">
-                  <Truck className="w-4 h-4 text-[#FF5B37]" /> Free Express Dispatch
+                <span className="flex items-center gap-1.5 text-amber-900">
+                  <Truck className="w-4 h-4 text-[#D95338]" /> Free Express Dispatch
                 </span>
                 <span>&bull;</span>
                 <span className="flex items-center gap-1.5 text-purple-800">
@@ -455,20 +455,20 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                 />
 
                 {/* Floating Discount Tag */}
-                <div className="absolute top-4 right-4 bg-[#FFD200] text-stone-950 font-black px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 text-xs">
-                  <Percent className="w-3.5 h-3.5" />
+                <div className="absolute top-4 right-4 bg-stone-900 text-white font-black px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 text-xs">
+                  <Percent className="w-3.5 h-3.5 text-[#F4A261]" />
                   <span>{currentHero.discount}</span>
                 </div>
 
                 {/* Floating Bottom Card */}
                 <div className="absolute bottom-4 left-4 right-4 p-3.5 bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200/80 shadow-lg flex items-center justify-between">
                   <div className="text-left">
-                    <p className="text-[10px] uppercase font-bold text-[#FF5B37]">XAPIC Quality Assured</p>
+                    <p className="text-[10px] uppercase font-bold text-[#D95338]">XAPIC Quality Assured</p>
                     <p className="text-xs font-black text-stone-900">Pre-Shrunk Bio-Washed Cotton</p>
                   </div>
                   <button
                     onClick={currentHero.action}
-                    className="text-xs font-bold text-white bg-[#FF5B37] hover:bg-[#E04826] px-3.5 py-1.5 rounded-xl cursor-pointer shadow-xs transition-colors flex items-center gap-1"
+                    className="text-xs font-bold text-white bg-[#D95338] hover:bg-[#C2442B] px-3.5 py-1.5 rounded-xl cursor-pointer shadow-xs transition-colors flex items-center gap-1"
                   >
                     <span>View Deal</span>
                     <ArrowRight className="w-3 h-3" />
@@ -504,7 +504,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
               key={idx}
               onClick={() => setCurrentSlide(idx)}
               className={`h-2 rounded-full transition-all cursor-pointer ${
-                currentSlide === idx ? 'w-8 bg-[#FF5B37]' : 'w-2 bg-stone-300 hover:bg-stone-500'
+                currentSlide === idx ? 'w-8 bg-[#D95338]' : 'w-2 bg-stone-300 hover:bg-stone-500'
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
@@ -514,17 +514,17 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
 
       {/* 4. TOP OFFER DEAL OF THE DAY TICKER & COUPON RIBBON */}
       <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FFF3D6] via-[#FFE8D6] to-[#FFEBE6] border-2 border-[#FFD200] rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FAF6F0] via-[#F6EFE6] to-[#FAF3EB] border-2 border-[#D95338]/30 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
           
           {/* Deal Countdown Clock */}
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#FFD200] text-stone-950 flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[#D95338] text-white flex items-center justify-center shadow-xs shrink-0">
               <Clock className="w-6 h-6 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-stone-950 uppercase tracking-wide">
                 <span>Top Offer Deal of the Day</span>
-                <span className="px-1.5 py-0.5 rounded bg-[#FF5B37] text-white text-[10px] animate-pulse">LIVE NOW</span>
+                <span className="px-1.5 py-0.5 rounded bg-stone-900 text-white text-[10px] animate-pulse">LIVE NOW</span>
               </div>
               <div className="flex items-center gap-1.5 mt-0.5 text-xs font-mono text-stone-800">
                 <span>Ends in:</span>
@@ -547,7 +547,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
           {featuredProduct && (
             <div 
               onClick={() => onOpenProductModal(featuredProduct)}
-              className="flex items-center gap-3 bg-white hover:bg-[#FFFDF8] px-4 py-2 rounded-xl border border-amber-300 shadow-2xs cursor-pointer transition-all hover:scale-102"
+              className="flex items-center gap-3 bg-white hover:bg-[#FFFDF8] px-4 py-2 rounded-xl border border-stone-200 shadow-2xs cursor-pointer transition-all hover:scale-102"
             >
               <img 
                 src={featuredProduct.image} 
@@ -555,7 +555,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                 className="w-12 h-12 rounded-lg object-cover border border-stone-200" 
               />
               <div className="text-left text-xs">
-                <span className="font-extrabold text-[#FF5B37] uppercase text-[10px] flex items-center gap-1">
+                <span className="font-extrabold text-[#D95338] uppercase text-[10px] flex items-center gap-1">
                   <Flame className="w-3 h-3 fill-current" />
                   <span>XAPIC BESTSELLER OFFER</span>
                 </span>
@@ -564,7 +564,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                   <span className="font-mono font-extrabold text-stone-900">₹{featuredProduct.price}</span>
                   <span className="line-through font-mono text-[11px] text-stone-400">₹{featuredProduct.originalPrice}</span>
                   <span className="text-emerald-700 font-extrabold text-[11px] bg-emerald-50 px-1 rounded">(81% OFF)</span>
-                  <span className="text-[#B45309] font-bold text-[10px] bg-[#FEF3C7] px-1 rounded">Club: ₹349</span>
+                  <span className="text-[#9A3412] font-bold text-[10px] bg-[#FFF5EB] border border-[#FCD34D]/70 px-1 rounded">Club: ₹349</span>
                 </div>
               </div>
             </div>
@@ -572,16 +572,16 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
 
           {/* Coupon Code Pill */}
           <div className="flex items-center gap-2">
-            <div className="bg-white border-2 border-dashed border-[#FF5B37] px-3.5 py-1.5 rounded-xl flex items-center gap-2 shadow-2xs">
-              <Gift className="w-4 h-4 text-[#FF5B37] shrink-0" />
+            <div className="bg-white border-2 border-dashed border-[#D95338] px-3.5 py-1.5 rounded-xl flex items-center gap-2 shadow-2xs">
+              <Gift className="w-4 h-4 text-[#D95338] shrink-0" />
               <div className="text-left">
                 <span className="text-[10px] text-stone-500 font-bold block uppercase">Festive Coupon Code:</span>
-                <span className="font-mono font-extrabold text-xs text-[#FF5B37] tracking-wider">DWL40</span>
+                <span className="font-mono font-extrabold text-xs text-[#D95338] tracking-wider">DWL40</span>
               </div>
             </div>
             <button
               onClick={copyCouponCode}
-              className="px-4 py-2 bg-[#FF5B37] hover:bg-[#E04826] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
+              className="px-4 py-2 bg-[#D95338] hover:bg-[#C2442B] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
             >
               {isCopied ? (
                 <>
@@ -606,7 +606,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-stone-900 flex items-center gap-2">
               <span>EXPLORE BY AGE & CATEGORIES</span>
-              <span className="text-xs font-bold text-[#FF5B37] bg-orange-50 px-2.5 py-0.5 rounded-full font-sans border border-orange-200">
+              <span className="text-xs font-bold text-[#D95338] bg-orange-50 px-2.5 py-0.5 rounded-full font-sans border border-orange-200">
                 Accurate Age Sizing
               </span>
             </h2>
@@ -661,7 +661,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="mt-2 text-xs font-bold text-stone-900 group-hover:text-[#FF5B37] transition-colors">
+              <span className="mt-2 text-xs font-bold text-stone-900 group-hover:text-[#D95338] transition-colors">
                 {cat.label}
               </span>
               <span className="text-[10px] text-stone-500 font-medium">
@@ -743,17 +743,17 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
                 onFilterTag('Graphic');
               }
             }}
-            className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7] border-2 border-[#FFD200] hover:border-amber-400 transition-all hover:shadow-lg cursor-pointer group text-left"
+            className="relative rounded-2xl overflow-hidden p-5 bg-gradient-to-br from-[#FFF5EF] to-[#FDE8DF] border-2 border-orange-200/90 hover:border-orange-400 transition-all hover:shadow-lg cursor-pointer group text-left"
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-900 bg-white px-2.5 py-1 rounded-md shadow-2xs">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-950 bg-white px-2.5 py-1 rounded-md shadow-2xs">
               🔥 Special ₹367 Offer
             </span>
-            <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-amber-800 transition-colors">
+            <h3 className="font-sans text-lg sm:text-2xl font-black text-stone-900 mt-2.5 group-hover:text-[#D95338] transition-colors">
               Warm Sweatshirts
             </h3>
             <p className="text-xs text-stone-600 mt-0.5 line-clamp-1">260 GSM Fleece & Street Prints</p>
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-800 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+              <span className="text-xs font-bold text-[#D95338] group-hover:translate-x-1 transition-transform flex items-center gap-1">
                 Grab ₹367 Deal &rarr;
               </span>
               <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-sm shrink-0">

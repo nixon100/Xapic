@@ -25,10 +25,10 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#FFD200] z-10 text-left">
+      <div className="relative bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stone-200 z-10 text-left">
         
         {/* Golden Crown Header */}
-        <div className="bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7] to-[#FFFBEB] p-6 border-b border-[#FDE68A] text-center relative">
+        <div className="bg-gradient-to-r from-[#FAF7F2] via-[#F4EFE6] to-[#FAF7F2] p-6 border-b border-stone-200 text-center relative">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-stone-700 flex items-center justify-center shadow-xs cursor-pointer"
@@ -37,11 +37,11 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
             <X className="w-4 h-4" />
           </button>
 
-          <div className="w-14 h-14 rounded-2xl bg-[#D97706] text-white flex items-center justify-center mx-auto shadow-md mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#D95338] text-white flex items-center justify-center mx-auto shadow-md mb-3">
             <Crown className="w-8 h-8 fill-current" />
           </div>
 
-          <span className="text-[11px] font-black uppercase tracking-widest text-[#B45309] bg-[#FEF3C7] px-3 py-1 rounded-full border border-[#FDE68A]">
+          <span className="text-[11px] font-black uppercase tracking-widest text-[#9A3412] bg-[#FFF5EB] px-3 py-1 rounded-full border border-[#FCD34D]/70">
             VIP PRIVILEGE PROGRAM
           </span>
 
@@ -58,8 +58,8 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
           <div className="space-y-3">
             
             {/* Perk 1 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#FFFDF8] border border-amber-200/80">
-              <div className="w-8 h-8 rounded-xl bg-[#FF5B37] text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
+              <div className="w-8 h-8 rounded-xl bg-[#D95338] text-white flex items-center justify-center shrink-0">
                 <Percent className="w-4 h-4" />
               </div>
               <div>
@@ -71,8 +71,8 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
             </div>
 
             {/* Perk 2 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#FFFDF8] border border-amber-200/80">
-              <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
+              <div className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
                 <Truck className="w-4 h-4" />
               </div>
               <div>
@@ -84,8 +84,8 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
             </div>
 
             {/* Perk 3 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#FFFDF8] border border-amber-200/80">
-              <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
+              <div className="w-8 h-8 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
@@ -97,8 +97,8 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
             </div>
 
             {/* Perk 4 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#FFFDF8] border border-amber-200/80">
-              <div className="w-8 h-8 rounded-xl bg-[#D97706] text-white flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50/80 border border-stone-200">
+              <div className="w-8 h-8 rounded-xl bg-stone-900 text-white flex items-center justify-center shrink-0">
                 <Gift className="w-4 h-4" />
               </div>
               <div>
@@ -118,7 +118,7 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
                 onApplyClubCoupon();
                 onClose();
               }}
-              className="w-full py-3.5 bg-[#FF5B37] hover:bg-[#E04826] text-white text-xs font-black uppercase tracking-wider rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              className="w-full py-3.5 bg-[#D95338] hover:bg-[#C2442B] text-white text-xs font-bold uppercase tracking-wider rounded-2xl shadow-md shadow-[#D95338]/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <Crown className="w-4 h-4 fill-current" />
               <span>{isClubActive ? 'XAPIC Club Active (Code XAPIC10 Applied)' : 'Activate XAPIC Club VIP (Free Access)'}</span>

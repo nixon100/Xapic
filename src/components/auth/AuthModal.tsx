@@ -153,13 +153,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#FF5B37] text-white flex items-center justify-center font-black text-xl shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#D95338] to-[#B83E26] text-white flex items-center justify-center font-black text-xl shadow-md">
               X
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-serif text-2xl font-bold tracking-wider">XAPIC</span>
-                <span className="text-[10px] bg-[#FFD200] text-stone-950 font-black px-2 py-0.5 rounded-full uppercase">
+                <span className="text-[10px] bg-[#F4A261] text-stone-950 font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                   Mobile Login
                 </span>
               </div>
@@ -192,7 +192,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     placeholder="Enter 10-digit mobile number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    className="w-full pl-22 pr-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono font-bold text-stone-900 focus:outline-none focus:border-[#FF5B37] focus:bg-white transition-all tracking-wider"
+                    className="w-full pl-22 pr-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-sm font-mono font-bold text-stone-900 focus:outline-none focus:border-[#D95338] focus:bg-white transition-all tracking-wider"
                     autoFocus
                   />
                 </div>
@@ -237,7 +237,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={cleanPhone.length < 10}
-                className="w-full py-3.5 bg-[#FF5B37] hover:bg-[#E04826] disabled:bg-stone-300 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                className="w-full py-3.5 bg-[#D95338] hover:bg-[#C2442B] disabled:bg-stone-300 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
               >
                 <span>Continue &bull; Get OTP</span>
                 <ArrowRight className="w-4 h-4" />
@@ -292,7 +292,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setOtp(generatedOtp)}
-                  className="px-3 py-1.5 bg-[#FFD200] hover:bg-[#FFC200] text-stone-950 font-black text-[11px] rounded-xl cursor-pointer transition-colors shrink-0 shadow-2xs"
+                  className="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white font-black text-[11px] rounded-xl cursor-pointer transition-colors shrink-0 shadow-2xs"
                 >
                   Auto-Fill
                 </button>
@@ -306,7 +306,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setStep('phone')}
-                    className="text-xs font-bold text-[#FF5B37] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#D95338] hover:underline cursor-pointer"
                   >
                     Change Number
                   </button>
@@ -322,7 +322,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder="Enter 4-digit OTP"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                  className="w-full text-center py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-2xl font-mono font-black text-stone-900 focus:outline-none focus:border-[#FF5B37] focus:bg-white tracking-[0.5em] transition-all"
+                  className="w-full text-center py-3 bg-stone-50 border-2 border-stone-200 rounded-2xl text-2xl font-mono font-black text-stone-900 focus:outline-none focus:border-[#D95338] focus:bg-white tracking-[0.5em] transition-all"
                   autoFocus
                 />
               </div>
@@ -346,7 +346,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={otp.length < 4 || isVerifying}
-                className="w-full py-3.5 bg-[#FF5B37] hover:bg-[#E04826] disabled:bg-stone-300 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                className="w-full py-3.5 bg-[#D95338] hover:bg-[#C2442B] disabled:bg-stone-300 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isVerifying ? (
                   <span>Verifying...</span>
