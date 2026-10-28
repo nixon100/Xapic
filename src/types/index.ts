@@ -68,6 +68,23 @@ export interface Product {
   sku?: string;
   inStock?: boolean;
   stockCount?: number;
+  salesPackage?: string;
+  packOf?: string;
+  idealFor?: string;
+  fit?: string;
+  neck?: string;
+  sleeve?: string;
+  pattern?: string;
+  closure?: string;
+  fabricComposition?: string;
+  fabricWeight?: string;
+  preWashCondition?: string;
+  fabricCare?: string;
+  countryOfOrigin?: string;
+  manufacturer?: string;
+  packer?: string;
+  netQuantity?: string;
+  customerCare?: string;
 }
 
 export interface CartItem {
@@ -92,9 +109,11 @@ export interface ShippingAddress {
 }
 
 export interface AuthUser {
-  phoneNumber: string;
-  role: 'admin' | 'user';
+  username: string;
   name?: string;
+  role: 'admin' | 'user';
+  email?: string;
+  phoneNumber?: string;
   isLoggedIn: boolean;
   loginTime?: string;
 }

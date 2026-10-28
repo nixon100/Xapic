@@ -1,6 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { X, Upload, Check, AlertCircle } from 'lucide-react';
-import { VendorProduct, Gender } from '../../types';
+import { 
+  X, 
+  Check, 
+  Sparkles, 
+  ChevronRight, 
+  ChevronLeft, 
+  Plus, 
+  Trash2, 
+  Package, 
+  Layers, 
+  ShieldCheck, 
+  Info, 
+  Factory, 
+  Crown,
+  Tag,
+  Palette,
+  CheckCircle2,
+  AlertCircle
+} from 'lucide-react';
+import { VendorProduct, Gender, ProductSpecSection, ProductColor } from '../../types';
 
 interface AddEditProductModalProps {
   isOpen: boolean;
@@ -9,7 +27,46 @@ interface AddEditProductModalProps {
   onSaveProduct: (product: VendorProduct) => void;
 }
 
-const standardSizes = ['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y'];
+const standardSizes = ['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y', 'S', 'M', 'L', 'XL', 'XXL'];
+
+// Default Tiruppur Presets for quick autofill
+const TIRUPPUR_PRESETS = {
+  brand: 'XAPIC Kids Tiruppur',
+  fabric: '100% Pure Combed Cotton (Zero Synthetic Fillers)',
+  gsm: 220,
+  salesPackage: '1 N Pure Combed Cotton Knitwear',
+  packOf: '1',
+  fit: 'Regular / Comfort Fit',
+  neck: 'Round Neck / Ribbed Collar',
+  sleeve: 'Full Sleeve / Comfort Hem',
+  pattern: 'Solid / Streetwear Minimal',
+  closure: 'Slip-on / Elastic',
+  suitableFor: 'Western Wear, Daily Casual, Festive',
+  reversible: 'No',
+  hooded: 'No',
+  fabricComposition: '100% Pure Combed Long-Staple Cotton',
+  fabricWeight: '220 GSM Heavyweight Durable Knit',
+  preWashCondition: 'Enzyme Bio-Washed (Anti-Shrink Guarantee)',
+  fabricCare: 'Machine wash at 30°C, Wash inside out with mild detergent, Do not bleach, Warm iron on reverse',
+  countryOfOrigin: 'India',
+  manufacturer: 'XAPIC Apparels Private Limited, Unit #4, Avinashi Road, Tiruppur, Tamil Nadu - 641603',
+  packer: 'XAPIC Logistics Center, Tiruppur SME Cluster Hub #XP-882',
+  netQuantity: '1 Piece',
+  customerCare: 'support@xapickids.com | +91 98421 88200',
+  highlights: [
+    'Fabric: 100% Pure Combed Tiruppur Cotton (Skin-safe & Bio-washed)',
+    'Sleeve & Fit: Regular Comfort Fit tailored specifically for Indian climate',
+    'Pattern & Design: Refined minimalist detailing with reinforced double-needle seams',
+    'Hypoallergenic: Tested zero-itch seams and printed heat-seal interior wash tags',
+    'Care: Machine wash cold with like colors, gentle tumble dry'
+  ],
+  colors: [
+    { name: 'Tiruppur Teal', hex: '#0B4A56' },
+    { name: 'Warm Amber', hex: '#F59E0B' },
+    { name: 'Classic Black', hex: '#18181B' },
+    { name: 'Heather Grey', hex: '#94A3B8' }
+  ]
+};
 
 export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
   isOpen,
@@ -17,16 +74,21 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
   productToEdit,
   onSaveProduct
 }) => {
+  // Wizard Step (1 to 5)
+  const [currentStep, setCurrentStep] = useState<number>(1);
+  const [presetToast, setPresetToast] = useState<string | null>(null);
+
+  // STEP 1: Basic Information & Pricing
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Gender>('boys');
   const [sku, setSku] = useState('');
-  const [fabric, setFabric] = useState('');
-  const [gsm, setGsm] = useState<number>(220);
-  const [price, setPrice] = useState<number>(899);
-  const [costPrice, setCostPrice] = useState<number>(380);
+  const [brand, setBrand] = useState('XAPIC Kids Tiruppur');
   const [tag, setTag] = useState('100% Organic');
-  const [description, setDescription] = useState('');
+  const [price, setPrice] = useState<number>(899);
+  const [originalPrice, setOriginalPrice] = useState<number>(1299);
+  const [costPrice, setCostPrice] = useState<number>(380);
   const [image, setImage] = useState('');
+  const [galleryImagesText, setGalleryImagesText] = useState('');
   const [selectedSizes, setSelectedSizes] = useState<string[]>(['2-3Y', '4-5Y', '6-7Y', '8-9Y']);
   const [sizeStock, setSizeStock] = useState<Record<string, number>>({
     '2-3Y': 25,
@@ -35,40 +97,191 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
     '8-9Y': 15,
     '10-12Y': 10
   });
+  const [colors, setColors] = useState<ProductColor[]>([
+    { name: 'Classic Black', hex: '#18181B' },
+    { name: 'Heather Grey', hex: '#94A3B8' }
+  ]);
+  const [newColorName, setNewColorName] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#0B4A56');
+
+  // STEP 2: Garment Highlights & Description
+  const [highlights, setHighlights] = useState<string[]>([...TIRUPPUR_PRESETS.highlights]);
+  const [newHighlightInput, setNewHighlightInput] = useState('');
+  const [description, setDescription] = useState('');
+  const [longDescription, setLongDescription] = useState('');
+
+  // STEP 3: In The Box & General Details
+  const [salesPackage, setSalesPackage] = useState(TIRUPPUR_PRESETS.salesPackage);
+  const [packOf, setPackOf] = useState('1');
+  const [idealFor, setIdealFor] = useState('Boys / Unisex Kids');
+  const [fit, setFit] = useState(TIRUPPUR_PRESETS.fit);
+  const [fabric, setFabric] = useState(TIRUPPUR_PRESETS.fabric);
+  const [neck, setNeck] = useState(TIRUPPUR_PRESETS.neck);
+  const [sleeve, setSleeve] = useState(TIRUPPUR_PRESETS.sleeve);
+  const [pattern, setPattern] = useState(TIRUPPUR_PRESETS.pattern);
+  const [closure, setClosure] = useState(TIRUPPUR_PRESETS.closure);
+  const [suitableFor, setSuitableFor] = useState(TIRUPPUR_PRESETS.suitableFor);
+  const [reversible, setReversible] = useState('No');
+  const [hooded, setHooded] = useState('No');
+
+  // STEP 4: Fabric & Care Information
+  const [gsm, setGsm] = useState<number>(220);
+  const [fabricComposition, setFabricComposition] = useState(TIRUPPUR_PRESETS.fabricComposition);
+  const [fabricWeight, setFabricWeight] = useState(TIRUPPUR_PRESETS.fabricWeight);
+  const [preWashCondition, setPreWashCondition] = useState(TIRUPPUR_PRESETS.preWashCondition);
+  const [fabricCare, setFabricCare] = useState(TIRUPPUR_PRESETS.fabricCare);
+
+  // STEP 5: Manufacturing & Compliance
+  const [countryOfOrigin, setCountryOfOrigin] = useState(TIRUPPUR_PRESETS.countryOfOrigin);
+  const [manufacturer, setManufacturer] = useState(TIRUPPUR_PRESETS.manufacturer);
+  const [packer, setPacker] = useState(TIRUPPUR_PRESETS.packer);
+  const [netQuantity, setNetQuantity] = useState(TIRUPPUR_PRESETS.netQuantity);
+  const [customerCare, setCustomerCare] = useState(TIRUPPUR_PRESETS.customerCare);
+
+  // Helper to extract a spec item value from an existing product specs array
+  const findSpecValue = (specs: ProductSpecSection[] | undefined, sectionTitle: string, itemLabel: string): string => {
+    if (!specs) return '';
+    const section = specs.find(s => s.title.toLowerCase() === sectionTitle.toLowerCase());
+    if (!section) return '';
+    const item = section.items.find(i => i.label.toLowerCase() === itemLabel.toLowerCase());
+    return item ? item.value : '';
+  };
 
   useEffect(() => {
     if (productToEdit) {
-      setTitle(productToEdit.title);
-      setCategory(productToEdit.category);
-      setSku(productToEdit.sku);
-      setFabric(productToEdit.fabric);
-      setGsm(productToEdit.gsm);
-      setPrice(productToEdit.price);
-      setCostPrice(productToEdit.costPrice);
-      setTag(productToEdit.tag);
-      setDescription(productToEdit.description);
-      setImage(productToEdit.image);
-      setSelectedSizes(productToEdit.sizes);
-      setSizeStock(productToEdit.sizeStock || {});
+      setTitle(productToEdit.title || '');
+      setCategory(productToEdit.category || 'boys');
+      setSku(productToEdit.sku || `XAP-${productToEdit.id}`);
+      setBrand(productToEdit.brand || 'XAPIC Kids Tiruppur');
+      setTag(productToEdit.tag || '100% Organic');
+      setPrice(productToEdit.price || 899);
+      setOriginalPrice(productToEdit.originalPrice || Math.round((productToEdit.price || 899) * 1.35));
+      setCostPrice(productToEdit.costPrice || 380);
+      setImage(productToEdit.image || '');
+      setGalleryImagesText(productToEdit.images ? productToEdit.images.slice(1).join('\n') : '');
+      setSelectedSizes(productToEdit.sizes || ['2-3Y', '4-5Y', '6-7Y', '8-9Y']);
+      setSizeStock(productToEdit.sizeStock || { '2-3Y': 25, '4-5Y': 35, '6-7Y': 20, '8-9Y': 15 });
+      setColors(productToEdit.colors && productToEdit.colors.length > 0 ? productToEdit.colors : TIRUPPUR_PRESETS.colors);
+
+      // Highlights & Story
+      setHighlights(productToEdit.highlights && productToEdit.highlights.length > 0 
+        ? productToEdit.highlights 
+        : TIRUPPUR_PRESETS.highlights);
+      setDescription(productToEdit.description || '');
+      setLongDescription(productToEdit.longDescription || productToEdit.description || '');
+
+      // In the Box & General
+      const specs = productToEdit.specs;
+      setSalesPackage(productToEdit.salesPackage || findSpecValue(specs, 'In The Box', 'Sales Package') || `1 N ${productToEdit.title}`);
+      setPackOf(productToEdit.packOf || findSpecValue(specs, 'In The Box', 'Pack of') || '1');
+      setIdealFor(productToEdit.idealFor || findSpecValue(specs, 'General Details', 'Ideal For') || `${productToEdit.category === 'boys' ? 'Boys' : 'Girls'} / Unisex Kids`);
+      setFit(productToEdit.fit || findSpecValue(specs, 'General Details', 'Fit') || TIRUPPUR_PRESETS.fit);
+      setFabric(productToEdit.fabric || findSpecValue(specs, 'General Details', 'Fabric') || TIRUPPUR_PRESETS.fabric);
+      setNeck(productToEdit.neck || findSpecValue(specs, 'General Details', 'Neck') || TIRUPPUR_PRESETS.neck);
+      setSleeve(productToEdit.sleeve || findSpecValue(specs, 'General Details', 'Sleeve') || TIRUPPUR_PRESETS.sleeve);
+      setPattern(productToEdit.pattern || findSpecValue(specs, 'General Details', 'Pattern') || TIRUPPUR_PRESETS.pattern);
+      setClosure(productToEdit.closure || findSpecValue(specs, 'General Details', 'Closure') || TIRUPPUR_PRESETS.closure);
+      setSuitableFor(findSpecValue(specs, 'General Details', 'Suitable For') || TIRUPPUR_PRESETS.suitableFor);
+      setReversible(findSpecValue(specs, 'General Details', 'Reversible') || 'No');
+      setHooded(findSpecValue(specs, 'General Details', 'Hooded') || 'No');
+
+      // Fabric & Care
+      setGsm(productToEdit.gsm || 220);
+      setFabricComposition(productToEdit.fabricComposition || findSpecValue(specs, 'Fabric & Care Information', 'Fabric Composition') || TIRUPPUR_PRESETS.fabricComposition);
+      setFabricWeight(productToEdit.fabricWeight || findSpecValue(specs, 'Fabric & Care Information', 'Fabric Weight') || `${productToEdit.gsm || 220} GSM Heavyweight Durable Knit`);
+      setPreWashCondition(productToEdit.preWashCondition || findSpecValue(specs, 'Fabric & Care Information', 'Pre-Wash Condition') || TIRUPPUR_PRESETS.preWashCondition);
+      setFabricCare(productToEdit.fabricCare || findSpecValue(specs, 'Fabric & Care Information', 'Fabric Care') || TIRUPPUR_PRESETS.fabricCare);
+
+      // Compliance
+      setCountryOfOrigin(productToEdit.countryOfOrigin || findSpecValue(specs, 'Manufacturing & Compliance', 'Country of Origin') || TIRUPPUR_PRESETS.countryOfOrigin);
+      setManufacturer(productToEdit.manufacturer || findSpecValue(specs, 'Manufacturing & Compliance', 'Manufacturer') || TIRUPPUR_PRESETS.manufacturer);
+      setPacker(productToEdit.packer || findSpecValue(specs, 'Manufacturing & Compliance', 'Packer') || TIRUPPUR_PRESETS.packer);
+      setNetQuantity(productToEdit.netQuantity || findSpecValue(specs, 'Manufacturing & Compliance', 'Net Quantity') || TIRUPPUR_PRESETS.netQuantity);
+      setCustomerCare(productToEdit.customerCare || findSpecValue(specs, 'Manufacturing & Compliance', 'Customer Care') || TIRUPPUR_PRESETS.customerCare);
     } else {
-      // Default new product values
-      const rndSku = `XAP-${category === 'boys' ? 'B' : 'G'}${Math.floor(10 + Math.random() * 89)}-ORG`;
+      // New product initialized with clean defaults
+      const rndSuffix = Math.floor(10 + Math.random() * 89);
       setTitle('');
       setCategory('boys');
-      setSku(rndSku);
-      setFabric('100% Pure Combed Cotton Single Jersey');
-      setGsm(200);
-      setPrice(799);
-      setCostPrice(320);
+      setSku(`XAP-B${rndSuffix}-ORG`);
+      setBrand('XAPIC Kids Tiruppur');
       setTag('New Arrival');
-      setDescription('Precision tailored at Tiruppur mills with certified combed organic yarn.');
+      setPrice(899);
+      setOriginalPrice(1299);
+      setCostPrice(340);
       setImage('https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop');
+      setGalleryImagesText('https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=800&auto=format&fit=crop\nhttps://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=800&auto=format&fit=crop');
       setSelectedSizes(['2-3Y', '4-5Y', '6-7Y', '8-9Y']);
       setSizeStock({ '2-3Y': 25, '4-5Y': 35, '6-7Y': 20, '8-9Y': 15, '10-12Y': 10 });
+      setColors(TIRUPPUR_PRESETS.colors);
+      setHighlights([...TIRUPPUR_PRESETS.highlights]);
+      setDescription('Precision tailored at Tiruppur mills with certified combed organic yarn and breathable bio-washed knit.');
+      setLongDescription('Engineered directly at the knitwear capital of India, this garment combines long-staple combed cotton with zero-friction flatlock stitching. Pre-shrunk and bio-washed for lasting comfort.');
+
+      setSalesPackage('1 N Organic Combed Cotton Garment');
+      setPackOf('1');
+      setIdealFor('Boys / Unisex Kids');
+      setFit(TIRUPPUR_PRESETS.fit);
+      setFabric(TIRUPPUR_PRESETS.fabric);
+      setNeck(TIRUPPUR_PRESETS.neck);
+      setSleeve(TIRUPPUR_PRESETS.sleeve);
+      setPattern(TIRUPPUR_PRESETS.pattern);
+      setClosure(TIRUPPUR_PRESETS.closure);
+      setSuitableFor(TIRUPPUR_PRESETS.suitableFor);
+      setReversible('No');
+      setHooded('No');
+
+      setGsm(220);
+      setFabricComposition(TIRUPPUR_PRESETS.fabricComposition);
+      setFabricWeight(TIRUPPUR_PRESETS.fabricWeight);
+      setPreWashCondition(TIRUPPUR_PRESETS.preWashCondition);
+      setFabricCare(TIRUPPUR_PRESETS.fabricCare);
+
+      setCountryOfOrigin(TIRUPPUR_PRESETS.countryOfOrigin);
+      setManufacturer(TIRUPPUR_PRESETS.manufacturer);
+      setPacker(TIRUPPUR_PRESETS.packer);
+      setNetQuantity(TIRUPPUR_PRESETS.netQuantity);
+      setCustomerCare(TIRUPPUR_PRESETS.customerCare);
     }
+    setCurrentStep(1);
   }, [productToEdit, isOpen]);
 
   if (!isOpen) return null;
+
+  // 1-Click Tiruppur Mill Presets handler
+  const handleApplyTiruppurPresets = () => {
+    setBrand(TIRUPPUR_PRESETS.brand);
+    setFabric(TIRUPPUR_PRESETS.fabric);
+    setGsm(TIRUPPUR_PRESETS.gsm);
+    setSalesPackage(salesPackage || TIRUPPUR_PRESETS.salesPackage);
+    setPackOf('1');
+    setIdealFor(category === 'boys' ? 'Boys / Unisex Kids' : 'Girls / Unisex Kids');
+    setFit(TIRUPPUR_PRESETS.fit);
+    setNeck(TIRUPPUR_PRESETS.neck);
+    setSleeve(TIRUPPUR_PRESETS.sleeve);
+    setPattern(pattern || TIRUPPUR_PRESETS.pattern);
+    setClosure(TIRUPPUR_PRESETS.closure);
+    setSuitableFor(TIRUPPUR_PRESETS.suitableFor);
+    setReversible('No');
+    setHooded('No');
+
+    setFabricComposition(TIRUPPUR_PRESETS.fabricComposition);
+    setFabricWeight(TIRUPPUR_PRESETS.fabricWeight);
+    setPreWashCondition(TIRUPPUR_PRESETS.preWashCondition);
+    setFabricCare(TIRUPPUR_PRESETS.fabricCare);
+
+    setCountryOfOrigin(TIRUPPUR_PRESETS.countryOfOrigin);
+    setManufacturer(TIRUPPUR_PRESETS.manufacturer);
+    setPacker(TIRUPPUR_PRESETS.packer);
+    setNetQuantity(TIRUPPUR_PRESETS.netQuantity);
+    setCustomerCare(TIRUPPUR_PRESETS.customerCare);
+
+    setHighlights([...TIRUPPUR_PRESETS.highlights]);
+    setColors(TIRUPPUR_PRESETS.colors);
+
+    setPresetToast('⚡ Tiruppur Mill Standards applied to all specification sections!');
+    setTimeout(() => setPresetToast(null), 3500);
+  };
 
   const toggleSize = (s: string) => {
     if (selectedSizes.includes(s)) {
@@ -85,294 +298,1062 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
     setSizeStock(prev => ({ ...prev, [s]: Math.max(0, val) }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !sku.trim()) return;
+  const addColor = () => {
+    if (!newColorName.trim()) return;
+    setColors(prev => [...prev, { name: newColorName.trim(), hex: newColorHex }]);
+    setNewColorName('');
+  };
+
+  const removeColor = (idx: number) => {
+    setColors(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const addHighlight = () => {
+    if (!newHighlightInput.trim()) return;
+    setHighlights(prev => [...prev, newHighlightInput.trim()]);
+    setNewHighlightInput('');
+  };
+
+  const removeHighlight = (idx: number) => {
+    setHighlights(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!title.trim()) {
+      setCurrentStep(1);
+      return;
+    }
 
     const totalStock = selectedSizes.reduce((acc, s) => acc + (sizeStock[s] || 0), 0);
+
+    // Gallery images parsing
+    const additionalImages = galleryImagesText
+      .split('\n')
+      .map(url => url.trim())
+      .filter(url => url.length > 0);
+    const finalImages = [image.trim() || 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop', ...additionalImages];
+
+    // Build structured Specs Array for customer storefront
+    const compiledSpecs: ProductSpecSection[] = [
+      {
+        title: 'In The Box',
+        items: [
+          { label: 'Sales Package', value: salesPackage || `1 N ${title}` },
+          { label: 'Pack of', value: packOf || '1' }
+        ]
+      },
+      {
+        title: 'General Details',
+        items: [
+          { label: 'Brand', value: brand || 'XAPIC Kids Tiruppur' },
+          { label: 'Style Code', value: sku || `XAP-${Date.now()}` },
+          { label: 'Ideal For', value: idealFor || (category === 'boys' ? 'Boys / Unisex Kids' : 'Girls / Unisex Kids') },
+          { label: 'Fit', value: fit || 'Regular / Comfort Fit' },
+          { label: 'Fabric', value: fabric || '100% Combed Cotton' },
+          { label: 'Neck', value: neck || 'Round Neck / Ribbed Collar' },
+          { label: 'Sleeve', value: sleeve || 'Full Sleeve / Comfort Hem' },
+          { label: 'Pattern', value: pattern || tag || 'Bestseller' },
+          { label: 'Suitable For', value: suitableFor || 'Western Wear, Daily Casual, Festive' },
+          { label: 'Reversible', value: reversible || 'No' },
+          { label: 'Hooded', value: hooded || 'No' },
+          { label: 'Closure', value: closure || 'Slip-on / Elastic' }
+        ]
+      },
+      {
+        title: 'Fabric & Care Information',
+        items: [
+          { label: 'Fabric Composition', value: fabricComposition || fabric || 'Pure Combed Long-Staple Cotton' },
+          { label: 'Fabric Weight', value: fabricWeight || `${gsm} GSM Heavyweight Durable Knit` },
+          { label: 'Pre-Wash Condition', value: preWashCondition || 'Enzyme Bio-Washed (Anti-Shrink Guarantee)' },
+          { label: 'Fabric Care', value: fabricCare || 'Machine wash at 30°C, Wash inside out with mild detergent, Do not bleach, Warm iron on reverse' }
+        ]
+      },
+      {
+        title: 'Manufacturing & Compliance',
+        items: [
+          { label: 'Country of Origin', value: countryOfOrigin || 'India' },
+          { label: 'Manufacturer', value: manufacturer || TIRUPPUR_PRESETS.manufacturer },
+          { label: 'Packer', value: packer || TIRUPPUR_PRESETS.packer },
+          { label: 'Net Quantity', value: netQuantity || '1 Piece' },
+          { label: 'Customer Care', value: customerCare || TIRUPPUR_PRESETS.customerCare }
+        ]
+      }
+    ];
 
     const updatedProduct: VendorProduct = {
       id: productToEdit ? productToEdit.id : `prod-${Date.now()}`,
       title: title.trim(),
+      brand: brand.trim() || 'XAPIC Kids Tiruppur',
       category,
       genderLabel: category === 'boys' ? 'Boys' : 'Girls',
-      price: Number(price),
-      originalPrice: Math.round(Number(price) * 1.35),
+      price: Number(price) || 899,
+      originalPrice: Number(originalPrice) || Math.round(Number(price) * 1.35),
+      costPrice: Number(costPrice) || 350,
       sizes: selectedSizes,
-      tag: tag.trim() || 'Organic Cotton',
+      tag: tag.trim() || '100% Organic',
       rating: productToEdit?.rating || 4.8,
-      reviewsCount: productToEdit?.reviewsCount || 12,
+      reviewsCount: productToEdit?.reviewsCount || 18,
       image: image.trim() || 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop',
-      description: description.trim(),
+      images: finalImages,
+      description: description.trim() || 'Precision tailored at Tiruppur mills with certified combed organic yarn.',
+      longDescription: longDescription.trim() || description.trim(),
+      highlights: highlights.length > 0 ? highlights : TIRUPPUR_PRESETS.highlights,
+      colors: colors.length > 0 ? colors : TIRUPPUR_PRESETS.colors,
+      specs: compiledSpecs,
       sku: sku.trim().toUpperCase(),
-      costPrice: Number(costPrice),
-      fabric: fabric.trim() || 'Combed Cotton',
-      gsm: Number(gsm) || 200,
+      fabric: fabric.trim() || '100% Combed Cotton',
+      gsm: Number(gsm) || 220,
       stockTotal: totalStock,
       sizeStock,
       status: productToEdit ? productToEdit.status : 'active',
       unitsSold: productToEdit?.unitsSold || 0,
       batchNumber: productToEdit?.batchNumber || `TP-BATCH-2026-${Math.floor(100 + Math.random() * 899)}`,
       createdAt: productToEdit?.createdAt || new Date().toISOString().split('T')[0],
+
+      // Direct spec shortcuts
+      salesPackage,
+      packOf,
+      idealFor,
+      fit,
+      neck,
+      sleeve,
+      pattern,
+      closure,
+      fabricComposition,
+      fabricWeight,
+      preWashCondition,
+      fabricCare,
+      countryOfOrigin,
+      manufacturer,
+      packer,
+      netQuantity,
+      customerCare
     };
 
     onSaveProduct(updatedProduct);
     onClose();
   };
 
+  const stepsList = [
+    { num: 1, title: 'Basics & Pricing', desc: 'Title, SKU, Price & Colors' },
+    { num: 2, title: 'Garment Highlights', desc: 'Bullet points & story' },
+    { num: 3, title: 'General Specs', desc: 'In the Box, Fit & Neck' },
+    { num: 4, title: 'Fabric & Care', desc: 'GSM, Bio-wash & Washing' },
+    { num: 5, title: 'Compliance & Review', desc: 'Manufacturer & Preview' },
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" 
-        onClick={onClose} 
-      />
-
-      {/* Slide-over Container */}
-      <div className="relative w-full max-w-xl bg-white shadow-2xl h-full flex flex-col z-10 animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
+      <div className="relative w-full max-w-4xl bg-[#072D36] border border-white/15 rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-white font-sans">
         
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              {productToEdit ? 'Edit Garment Specification' : 'Add New Tiruppur Style'}
-            </h2>
-            <p className="text-xs text-slate-500">
-              Configure product details, fabric composition, and size stock distribution
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 transition-colors"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
-          
-          {/* Title & SKU */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
-              <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-                Style Title *
-              </label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Linen Blend Cuban Collar Shirt"
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-600 font-medium text-slate-900"
-              />
+        {/* MODAL HEADER */}
+        <div className="px-6 py-4.5 bg-[#052229] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-inner">
+              <Factory className="w-5 h-5" />
             </div>
-
             <div>
-              <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-                Batch SKU *
-              </label>
-              <input
-                type="text"
-                required
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-                placeholder="XAP-B01-LNN"
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-600 font-mono font-bold uppercase text-slate-900"
-              />
-            </div>
-          </div>
-
-          {/* Category & Tag */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-                Target Gender
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as Gender)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-600 font-medium text-slate-900"
-              >
-                <option value="boys">Boys Collection</option>
-                <option value="girls">Girls Collection</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-                Highlight Badge Tag
-              </label>
-              <input
-                type="text"
-                value={tag}
-                onChange={(e) => setTag(e.target.value)}
-                placeholder="e.g. 100% Organic, Bestseller"
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-600 font-medium text-slate-900"
-              />
-            </div>
-          </div>
-
-          {/* Fabric Composition & GSM (Tiruppur Specific) */}
-          <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-3">
-            <span className="font-bold text-slate-800 text-[11px] uppercase tracking-wider block">
-              Fabric & Textile Specifications
-            </span>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2">
-                <label className="block font-semibold text-slate-600 text-[10px] uppercase mb-1">
-                  Yarn & Weave Details
-                </label>
-                <input
-                  type="text"
-                  value={fabric}
-                  onChange={(e) => setFabric(e.target.value)}
-                  placeholder="e.g. 240 GSM Linen Blend & Coconut Shell Buttons"
-                  className="w-full p-2 bg-white border border-slate-200 rounded-lg text-slate-900"
-                />
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-display font-bold text-white tracking-wide">
+                  {productToEdit ? 'Edit Style Specifications' : 'Add New Tiruppur Style'}
+                </h2>
+                <span className="text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/30">
+                  Direct Looms
+                </span>
               </div>
-
-              <div>
-                <label className="block font-semibold text-slate-600 text-[10px] uppercase mb-1">
-                  GSM Weight
-                </label>
-                <input
-                  type="number"
-                  value={gsm}
-                  onChange={(e) => setGsm(Number(e.target.value))}
-                  placeholder="180 - 320"
-                  className="w-full p-2 bg-white border border-slate-200 rounded-lg font-mono text-slate-900"
-                />
-              </div>
+              <p className="text-xs text-white/60">
+                {productToEdit ? `Style Code: ${productToEdit.sku || productToEdit.id}` : 'Complete multi-spec product builder for XAPIC catalog'}
+              </p>
             </div>
           </div>
 
-          {/* Pricing: MRP vs Partner Cost */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-                Selling Price / MRP (₹)
-              </label>
-              <input
-                type="number"
-                value={price}
-                onChange={(e) => setPrice(Number(e.target.value))}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900"
-              />
-            </div>
+          <div className="flex items-center gap-2">
+            {/* 1-CLICK TIRUPPUR MILL PRESETS BUTTON */}
+            <button
+              type="button"
+              onClick={handleApplyTiruppurPresets}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-[#072D36] hover:brightness-110 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+              title="Auto-fill standard Tiruppur mill specifications"
+            >
+              <Sparkles className="w-3.5 h-3.5 fill-[#072D36]" />
+              <span>⚡ Fill Tiruppur Mill Presets</span>
+            </button>
 
-            <div>
-              <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-                Mill Partner Cost Price (₹)
-              </label>
-              <input
-                type="number"
-                value={costPrice}
-                onChange={(e) => setCostPrice(Number(e.target.value))}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900"
-              />
-            </div>
-          </div>
-
-          {/* Sizes and Size-Wise Stock Matrix */}
-          <div className="space-y-3">
-            <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px]">
-              Available Sizes & Inventory Breakdown
-            </label>
-
-            <div className="grid grid-cols-5 gap-2">
-              {standardSizes.map((s) => {
-                const isSelected = selectedSizes.includes(s);
-                return (
-                  <div
-                    key={s}
-                    className={`p-2.5 rounded-xl border transition-all text-center ${
-                      isSelected
-                        ? 'border-indigo-600 bg-indigo-50/50'
-                        : 'border-slate-200 bg-slate-50 opacity-60'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleSize(s)}
-                      className="font-mono font-bold text-xs block w-full mb-1"
-                    >
-                      {s}
-                    </button>
-                    {isSelected ? (
-                      <input
-                        type="number"
-                        min="0"
-                        value={sizeStock[s] || 0}
-                        onChange={(e) => updateStockForSize(s, Number(e.target.value))}
-                        className="w-full p-1 bg-white border border-slate-300 rounded font-mono text-center text-xs font-bold text-slate-900"
-                      />
-                    ) : (
-                      <span className="text-[10px] text-slate-400">Disabled</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Image URL & Preview */}
-          <div className="space-y-2">
-            <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px]">
-              Apparel Image URL
-            </label>
-            <div className="flex gap-3 items-center">
-              <input
-                type="url"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                placeholder="https://images.unsplash.com/..."
-                className="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs text-slate-800"
-              />
-              {image && (
-                <img
-                  src={image}
-                  alt="Preview"
-                  className="w-12 h-14 object-cover object-top rounded-lg border border-slate-200 shrink-0"
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="block font-semibold text-slate-700 uppercase tracking-wider text-[10px] mb-1">
-              Garment Narrative & Washing Note
-            </label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe comfort, breathability, and finishing..."
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600"
-            />
-          </div>
-
-          {/* Footer Submit Buttons */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white py-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors"
+              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-white/70 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
-            >
-              <Check size={14} />
-              <span>{productToEdit ? 'Save Changes' : 'Publish Style'}</span>
+              <X className="w-5 h-5" />
             </button>
           </div>
+        </div>
 
-        </form>
+        {/* PRESET TOAST NOTIFICATION */}
+        {presetToast && (
+          <div className="px-6 py-2.5 bg-amber-500/15 border-b border-amber-400/30 text-amber-200 text-xs font-medium flex items-center gap-2 animate-in slide-in-from-top-1 duration-200">
+            <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>{presetToast}</span>
+          </div>
+        )}
+
+        {/* STEP PROGRESS INDICATOR */}
+        <div className="px-6 py-3 bg-[#06272F] border-b border-white/10 shrink-0 overflow-x-auto">
+          <div className="flex items-center justify-between min-w-[560px] gap-2">
+            {stepsList.map((step) => {
+              const isActive = currentStep === step.num;
+              const isPast = currentStep > step.num;
+              return (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => setCurrentStep(step.num)}
+                  className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-left transition-all cursor-pointer ${
+                    isActive 
+                      ? 'bg-amber-400/15 border border-amber-400/40 text-amber-300' 
+                      : isPast 
+                      ? 'text-emerald-300 hover:bg-white/5' 
+                      : 'text-white/40 hover:text-white/70 hover:bg-white/5'
+                  }`}
+                >
+                  <div className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${
+                    isActive
+                      ? 'bg-amber-400 text-[#072D36]'
+                      : isPast
+                      ? 'bg-emerald-500 text-[#072D36]'
+                      : 'bg-white/10 text-white/50'
+                  }`}>
+                    {isPast ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : step.num}
+                  </div>
+                  <div className="leading-tight">
+                    <div className="text-xs font-bold whitespace-nowrap">{step.title}</div>
+                    <div className="text-[10px] text-white/50 hidden sm:block whitespace-nowrap">{step.desc}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* SCROLLABLE STEP CONTENT BODY */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          
+          {/* ================= STEP 1: BASICS & PRICING ================= */}
+          {currentStep === 1 && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-amber-400" />
+                    <span>Basic Style Info & Commercial Pricing</span>
+                  </h3>
+                  <p className="text-xs text-white/60">Core identity, gender category, tags, pricing and inventory matrix.</p>
+                </div>
+                <span className="text-xs font-mono text-amber-300">Step 1 of 5</span>
+              </div>
+
+              {/* Title & Brand */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div className="sm:col-span-8">
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Product Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. Pure Organic Cotton Chino Shorts"
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-sm placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+
+                <div className="sm:col-span-4">
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Brand Name</label>
+                  <input
+                    type="text"
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    placeholder="XAPIC Kids Tiruppur"
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-sm placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              {/* Category, SKU & Tag */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Gender Collection *</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCategory('boys')}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        category === 'boys'
+                          ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                          : 'bg-[#052229] border-white/10 text-white/70 hover:border-white/30'
+                      }`}
+                    >
+                      Boys Collection
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCategory('girls')}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        category === 'girls'
+                          ? 'bg-rose-500/20 border-rose-400 text-rose-300'
+                          : 'bg-[#052229] border-white/10 text-white/70 hover:border-white/30'
+                      }`}
+                    >
+                      Girls Collection
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Style SKU Code *</label>
+                  <input
+                    type="text"
+                    required
+                    value={sku}
+                    onChange={(e) => setSku(e.target.value)}
+                    placeholder="e.g. XAP-B2-2026"
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-sm font-mono placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Store Badge / Tag</label>
+                  <input
+                    type="text"
+                    value={tag}
+                    onChange={(e) => setTag(e.target.value)}
+                    placeholder="e.g. 100% Organic, Bestseller"
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-sm placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              {/* Pricing Cards */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  Pricing & Margins (INR ₹)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Direct Looms Price (₹) *</label>
+                    <input
+                      type="number"
+                      required
+                      min={100}
+                      value={price}
+                      onChange={(e) => setPrice(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 bg-[#072D36] border border-white/15 rounded-xl text-amber-300 font-mono font-bold text-base focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Original MRP Price (₹) *</label>
+                    <input
+                      type="number"
+                      required
+                      min={100}
+                      value={originalPrice}
+                      onChange={(e) => setOriginalPrice(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 bg-[#072D36] border border-white/15 rounded-xl text-white/80 font-mono text-base focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Factory Cost Price (₹)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={costPrice}
+                      onChange={(e) => setCostPrice(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 bg-[#072D36] border border-white/15 rounded-xl text-cyan-300 font-mono text-base focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+                <div className="text-[11px] text-white/50 flex items-center justify-between pt-1">
+                  <span>Customer Discount: <strong className="text-emerald-400">{originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0}% OFF</strong></span>
+                  <span>Gross Margin: <strong className="text-emerald-400">₹{Math.max(0, price - costPrice)} per piece</strong></span>
+                </div>
+              </div>
+
+              {/* Primary Image & Multi-Image Gallery */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div className="sm:col-span-6">
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Primary Cover Photo URL *</label>
+                  <input
+                    type="url"
+                    required
+                    value={image}
+                    onChange={(e) => setImage(e.target.value)}
+                    placeholder="https://images.unsplash.com/..."
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-xs font-mono placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                  {image && (
+                    <div className="mt-2 w-20 h-24 rounded-lg overflow-hidden border border-white/15 bg-black/40">
+                      <img src={image} alt="Preview" className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="sm:col-span-6">
+                  <label className="block text-xs font-semibold text-white/80 mb-1">
+                    Additional Gallery Photos (One URL per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={galleryImagesText}
+                    onChange={(e) => setGalleryImagesText(e.target.value)}
+                    placeholder="https://images.unsplash.com/photo-2...&#10;https://images.unsplash.com/photo-3..."
+                    className="w-full px-3.5 py-2 bg-[#052229] border border-white/15 rounded-xl text-white text-xs font-mono placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              {/* Color Swatches */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <Palette className="w-4 h-4" />
+                    <span>Color Variations ({colors.length})</span>
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {colors.map((c, i) => (
+                    <div 
+                      key={i} 
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#072D36] border border-white/15 text-xs text-white"
+                    >
+                      <span className="w-3.5 h-3.5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: c.hex }} />
+                      <span>{c.name}</span>
+                      <button 
+                        type="button" 
+                        onClick={() => removeColor(i)} 
+                        className="text-white/40 hover:text-rose-400 cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-white/10">
+                  <input
+                    type="color"
+                    value={newColorHex}
+                    onChange={(e) => setNewColorHex(e.target.value)}
+                    className="w-9 h-9 rounded-xl bg-transparent border border-white/20 cursor-pointer p-0.5"
+                  />
+                  <input
+                    type="text"
+                    value={newColorName}
+                    onChange={(e) => setNewColorName(e.target.value)}
+                    placeholder="Color Name (e.g. Sage Green)"
+                    className="px-3 py-1.5 bg-[#072D36] border border-white/15 rounded-xl text-xs text-white placeholder:text-white/30 focus:outline-hidden focus:border-amber-400 flex-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={addColor}
+                    className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Color</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Sizes and Stock Matrix */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                    Sizes & Factory Stock Matrix
+                  </span>
+                  <span className="text-xs text-white/50">
+                    Total Units: <strong className="text-white font-mono">{selectedSizes.reduce((sum, s) => sum + (sizeStock[s] || 0), 0)}</strong>
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {standardSizes.map((s) => {
+                    const isSelected = selectedSizes.includes(s);
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => toggleSize(s)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-orange-500 to-rose-500 border-amber-400 text-white shadow-xs'
+                            : 'bg-[#072D36] border-white/10 text-white/50 hover:text-white'
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedSizes.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2">
+                    {selectedSizes.map((s) => (
+                      <div key={s} className="bg-[#072D36] p-2.5 rounded-xl border border-white/10">
+                        <div className="text-xs font-bold text-amber-300 mb-1">{s} Units</div>
+                        <input
+                          type="number"
+                          min={0}
+                          value={sizeStock[s] || 0}
+                          onChange={(e) => updateStockForSize(s, Number(e.target.value))}
+                          className="w-full px-2 py-1 bg-[#052229] border border-white/15 rounded-lg text-white font-mono text-xs focus:outline-hidden focus:border-amber-400"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ================= STEP 2: GARMENT HIGHLIGHTS & STORY ================= */}
+          {currentStep === 2 && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>Garment Highlights & Story Narrative</span>
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    Configures the key bullet points shown directly above the product description in the customer app.
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-amber-300">Step 2 of 5</span>
+              </div>
+
+              {/* Highlights List */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                    Bullet Highlights ({highlights.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setHighlights([...TIRUPPUR_PRESETS.highlights])}
+                    className="text-[11px] text-cyan-300 hover:underline cursor-pointer"
+                  >
+                    Reset to Tiruppur Standards
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {highlights.map((h, idx) => (
+                    <div key={idx} className="flex items-center gap-2 p-2.5 bg-[#072D36] rounded-xl border border-white/10">
+                      <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                      <input
+                        type="text"
+                        value={h}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setHighlights(prev => prev.map((item, i) => i === idx ? val : item));
+                        }}
+                        className="flex-1 bg-transparent text-xs text-white focus:outline-hidden font-medium"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeHighlight(idx)}
+                        className="text-white/40 hover:text-rose-400 cursor-pointer p-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add new highlight */}
+                <div className="flex items-center gap-2 pt-2 border-t border-white/10">
+                  <input
+                    type="text"
+                    value={newHighlightInput}
+                    onChange={(e) => setNewHighlightInput(e.target.value)}
+                    placeholder="e.g. Hypoallergenic: Tested zero-itch seams and printed heat-seal wash tags"
+                    className="flex-1 px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-xs text-white placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addHighlight();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={addHighlight}
+                    className="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Highlight</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Short & Long Description */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-white/80 mb-1">
+                    Short Description (Storefront cards & preview)
+                  </label>
+                  <input
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="e.g. Precision tailored at Tiruppur mills with certified combed organic yarn."
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-xs placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-white/80 mb-1">
+                    Detailed Product Story (Long Description for Product Modal)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={longDescription}
+                    onChange={(e) => setLongDescription(e.target.value)}
+                    placeholder="Full product story detailing yarn origins, softness testing, and Tiruppur craft..."
+                    className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-xs leading-relaxed placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= STEP 3: IN THE BOX & GENERAL DETAILS ================= */}
+          {currentStep === 3 && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <Package className="w-4 h-4 text-amber-400" />
+                    <span>In The Box & General Specifications</span>
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    Matches the exact specifications displayed under the General Details table in the product page.
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-amber-300">Step 3 of 5</span>
+              </div>
+
+              {/* In The Box Box */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  In The Box Specifications
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                  <div className="sm:col-span-8">
+                    <label className="block text-xs text-white/70 mb-1">Sales Package</label>
+                    <input
+                      type="text"
+                      value={salesPackage}
+                      onChange={(e) => setSalesPackage(e.target.value)}
+                      placeholder="e.g. 1 N Organic Cotton Chino Shorts"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label className="block text-xs text-white/70 mb-1">Pack of</label>
+                    <input
+                      type="text"
+                      value={packOf}
+                      onChange={(e) => setPackOf(e.target.value)}
+                      placeholder="e.g. 1"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* General Details Box */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  General Product Details
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Ideal For</label>
+                    <input
+                      type="text"
+                      value={idealFor}
+                      onChange={(e) => setIdealFor(e.target.value)}
+                      placeholder="Boys / Unisex Kids"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Fit Type</label>
+                    <input
+                      type="text"
+                      value={fit}
+                      onChange={(e) => setFit(e.target.value)}
+                      placeholder="Regular / Comfort Fit"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Fabric Category</label>
+                    <input
+                      type="text"
+                      value={fabric}
+                      onChange={(e) => setFabric(e.target.value)}
+                      placeholder="100% Combed Cotton"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Neck / Collar</label>
+                    <input
+                      type="text"
+                      value={neck}
+                      onChange={(e) => setNeck(e.target.value)}
+                      placeholder="Round Neck / Ribbed Collar"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Sleeve Type</label>
+                    <input
+                      type="text"
+                      value={sleeve}
+                      onChange={(e) => setSleeve(e.target.value)}
+                      placeholder="Full Sleeve / Comfort Hem"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Closure</label>
+                    <input
+                      type="text"
+                      value={closure}
+                      onChange={(e) => setClosure(e.target.value)}
+                      placeholder="Slip-on / Elastic"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Pattern</label>
+                    <input
+                      type="text"
+                      value={pattern}
+                      onChange={(e) => setPattern(e.target.value)}
+                      placeholder="Bestseller / Solid"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Suitable For</label>
+                    <input
+                      type="text"
+                      value={suitableFor}
+                      onChange={(e) => setSuitableFor(e.target.value)}
+                      placeholder="Western Wear, Daily Casual, Festive"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs text-white/70 mb-1">Reversible</label>
+                      <select
+                        value={reversible}
+                        onChange={(e) => setReversible(e.target.value)}
+                        className="w-full px-2.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                      >
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs text-white/70 mb-1">Hooded</label>
+                      <select
+                        value={hooded}
+                        onChange={(e) => setHooded(e.target.value)}
+                        className="w-full px-2.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                      >
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= STEP 4: FABRIC & CARE ================= */}
+          {currentStep === 4 && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-amber-400" />
+                    <span>Fabric & Care Information</span>
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    Knitwear GSM, yarn purity, anti-shrink pre-wash treatment, and laundering guidelines.
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-amber-300">Step 4 of 5</span>
+              </div>
+
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                  <div className="sm:col-span-8">
+                    <label className="block text-xs text-white/70 mb-1">Fabric Composition</label>
+                    <input
+                      type="text"
+                      value={fabricComposition}
+                      onChange={(e) => setFabricComposition(e.target.value)}
+                      placeholder="Pure Combed Long-Staple Cotton"
+                      className="w-full px-3.5 py-2.5 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label className="block text-xs text-white/70 mb-1">Fabric Weight / GSM</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={120}
+                        max={450}
+                        value={gsm}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setGsm(val);
+                          setFabricWeight(`${val} GSM Heavyweight Durable Knit`);
+                        }}
+                        className="w-24 px-3 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white font-mono text-xs focus:outline-hidden focus:border-amber-400"
+                      />
+                      <input
+                        type="text"
+                        value={fabricWeight}
+                        onChange={(e) => setFabricWeight(e.target.value)}
+                        placeholder="220 GSM Heavyweight Durable Knit"
+                        className="flex-1 px-3 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-white/70 mb-1">Pre-Wash Condition & Treatment</label>
+                  <input
+                    type="text"
+                    value={preWashCondition}
+                    onChange={(e) => setPreWashCondition(e.target.value)}
+                    placeholder="Enzyme Bio-Washed (Anti-Shrink Guarantee)"
+                    className="w-full px-3.5 py-2.5 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-white/70 mb-1">Fabric Care Instructions</label>
+                  <textarea
+                    rows={3}
+                    value={fabricCare}
+                    onChange={(e) => setFabricCare(e.target.value)}
+                    placeholder="Machine wash at 30°C, Wash inside out with mild detergent, Do not bleach, Warm iron on reverse"
+                    className="w-full px-3.5 py-2.5 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs leading-relaxed focus:outline-hidden focus:border-amber-400"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= STEP 5: MANUFACTURING COMPLIANCE & REVIEW ================= */}
+          {currentStep === 5 && (
+            <div className="space-y-6 animate-in fade-in-50 duration-150">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <span>Manufacturing, Compliance & Live Preview</span>
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    Mandatory Indian Legal Metrology compliance details and live customer card verification.
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-amber-300">Step 5 of 5</span>
+              </div>
+
+              {/* Compliance Details */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  Legal Metrology & Origin Compliance
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Country of Origin</label>
+                    <input
+                      type="text"
+                      value={countryOfOrigin}
+                      onChange={(e) => setCountryOfOrigin(e.target.value)}
+                      placeholder="India"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-white/70 mb-1">Net Quantity</label>
+                    <input
+                      type="text"
+                      value={netQuantity}
+                      onChange={(e) => setNetQuantity(e.target.value)}
+                      placeholder="1 Piece"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs text-white/70 mb-1">Manufacturer Name & Full Address</label>
+                    <textarea
+                      rows={2}
+                      value={manufacturer}
+                      onChange={(e) => setManufacturer(e.target.value)}
+                      placeholder="XAPIC Apparels Private Limited, Unit #4, Avinashi Road, Tiruppur, Tamil Nadu - 641603"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs text-white/70 mb-1">Packer & Logistics Facility</label>
+                    <input
+                      type="text"
+                      value={packer}
+                      onChange={(e) => setPacker(e.target.value)}
+                      placeholder="XAPIC Logistics Center, Tiruppur SME Cluster Hub #XP-882"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs text-white/70 mb-1">Customer Care Contact</label>
+                    <input
+                      type="text"
+                      value={customerCare}
+                      onChange={(e) => setCustomerCare(e.target.value)}
+                      placeholder="support@xapickids.com | +91 98421 88200"
+                      className="w-full px-3.5 py-2 bg-[#072D36] border border-white/15 rounded-xl text-white text-xs focus:outline-hidden focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* LIVE SUMMARY CARD PREVIEW */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-amber-400/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <Crown className="w-4 h-4 text-amber-400" />
+                    <span>Live Verification Preview</span>
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/20 px-2 py-0.5 rounded-full">
+                    Ready to Publish
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-4 p-3 bg-[#072D36] rounded-xl border border-white/10">
+                  <div className="w-20 h-24 rounded-lg overflow-hidden bg-black/40 shrink-0 border border-white/15">
+                    <img 
+                      src={image || 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop'} 
+                      alt="Thumbnail" 
+                      className="w-full h-full object-cover" 
+                    />
+                  </div>
+                  <div className="flex-1 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] uppercase font-bold text-amber-300 tracking-wider">{brand}</span>
+                      <span className="text-white/30">&bull;</span>
+                      <span className="text-[10px] text-emerald-400 font-bold">{tag}</span>
+                    </div>
+                    <div className="text-sm font-bold text-white leading-tight">{title || 'Untitled Style'}</div>
+                    <div className="flex items-baseline gap-2 pt-1 font-mono">
+                      <span className="text-base font-bold text-amber-300">₹{price}</span>
+                      <span className="text-xs text-white/40 line-through">₹{originalPrice}</span>
+                      <span className="text-xs text-rose-400 font-bold">
+                        ({originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0}% Off)
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-white/60 pt-0.5">
+                      Sizes: {selectedSizes.join(', ')} &bull; {colors.length} Colors &bull; Fabric: {fabricComposition || fabric}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* MODAL FOOTER CONTROLS */}
+        <div className="px-6 py-4 bg-[#052229] border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-xs font-bold text-white/70 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+
+          <div className="flex items-center gap-2">
+            {currentStep > 1 && (
+              <button
+                type="button"
+                onClick={() => setCurrentStep(prev => prev - 1)}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Previous</span>
+              </button>
+            )}
+
+            {currentStep < 5 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (currentStep === 1 && !title.trim()) {
+                    alert('Please enter a product title before continuing');
+                    return;
+                  }
+                  setCurrentStep(prev => prev + 1);
+                }}
+                className="inline-flex items-center gap-1 px-5 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-[#072D36] shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+              >
+                <span>Next Step</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : null}
+
+            {/* Direct Save & Publish Style Button */}
+            <button
+              type="button"
+              onClick={() => handleSubmit()}
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-110 text-white shadow-md shadow-orange-500/25 transition-all cursor-pointer"
+            >
+              <Check className="w-4 h-4 stroke-[3]" />
+              <span>{productToEdit ? 'Save Changes' : 'Publish Product'}</span>
+            </button>
+          </div>
+        </div>
 
       </div>
     </div>

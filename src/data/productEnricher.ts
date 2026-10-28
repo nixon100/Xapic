@@ -240,7 +240,7 @@ export function getCompleteProduct(product: Product): Product {
 
   return {
     ...product,
-    brand: product.brand || 'FLYIND by XAPIC',
+    brand: product.brand || 'XAPIC Kids Tiruppur',
     images: product.images || defaultGallery,
     colors: product.colors || defaultColors,
     highlights: product.highlights || defaultHighlights,

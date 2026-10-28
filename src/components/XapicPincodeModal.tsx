@@ -46,27 +46,27 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity" 
+        className="fixed inset-0 bg-[#04171C]/80 backdrop-blur-md transition-opacity" 
         onClick={onClose} 
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-stone-200/90 z-10 text-left">
+      <div className="relative bg-[#082E37] text-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/15 z-10 text-left">
         
         {/* Header */}
-        <div className="bg-[#FAF8F5] p-5 border-b border-stone-200/80 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#181615] text-[#FAF8F5] flex items-center justify-center shadow-2xs border border-stone-800">
-              <MapPin className="w-4 h-4 text-[#9E3E29]" />
+        <div className="bg-[#052229]/95 p-5 border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shadow-xs border border-amber-400/30">
+              <MapPin className="w-5 h-5 text-amber-300" />
             </div>
             <div>
-              <h3 className="font-serif text-base font-normal text-stone-950">Delivery Location</h3>
-              <p className="text-[11px] font-sans text-stone-500">Check express dispatch from Tiruppur looms</p>
+              <h3 className="font-display text-lg font-black text-white">Delivery Location</h3>
+              <p className="text-[11px] font-sans text-white/60">Check express dispatch from Tiruppur looms</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white hover:bg-stone-100 text-stone-600 flex items-center justify-center cursor-pointer transition-colors border border-stone-200"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -84,11 +84,11 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
                 setInputPincode(e.target.value.replace(/\D/g, ''));
                 setResult(null);
               }}
-              className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-xs font-mono font-medium focus:outline-none focus:border-[#181615] focus:bg-white"
+              className="flex-1 px-4 py-3 bg-white/5 border border-white/15 rounded-xl text-xs font-mono font-medium text-white placeholder-white/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 transition-all tracking-wider"
             />
             <button
               type="submit"
-              className="px-5 py-2.5 bg-[#181615] hover:bg-[#9E3E29] text-white text-xs font-medium uppercase tracking-wider rounded-lg cursor-pointer shadow-2xs transition-colors"
+              className="px-6 py-3 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer shadow-lg shadow-orange-500/25 transition-all"
             >
               Verify
             </button>
@@ -96,25 +96,25 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
 
           {/* Result Feedback */}
           {result && (
-            <div className={`p-3 rounded-lg border text-xs flex items-start gap-2.5 ${
+            <div className={`p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 ${
               result.isDeliverable 
-                ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' 
-                : 'bg-stone-50 border-stone-200 text-stone-900'
+                ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' 
+                : 'bg-white/5 border-white/10 text-white/80'
             }`}>
               {result.isDeliverable ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                  <Check className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                   <div>
-                    <p className="font-semibold">Express Delivery to {result.city}, {result.state} ({inputPincode})</p>
-                    <p className="text-[11px] text-emerald-700 mt-0.5">
+                    <p className="font-bold text-white">Express Delivery to {result.city}, {result.state} ({inputPincode})</p>
+                    <p className="text-[11px] text-cyan-200/90 mt-0.5">
                       {result.deliveryDateText} &bull; {result.carrier} &bull; {result.shippingFee === 0 ? 'Complimentary Shipping' : `₹${result.shippingFee}`}
                     </p>
                   </div>
                 </>
               ) : (
                 <div>
-                  <p className="font-semibold">Standard dispatch to {result.city}</p>
-                  <p className="text-[11px] text-stone-600 mt-0.5">3-5 working days via BlueDart &bull; Tiruppur Central Looms.</p>
+                  <p className="font-bold text-white">Standard dispatch to {result.city}</p>
+                  <p className="text-[11px] text-white/60 mt-0.5">3-5 working days via BlueDart &bull; Tiruppur Central Looms.</p>
                 </div>
               )}
             </div>
@@ -122,7 +122,7 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
 
           {/* Popular Cities */}
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500 mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/90 mb-2">
               Frequent Dispatch Destinations:
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -134,27 +134,27 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
                     onSelectLocation(item.pin, item.city);
                     onClose();
                   }}
-                  className={`p-2.5 rounded-lg border text-left text-xs transition-colors cursor-pointer flex items-center justify-between ${
+                  className={`p-3 rounded-2xl border text-left text-xs transition-all cursor-pointer flex items-center justify-between ${
                     currentPincode === item.pin
-                      ? 'border-[#181615] bg-[#FAF8F5] font-semibold text-stone-950'
-                      : 'border-stone-200 hover:border-stone-400 bg-white text-stone-700'
+                      ? 'border-amber-400 bg-amber-500/15 font-bold text-white shadow-xs'
+                      : 'border-white/10 hover:border-white/20 bg-white/5 text-white/80'
                   }`}
                 >
                   <div>
                     <span className="block font-medium">{item.city}</span>
-                    <span className="text-[10px] text-stone-400 font-mono">{item.pin}</span>
+                    <span className="text-[10px] text-cyan-200/70 font-mono">{item.pin}</span>
                   </div>
                   {currentPincode === item.pin && (
-                    <Check className="w-3.5 h-3.5 text-[#9E3E29]" />
+                    <Check className="w-3.5 h-3.5 text-amber-400" />
                   )}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50">
             <span>Direct Looms &bull; Kangeyam Road, Tiruppur</span>
-            <span className="text-[#3E5C48] font-medium">100% Cotton Assurance</span>
+            <span className="text-emerald-400 font-medium">100% Cotton Assurance</span>
           </div>
         </div>
 

@@ -264,7 +264,7 @@ export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
           <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200">
             <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-900">
               <Crown size={13} className="text-amber-600 fill-current" />
-              <span>Admin: +91 {currentUser?.phoneNumber || '98421 88200'}</span>
+              <span>Admin: @{currentUser?.username || 'admin'}</span>
             </div>
 
             <button

@@ -24,17 +24,20 @@ import {
   initialVendorNotifications
 } from '../../data/vendorData';
 import { CheckCircle2 } from 'lucide-react';
+import { upsertProduct } from '../../services/api';
 
 interface PartnerHubAppProps {
   onSwitchToStore: () => void;
   currentUser?: AuthUser | null;
   onLogout?: () => void;
+  onProductSaved?: (product: VendorProduct) => void;
 }
 
 export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({ 
   onSwitchToStore,
   currentUser,
-  onLogout
+  onLogout,
+  onProductSaved
 }) => {
   // Navigation & UI States
   const [currentTab, setCurrentTab] = useState<PartnerNavTab>('overview');
@@ -83,7 +86,14 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
         return [updatedProduct, ...prev];
       }
     });
-    showToast(`Style "${updatedProduct.title}" updated in Tiruppur inventory.`);
+
+    // Persist to MongoDB backend & sync with store
+    upsertProduct(updatedProduct).catch((err) => console.warn('Product sync notice:', err));
+    if (onProductSaved) {
+      onProductSaved(updatedProduct);
+    }
+
+    showToast(`Style "${updatedProduct.title}" saved with all specifications.`);
   };
 
   const handleDeleteProduct = (productId: string) => {

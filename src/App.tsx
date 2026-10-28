@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { products } from './data/products';
 import { Product, CartItem, SortOption, ShippingAddress, PlacedOrder, AuthUser } from './types';
+import { fetchProducts, createOrder, registerClubMember } from './services/api';
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
 import { XapicProductModal } from './components/XapicProductModal';
 import { XapicOffersBanners } from './components/XapicOffersBanners';
 import { XapicClubModal } from './components/XapicClubModal';
 import { XapicPincodeModal } from './components/XapicPincodeModal';
-import { AuthModal, ADMIN_PHONE_NUMBERS } from './components/auth/AuthModal';
+import { AuthModal } from './components/auth/AuthModal';
 import { AdminRestrictedModal } from './components/auth/AdminRestrictedModal';
 import { 
   Crown, 
@@ -27,6 +28,17 @@ import {
 export default function App() {
   // App Mode: 'partner' (Vendor/Partner Hub) or 'store' (Customer E-Commerce Storefront)
   const [appMode, setAppMode] = useState<'partner' | 'store'>('store');
+
+  // Catalog Products (Synchronized with MongoDB)
+  const [productList, setProductList] = useState<Product[]>(products);
+
+  useEffect(() => {
+    fetchProducts().then((liveProducts) => {
+      if (liveProducts && liveProducts.length > 0) {
+        setProductList(liveProducts);
+      }
+    }).catch(console.warn);
+  }, []);
 
   // Navigation & Filtering
   const [activeCategory, setActiveCategory] = useState<'all' | 'boys' | 'girls'>('all');
@@ -78,6 +90,7 @@ export default function App() {
     setIsClubMember(true);
     setCouponCode('DWL40');
     setDiscountRate(0.15);
+    registerClubMember(currentUser?.phoneNumber || '+919876543210', currentUser?.name || 'Club VIP');
     showToast('🌟 XAPIC Club VIP activated! Extra 15% Festive Discount Applied.');
   };
 
@@ -147,7 +160,7 @@ export default function App() {
       showToast('🔐 Welcome, Admin! Accessing XAPIC Operations Hub.');
     } else {
       setAppMode('store');
-      showToast(`🎉 Signed in successfully (+91 ${user.phoneNumber}). Happy shopping!`);
+      showToast(`🎉 Signed in successfully as @${user.username}. Happy shopping!`);
     }
   };
 
@@ -201,7 +214,7 @@ export default function App() {
 
   // Cart Operations
   const quickAddToCart = (productId: string, chosenSize: string, color?: string) => {
-    const product = products.find((p) => p.id === productId);
+    const product = productList.find((p) => p.id === productId) || products.find((p) => p.id === productId);
     if (!product) return;
 
     setCart((prev) => {
@@ -321,7 +334,7 @@ export default function App() {
 
   // Filtered & Sorted Catalog
   const filteredProducts = useMemo(() => {
-    let result = products.filter((p) => {
+    let result = (productList.length > 0 ? productList : products).filter((p) => {
       const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
       const matchesSize = !activeSize || p.sizes.includes(activeSize);
       const q = searchQuery.toLowerCase().trim();
@@ -382,6 +395,8 @@ export default function App() {
       setConfirmedOrder(newOrder);
       setCheckoutStep(3);
       setCart([]);
+      // Persist to MongoDB backend
+      createOrder(newOrder).catch((err) => console.warn('Order sync notice:', err));
     }, 1400);
   };
 
@@ -412,6 +427,17 @@ export default function App() {
         onSwitchToStore={() => setAppMode('store')} 
         currentUser={currentUser}
         onLogout={handleLogout}
+        onProductSaved={(savedProduct) => {
+          setProductList((prev) => {
+            const idx = prev.findIndex((p) => p.id === savedProduct.id);
+            if (idx > -1) {
+              const updated = [...prev];
+              updated[idx] = savedProduct;
+              return updated;
+            }
+            return [savedProduct, ...prev];
+          });
+        }}
       />
     );
   }
@@ -438,8 +464,8 @@ export default function App() {
 
             {currentUser?.isLoggedIn ? (
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-cyan-200">+91 {currentUser.phoneNumber}</span>
-                <button onClick={handleLogout} className="text-cyan-300 hover:text-white underline">Logout</button>
+                <span className="text-cyan-200 font-mono font-medium">@{currentUser.username}</span>
+                <button onClick={handleLogout} className="text-cyan-300 hover:text-white underline cursor-pointer">Logout</button>
               </div>
             ) : (
               <button
@@ -661,34 +687,39 @@ export default function App() {
         
         {/* Sliding Panel */}
         <div
-          className={`relative w-4/5 max-w-xs sm:max-w-sm bg-white h-full h-[100dvh] shadow-2xl flex flex-col justify-between overflow-y-auto transform transition-transform duration-300 ease-in-out z-10 ${
+          className={`relative w-4/5 max-w-xs sm:max-w-sm bg-[#082E37]/95 backdrop-blur-2xl border-r border-white/15 text-white h-full h-[100dvh] shadow-2xl flex flex-col justify-between overflow-y-auto transform transition-transform duration-300 ease-in-out z-10 ${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           {/* Top Brand & Close */}
           <div>
-            <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-[#FCFBFA]">
+            <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#052229]/90">
               <div>
-                <span className="font-serif text-2xl font-bold tracking-wider text-[#1C1917]">
-                  XAPIC
-                </span>
-                <p className="text-[10px] tracking-widest text-[#78716C] uppercase">
-                  Tiruppur Quality Wear
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-2xl font-black tracking-tight text-white drop-shadow-sm">
+                    XAPIC
+                  </span>
+                  <span className="text-[10px] uppercase font-display tracking-widest bg-gradient-to-r from-amber-400 to-orange-400 text-stone-950 font-black px-2 py-0.5 rounded-full shadow-xs">
+                    KIDS
+                  </span>
+                </div>
+                <p className="text-[10px] tracking-widest text-cyan-200/70 uppercase font-mono mt-0.5">
+                  Direct from Tiruppur Looms
                 </p>
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-900 flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors border border-white/15 cursor-pointer"
                 aria-label="Close menu"
               >
-                <i className="fa-solid fa-xmark text-lg" />
+                <i className="fa-solid fa-xmark text-sm" />
               </button>
             </div>
 
             {/* Navigation Category Links */}
             <div className="p-6 space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7A6B] mb-2">
-                Collections & Edits
+              <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-300 mb-2">
+                // Collections & Edits
               </p>
 
               <button
@@ -698,10 +729,10 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className={`w-full text-left font-medium text-sm py-2.5 px-3 rounded-xl transition-all flex items-center justify-between ${
+                className={`w-full text-left font-display font-medium text-sm py-2.5 px-3 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
                   activeCategory === 'all' && !searchQuery
-                    ? 'bg-stone-900 text-white font-semibold'
-                    : 'text-stone-800 hover:bg-stone-100'
+                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold shadow-lg shadow-orange-500/25'
+                    : 'text-cyan-100/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span>All Collections</span>
@@ -715,10 +746,10 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className={`w-full text-left font-medium text-sm py-2.5 px-3 rounded-xl transition-all flex items-center justify-between ${
+                className={`w-full text-left font-display font-medium text-sm py-2.5 px-3 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
                   activeCategory === 'boys'
-                    ? 'bg-stone-900 text-white font-semibold'
-                    : 'text-stone-800 hover:bg-stone-100'
+                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold shadow-lg shadow-orange-500/25'
+                    : 'text-cyan-100/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span>Boys Collection</span>
@@ -732,10 +763,10 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className={`w-full text-left font-medium text-sm py-2.5 px-3 rounded-xl transition-all flex items-center justify-between ${
+                className={`w-full text-left font-display font-medium text-sm py-2.5 px-3 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
                   activeCategory === 'girls'
-                    ? 'bg-stone-900 text-white font-semibold'
-                    : 'text-stone-800 hover:bg-stone-100'
+                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold shadow-lg shadow-orange-500/25'
+                    : 'text-cyan-100/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span>Girls Collection</span>
@@ -747,10 +778,10 @@ export default function App() {
                   filterByTag('Festive');
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-full text-left font-medium text-sm py-2.5 px-3 rounded-xl text-stone-800 hover:bg-stone-100 transition-all flex items-center justify-between"
+                className="w-full text-left font-display font-medium text-sm py-2.5 px-3 rounded-xl text-cyan-100/90 hover:bg-white/10 hover:text-white transition-all flex items-center justify-between cursor-pointer"
               >
                 <span>Festive & Occasion Edit</span>
-                <span className="text-[10px] bg-[#A85A48]/10 text-[#A85A48] font-bold px-1.5 py-0.5 rounded">Special</span>
+                <span className="text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold px-2 py-0.5 rounded-full">Special</span>
               </button>
 
               <button
@@ -758,28 +789,28 @@ export default function App() {
                   filterByTag('Organic');
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-full text-left font-medium text-sm py-2.5 px-3 rounded-xl text-stone-800 hover:bg-stone-100 transition-all flex items-center justify-between"
+                className="w-full text-left font-display font-medium text-sm py-2.5 px-3 rounded-xl text-cyan-100/90 hover:bg-white/10 hover:text-white transition-all flex items-center justify-between cursor-pointer"
               >
                 <span>100% Combed Organic Cotton</span>
-                <span className="text-[10px] bg-[#607261]/10 text-[#607261] font-bold px-1.5 py-0.5 rounded">GOTS</span>
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold px-2 py-0.5 rounded-full">GOTS</span>
               </button>
             </div>
 
             {/* Quick Bag & Wishlist Access inside slider */}
             <div className="px-6 pb-4 pt-1">
-              <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-2 text-xs">
+              <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 space-y-2 text-xs">
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
                     setIsCartOpen(true);
                   }}
-                  className="w-full flex items-center justify-between py-1.5 px-2 hover:bg-white rounded-lg transition-colors font-medium text-stone-800"
+                  className="w-full flex items-center justify-between py-2 px-2.5 hover:bg-white/10 rounded-xl transition-colors font-medium text-cyan-100 hover:text-white cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <i className="fa-solid fa-bag-shopping text-sm text-[#8C7A6B]" />
+                    <i className="fa-solid fa-bag-shopping text-sm text-amber-300" />
                     <span>View Shopping Bag</span>
                   </span>
-                  <span className="bg-stone-200 font-bold px-2 py-0.5 rounded-full text-[11px]">
+                  <span className="bg-orange-500 text-white font-bold px-2 py-0.5 rounded-full text-[11px] shadow-xs">
                     {cartItemCount}
                   </span>
                 </button>
@@ -789,13 +820,13 @@ export default function App() {
                     setIsMobileMenuOpen(false);
                     showToast(`You have ${wishlist.length} saved favorites in your private edit.`);
                   }}
-                  className="w-full flex items-center justify-between py-1.5 px-2 hover:bg-white rounded-lg transition-colors font-medium text-stone-800"
+                  className="w-full flex items-center justify-between py-2 px-2.5 hover:bg-white/10 rounded-xl transition-colors font-medium text-cyan-100 hover:text-white cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <i className="fa-regular fa-heart text-sm text-[#A85A48]" />
+                    <i className="fa-regular fa-heart text-sm text-rose-400" />
                     <span>Saved Wishlist</span>
                   </span>
-                  <span className="bg-stone-200 font-bold px-2 py-0.5 rounded-full text-[11px]">
+                  <span className="bg-rose-500/80 text-white font-bold px-2 py-0.5 rounded-full text-[11px] shadow-xs">
                     {wishlist.length}
                   </span>
                 </button>
@@ -803,16 +834,16 @@ export default function App() {
             </div>
 
             {/* Quick Sizing & Service Links */}
-            <div className="px-6 py-3 border-t border-stone-100 text-xs space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7A6B]">
-                Assistance & Assurance
+            <div className="px-6 py-3 border-t border-white/10 text-xs space-y-2">
+              <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-300">
+                // Assistance & Assurance
               </p>
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   showToast('Standard size guide: 2Y to 12Y fitted true-to-size');
                 }}
-                className="block text-left text-stone-600 hover:text-stone-900 py-1"
+                className="block text-left text-cyan-200/70 hover:text-white py-1 transition-colors cursor-pointer"
               >
                 Kids Sizing & Measurement Guide
               </button>
@@ -821,7 +852,7 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   showToast('7-Day Doorstep Returns available on all items');
                 }}
-                className="block text-left text-stone-600 hover:text-stone-900 py-1"
+                className="block text-left text-cyan-200/70 hover:text-white py-1 transition-colors cursor-pointer"
               >
                 15-Day Free Doorstep Return & Exchange
               </button>
@@ -830,23 +861,24 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   showToast('Tracking enabled for confirmed BlueDart dispatches');
                 }}
-                className="block text-left text-stone-600 hover:text-stone-900 py-1"
+                className="block text-left text-cyan-200/70 hover:text-white py-1 transition-colors cursor-pointer"
               >
                 Track Live Order Status
               </button>
             </div>
+
             {/* User Auth in Mobile Drawer */}
-            <div className="pt-2 px-6 pb-2 border-t border-stone-100">
+            <div className="pt-2 px-6 pb-2 border-t border-white/10">
               {currentUser?.isLoggedIn ? (
-                <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 flex items-center justify-between">
+                <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center text-stone-700">
-                      <User className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-full bg-cyan-400/20 text-cyan-300 flex items-center justify-center font-bold text-xs uppercase font-mono">
+                      {currentUser.username.slice(0, 2)}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-900">+91 {currentUser.phoneNumber}</p>
+                      <p className="text-xs font-bold text-white font-mono">@{currentUser.username}</p>
                       <span className={`text-[10px] font-black uppercase px-1.5 py-0.2 rounded ${
-                        currentUser.role === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'
+                        currentUser.role === 'admin' ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
                       }`}>
                         {currentUser.role === 'admin' ? 'Admin Access' : 'Verified Customer'}
                       </span>
@@ -857,7 +889,7 @@ export default function App() {
                       setIsMobileMenuOpen(false);
                       handleLogout();
                     }}
-                    className="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg cursor-pointer"
+                    className="p-1.5 text-cyan-200/60 hover:text-rose-400 rounded-lg cursor-pointer transition-colors"
                     title="Logout"
                   >
                     <LogOut className="w-4 h-4" />
@@ -870,10 +902,10 @@ export default function App() {
                     setAuthInitialAdminHint(false);
                     setIsAuthModalOpen(true);
                   }}
-                  className="w-full py-2.5 px-3 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-800 font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-stone-950 font-display font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-orange-500/20 active:scale-95"
                 >
-                  <Phone className="w-4 h-4 text-[#9E3E29]" />
-                  <span>Login with Mobile (OTP)</span>
+                  <User className="w-4 h-4" />
+                  <span>Login with Username</span>
                 </button>
               )}
             </div>
@@ -885,31 +917,31 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   handleAccessAdminPortal();
                 }}
-                className="w-full py-2.5 px-3 rounded-lg bg-[#181615] hover:bg-stone-800 text-white font-medium text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer border border-stone-800"
+                className="w-full py-2.5 px-3 rounded-xl bg-[#052026] hover:bg-[#072a33] text-white font-medium text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer border border-amber-400/40 hover:border-amber-400"
               >
                 <span className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <Crown className="w-3.5 h-3.5 text-[#C59E50] fill-current" />
-                  <span className="font-serif">Admin Portal</span>
+                  <Crown className="w-3.5 h-3.5 text-amber-400 fill-current" />
+                  <span className="font-display font-bold text-amber-300">Admin Portal</span>
                 </span>
-                <span className="text-[10px] text-[#C59E50] font-mono font-medium bg-stone-900 border border-stone-800 px-1.5 py-0.5 rounded-sm">
-                  OTP
+                <span className="text-[10px] text-amber-300 font-mono font-medium bg-amber-400/10 border border-amber-400/30 px-1.5 py-0.5 rounded-md">
+                  Secure
                 </span>
               </button>
             </div>
           </div>
 
           {/* Drawer Footer Contact */}
-          <div className="p-6 border-t border-stone-200 bg-stone-50/70 text-xs text-stone-600 space-y-2">
-            <div className="flex items-center gap-2 text-stone-800 font-medium">
-              <i className="fa-solid fa-location-dot text-[#8C7A6B]" />
+          <div className="p-6 border-t border-white/10 bg-[#052229]/95 text-xs text-cyan-200/70 space-y-2">
+            <div className="flex items-center gap-2 text-white font-medium">
+              <i className="fa-solid fa-location-dot text-amber-400" />
               <span>Kangeyam Road Hub, Tiruppur</span>
             </div>
-            <div className="flex items-center gap-2 text-stone-700">
-              <i className="fa-solid fa-phone text-[#607261]" />
+            <div className="flex items-center gap-2 text-cyan-100">
+              <i className="fa-solid fa-phone text-emerald-400" />
               <a href="tel:+914212478890" className="hover:underline font-mono">+91 421 247 8890</a>
             </div>
-            <p className="text-[10px] text-stone-400 pt-1">
+            <p className="text-[10px] text-cyan-200/50 pt-1 font-sans">
               Direct Cotton Mill Sourcing &bull; 100% Skin Safe
             </p>
           </div>
@@ -1164,45 +1196,45 @@ export default function App() {
         
         <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
           <div
-            className={`w-screen max-w-md bg-white shadow-2xl flex flex-col h-full h-[100dvh] transform transition-transform duration-300 ease-in-out ${
+            className={`w-screen max-w-md bg-[#082E37]/95 backdrop-blur-2xl border-l border-white/15 text-white shadow-2xl flex flex-col h-full h-[100dvh] transform transition-transform duration-300 ease-in-out ${
               isCartOpen ? 'translate-x-0' : 'translate-x-full'
             }`}
           >
             {/* Drawer Header */}
-            <div className="p-6 border-b border-stone-200 flex items-center justify-between bg-[#FCFBFA]">
-              <div className="flex items-center gap-2">
-                <span className="font-serif text-2xl font-medium text-stone-900">Your Wardrobe Bag</span>
-                <span className="text-xs bg-stone-200 font-semibold px-2 py-0.5 rounded-full text-stone-700">
+            <div className="p-6 border-b border-white/10 flex items-center justify-between bg-[#052229]/90">
+              <div className="flex items-center gap-2.5">
+                <span className="font-display text-2xl font-black text-white">Your Wardrobe Bag</span>
+                <span className="text-xs bg-orange-500 text-white font-mono font-bold px-2 py-0.5 rounded-full shadow-xs">
                   {cartItemCount}
                 </span>
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
-                className="p-2 text-stone-400 hover:text-stone-900 transition-colors"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors border border-white/15 cursor-pointer"
                 aria-label="Close cart"
               >
-                <i className="fa-solid fa-xmark text-lg" />
+                <i className="fa-solid fa-xmark text-sm" />
               </button>
             </div>
 
             {/* Free Shipping Progress Indicator */}
-            <div className="px-6 py-3 bg-stone-50 border-b border-stone-200">
+            <div className="px-6 py-3 bg-[#052229]/60 border-b border-white/10">
               <div className="flex justify-between items-center text-xs mb-1.5">
-                <span className="text-stone-700 font-medium">
+                <span className="text-cyan-100 font-medium font-sans">
                   {subtotal >= 999 ? (
-                    <span className="text-emerald-700 font-bold">
-                      <i className="fa-solid fa-check-circle mr-1" /> You qualify for Free Delivery
+                    <span className="text-emerald-300 font-bold flex items-center gap-1">
+                      <i className="fa-solid fa-check-circle text-emerald-400" /> You qualify for Free Delivery
                     </span>
                   ) : (
                     `Add ₹${999 - subtotal} more for complimentary shipping`
                   )}
                 </span>
-                <span className="font-mono text-stone-500 font-semibold">₹999</span>
+                <span className="font-mono text-cyan-200/80 font-bold">₹999</span>
               </div>
-              <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-500 ${
-                    subtotal >= 999 ? 'bg-emerald-600' : 'bg-[#607261]'
+                    subtotal >= 999 ? 'bg-emerald-400' : 'bg-gradient-to-r from-amber-400 to-orange-400'
                   }`}
                   style={{ width: `${shippingProgressPct}%` }}
                 />
@@ -1210,60 +1242,62 @@ export default function App() {
             </div>
 
             {/* Cart Items List */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 divide-y divide-stone-100">
+            <div className="flex-1 overflow-y-auto p-6 space-y-3.5">
               {cart.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center p-6 text-center text-stone-400">
-                  <i className="fa-solid fa-bag-shopping text-4xl mb-3 text-stone-300" />
-                  <p className="font-serif text-xl text-stone-700 mb-1">Your bag is empty</p>
-                  <p className="text-xs text-stone-500 max-w-xs mb-5">
+                <div className="h-full flex flex-col items-center justify-center p-6 text-center text-cyan-200/60">
+                  <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mb-4 text-amber-300">
+                    <i className="fa-solid fa-bag-shopping text-3xl" />
+                  </div>
+                  <p className="font-display text-2xl font-bold text-white mb-1">Your bag is empty</p>
+                  <p className="text-xs text-cyan-200/70 max-w-xs mb-6 font-sans">
                     Explore our handcrafted boys and girls edits crafted from Tiruppur combed cotton.
                   </p>
                   <button
                     onClick={() => setIsCartOpen(false)}
-                    className="px-6 py-2.5 bg-stone-900 text-white rounded-full text-xs uppercase tracking-wider font-semibold hover:bg-stone-800"
+                    className="px-7 py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 rounded-full text-xs uppercase tracking-wider font-display font-bold shadow-lg shadow-orange-500/20 hover:opacity-95 transition-all cursor-pointer"
                   >
                     Start Browsing
                   </button>
                 </div>
               ) : (
                 cart.map((item, idx) => (
-                  <div key={`${item.id}-${item.size}`} className="flex items-center gap-3 pt-3 first:pt-0">
+                  <div key={`${item.id}-${item.size}`} className="bg-white/5 border border-white/10 rounded-2xl p-3.5 hover:bg-white/10 transition-colors flex items-center gap-3.5">
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="w-16 h-20 object-cover object-top rounded-xl border border-stone-200 shrink-0"
+                      className="w-16 h-20 object-cover object-top rounded-xl border border-white/15 shrink-0 bg-stone-900"
                     />
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-serif text-sm font-medium text-stone-900 truncate">
+                      <h4 className="font-display text-sm font-bold text-white truncate">
                         {item.title}
                       </h4>
-                      <p className="text-[11px] text-stone-500 mt-0.5">
-                        Size: <strong className="text-stone-800">{item.size}</strong>
+                      <p className="text-[11px] text-cyan-200/80 mt-0.5 font-sans">
+                        Size: <strong className="text-white font-mono">{item.size}</strong>
                       </p>
-                      <p className="font-mono text-xs font-bold text-stone-900 mt-1">₹{item.price}</p>
+                      <p className="font-mono text-sm font-bold text-amber-300 mt-1">₹{item.price}</p>
                       
                       {/* Quantity adjustments */}
                       <div className="flex items-center gap-3 mt-2">
-                        <div className="flex items-center border border-stone-200 rounded-md">
+                        <div className="flex items-center border border-white/20 rounded-lg bg-white/5">
                           <button
                             onClick={() => changeQuantity(idx, -1)}
-                            className="px-2 py-0.5 text-stone-600 hover:bg-stone-100 text-xs"
+                            className="px-2.5 py-0.5 text-cyan-200 hover:text-white hover:bg-white/10 text-xs transition-colors cursor-pointer"
                           >
                             -
                           </button>
-                          <span className="px-2 text-xs font-semibold text-stone-800 tabular-nums">
+                          <span className="px-2 text-xs font-semibold text-white tabular-nums">
                             {item.qty}
                           </span>
                           <button
                             onClick={() => changeQuantity(idx, 1)}
-                            className="px-2 py-0.5 text-stone-600 hover:bg-stone-100 text-xs"
+                            className="px-2.5 py-0.5 text-cyan-200 hover:text-white hover:bg-white/10 text-xs transition-colors cursor-pointer"
                           >
                             +
                           </button>
                         </div>
                         <button
                           onClick={() => removeCartItem(idx)}
-                          className="text-[11px] text-stone-400 hover:text-red-600 transition-colors"
+                          className="text-[11px] text-cyan-200/50 hover:text-rose-400 transition-colors cursor-pointer"
                           aria-label="Remove item"
                         >
                           <i className="fa-regular fa-trash-can" />
@@ -1271,7 +1305,7 @@ export default function App() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="font-mono text-xs font-bold text-stone-900">
+                      <span className="font-mono text-sm font-bold text-white">
                         ₹{item.price * item.qty}
                       </span>
                     </div>
@@ -1282,7 +1316,7 @@ export default function App() {
 
             {/* Cart Footer */}
             {cart.length > 0 && (
-              <div className="p-6 border-t border-stone-200 bg-[#FCFBFA] space-y-3">
+              <div className="p-6 border-t border-white/10 bg-[#052229]/95 space-y-3">
                 {/* Coupon Code Input */}
                 <div className="flex gap-2">
                   <input
@@ -1290,22 +1324,22 @@ export default function App() {
                     placeholder="Coupon (Try 'XAPIC10')"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    className="flex-1 text-xs uppercase tracking-wider px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                    className="flex-1 text-xs uppercase tracking-wider px-3.5 py-2.5 bg-white/10 border border-white/20 rounded-xl focus:outline-none focus:border-amber-400 text-white placeholder-cyan-200/50"
                   />
                   <button
                     onClick={applyCoupon}
-                    className="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-semibold rounded-lg transition-colors"
+                    className="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white text-xs font-display font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer border border-white/10"
                   >
                     Apply
                   </button>
                 </div>
 
                 {couponCode && (
-                  <div className="text-xs text-emerald-700 flex items-center justify-between font-medium">
+                  <div className="text-xs text-emerald-300 flex items-center justify-between font-medium">
                     <span>Coupon &apos;{couponCode}&apos; applied ({Math.round(discountRate * 100)}% OFF)</span>
                     <button
                       onClick={removeCoupon}
-                      className="text-stone-400 hover:text-stone-700 underline text-[10px]"
+                      className="text-cyan-200/60 hover:text-white underline text-[10px] cursor-pointer"
                     >
                       Remove
                     </button>
@@ -1313,40 +1347,40 @@ export default function App() {
                 )}
 
                 {/* Price Breakdown */}
-                <div className="space-y-1.5 text-xs text-stone-600 pt-2">
+                <div className="space-y-1.5 text-xs text-cyan-100/80 pt-2 font-sans">
                   <div className="flex justify-between">
                     <span>Subtotal</span>
-                    <span className="font-mono text-stone-900">₹{subtotal}</span>
+                    <span className="font-mono text-white">₹{subtotal}</span>
                   </div>
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700 font-medium">
+                    <div className="flex justify-between text-emerald-300 font-medium">
                       <span>Discount ({Math.round(discountRate * 100)}%)</span>
                       <span className="font-mono">-₹{discountAmount}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
                     <span>Estimated Express Delivery</span>
-                    <span className="font-mono text-stone-900">
+                    <span className="font-mono text-white">
                       {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
                     </span>
                   </div>
-                  <div className="border-t border-stone-200 pt-2 flex justify-between text-sm font-bold text-stone-900">
-                    <span>Total Payable</span>
-                    <span className="font-mono text-base">₹{finalTotal}</span>
+                  <div className="border-t border-white/10 pt-2 flex justify-between items-center text-sm font-bold text-white">
+                    <span className="font-display uppercase tracking-wider text-xs">Total Payable</span>
+                    <span className="font-mono text-xl text-amber-300 font-bold">₹{finalTotal}</span>
                   </div>
                 </div>
 
                 {/* Checkout Trigger */}
                 <button
                   onClick={openCheckout}
-                  className="w-full py-3.5 bg-[#FF4769] hover:bg-[#E02E52] text-white rounded-2xl text-xs font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                  className="w-full py-3.5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white rounded-2xl text-xs font-display font-bold tracking-wider uppercase transition-all shadow-xl shadow-orange-500/25 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
                 >
                   <span>Proceed to Checkout</span>
                   <i className="fa-solid fa-arrow-right text-xs" />
                 </button>
                 
-                <div className="text-[10px] text-slate-400 text-center flex items-center justify-center gap-3 pt-1 font-semibold">
-                  <span><i className="fa-solid fa-lock text-[9px] mr-1 text-emerald-600" /> 256-bit Safe Checkout</span>
+                <div className="text-[10px] text-cyan-200/60 text-center flex items-center justify-center gap-3 pt-1 font-medium font-sans">
+                  <span><i className="fa-solid fa-lock text-[9px] mr-1 text-emerald-400" /> 256-bit Safe Checkout</span>
                   <span>&bull;</span>
                   <span>Tiruppur Looms Direct</span>
                 </div>
@@ -1414,19 +1448,25 @@ export default function App() {
       {/* 7. 3-Step Checkout Modal */}
       {isCheckoutOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="fixed inset-0 drawer-backdrop" onClick={() => setIsCheckoutOpen(false)} />
+          <div className="fixed inset-0 bg-[#04171C]/80 backdrop-blur-md" onClick={() => setIsCheckoutOpen(false)} />
           
           <div className="flex items-center justify-center min-h-screen p-0 sm:p-4">
-            <div className="relative bg-white sm:rounded-3xl max-w-2xl w-full min-h-screen sm:min-h-0 shadow-2xl overflow-hidden border-0 sm:border border-stone-200 z-10 flex flex-col">
+            <div className="relative bg-[#082E37] text-white sm:rounded-3xl max-w-2xl w-full min-h-screen sm:min-h-0 shadow-2xl overflow-hidden border-0 sm:border border-white/15 z-10 flex flex-col">
               
               {/* Modal Top Bar */}
-              <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+              <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#052229]/90 backdrop-blur-md">
                 <div className="flex items-center gap-3">
-                  <span className="font-serif text-2xl font-bold tracking-wider text-[#1C1917]">XAPIC</span>
-                  <span className="text-xs text-stone-400 font-light">| Express Checkout</span>
+                  <span className="font-display text-2xl font-black tracking-tight text-white">XAPIC</span>
+                  <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-amber-950 bg-gradient-to-r from-amber-400 to-amber-300 px-2 py-0.5 rounded-full shadow-xs">
+                    KIDS
+                  </span>
+                  <span className="text-xs text-white/50 font-light hidden sm:inline">| Express Doorstep Checkout</span>
                 </div>
-                <button onClick={() => setIsCheckoutOpen(false)} className="text-stone-400 hover:text-stone-800">
-                  <i className="fa-solid fa-xmark text-lg" />
+                <button 
+                  onClick={() => setIsCheckoutOpen(false)} 
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <i className="fa-solid fa-xmark text-sm" />
                 </button>
               </div>
 
@@ -1436,40 +1476,40 @@ export default function App() {
                 <div className="flex items-center justify-between mb-8 max-w-md mx-auto">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${
-                        checkoutStep >= 1 ? 'bg-[#1C1917] text-white' : 'bg-stone-200 text-stone-600'
+                      className={`w-7 h-7 rounded-full text-xs flex items-center justify-center font-bold transition-all ${
+                        checkoutStep >= 1 ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/30' : 'bg-white/10 text-white/40 border border-white/15'
                       }`}
                     >
                       1
                     </span>
-                    <span className={`text-xs font-semibold ${checkoutStep === 1 ? 'text-stone-900' : 'text-stone-500'}`}>
+                    <span className={`text-xs font-bold ${checkoutStep === 1 ? 'text-amber-300' : 'text-white/50'}`}>
                       Shipping
                     </span>
                   </div>
-                  <div className="flex-1 h-px bg-stone-200 mx-3" />
+                  <div className={`flex-1 h-0.5 mx-3 transition-colors ${checkoutStep >= 2 ? 'bg-gradient-to-r from-orange-500 to-rose-500' : 'bg-white/15'}`} />
                   <div className="flex items-center gap-2">
                     <span
-                      className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${
-                        checkoutStep >= 2 ? 'bg-[#1C1917] text-white' : 'bg-stone-200 text-stone-600'
+                      className={`w-7 h-7 rounded-full text-xs flex items-center justify-center font-bold transition-all ${
+                        checkoutStep >= 2 ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/30' : 'bg-white/10 text-white/40 border border-white/15'
                       }`}
                     >
                       2
                     </span>
-                    <span className={`text-xs font-semibold ${checkoutStep === 2 ? 'text-stone-900' : 'text-stone-500'}`}>
+                    <span className={`text-xs font-bold ${checkoutStep === 2 ? 'text-amber-300' : 'text-white/50'}`}>
                       Payment
                     </span>
                   </div>
-                  <div className="flex-1 h-px bg-stone-200 mx-3" />
+                  <div className={`flex-1 h-0.5 mx-3 transition-colors ${checkoutStep >= 3 ? 'bg-gradient-to-r from-rose-500 to-emerald-400' : 'bg-white/15'}`} />
                   <div className="flex items-center gap-2">
                     <span
-                      className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${
-                        checkoutStep === 3 ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-600'
+                      className={`w-7 h-7 rounded-full text-xs flex items-center justify-center font-bold transition-all ${
+                        checkoutStep === 3 ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'bg-white/10 text-white/40 border border-white/15'
                       }`}
                     >
                       3
                     </span>
-                    <span className={`text-xs font-semibold ${checkoutStep === 3 ? 'text-stone-900' : 'text-stone-500'}`}>
-                      Confirmation
+                    <span className={`text-xs font-bold ${checkoutStep === 3 ? 'text-emerald-400' : 'text-white/50'}`}>
+                      Confirmed
                     </span>
                   </div>
                 </div>
@@ -1477,78 +1517,86 @@ export default function App() {
                 {/* STEP 1: Address Form */}
                 {checkoutStep === 1 && (
                   <div className="space-y-4">
-                    <h3 className="font-serif text-xl font-medium text-stone-900">Shipping Information</h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-display text-xl font-bold text-white">Shipping & Guardian Details</h3>
+                      <span className="text-[11px] text-cyan-200/80">Direct Delivery from Tiruppur Looms</span>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 uppercase mb-1">Parent / Guardian Name *</label>
+                        <label className="block text-[11px] font-bold text-amber-200/90 uppercase tracking-wider mb-1.5">Parent / Guardian Name *</label>
                         <input
                           type="text"
                           value={shippingAddress.fullName}
                           onChange={(e) => setShippingAddress({ ...shippingAddress, fullName: e.target.value })}
-                          className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                          placeholder="e.g. Priyadarshini M."
+                          className="w-full text-xs p-3 bg-white/5 border border-white/15 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
                           required
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 uppercase mb-1">Mobile Number *</label>
+                        <label className="block text-[11px] font-bold text-amber-200/90 uppercase tracking-wider mb-1.5">Mobile Number (SMS Updates) *</label>
                         <input
                           type="tel"
                           value={shippingAddress.phone}
                           onChange={(e) => setShippingAddress({ ...shippingAddress, phone: e.target.value })}
-                          className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                          placeholder="10-digit mobile number"
+                          className="w-full text-xs p-3 bg-white/5 border border-white/15 rounded-xl text-white placeholder-white/30 font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
                           required
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-stone-600 uppercase mb-1">Delivery Address *</label>
+                      <label className="block text-[11px] font-bold text-amber-200/90 uppercase tracking-wider mb-1.5">Doorstep Delivery Address *</label>
                       <input
                         type="text"
                         value={shippingAddress.address}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
-                        className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                        placeholder="House / Flat / Street Name, Area"
+                        className="w-full text-xs p-3 bg-white/5 border border-white/15 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
                         required
                       />
                     </div>
 
                     <div className="grid grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 uppercase mb-1">City *</label>
+                        <label className="block text-[11px] font-bold text-amber-200/90 uppercase tracking-wider mb-1.5">City *</label>
                         <input
                           type="text"
                           value={shippingAddress.city}
                           onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
-                          className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                          className="w-full text-xs p-3 bg-white/5 border border-white/15 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 uppercase mb-1">State *</label>
+                        <label className="block text-[11px] font-bold text-amber-200/90 uppercase tracking-wider mb-1.5">State *</label>
                         <input
                           type="text"
                           value={shippingAddress.state}
                           onChange={(e) => setShippingAddress({ ...shippingAddress, state: e.target.value })}
-                          className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                          className="w-full text-xs p-3 bg-white/5 border border-white/15 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 uppercase mb-1">PIN Code *</label>
+                        <label className="block text-[11px] font-bold text-amber-200/90 uppercase tracking-wider mb-1.5">PIN Code *</label>
                         <input
                           type="text"
                           value={shippingAddress.pincode}
                           onChange={(e) => setShippingAddress({ ...shippingAddress, pincode: e.target.value })}
-                          className="w-full text-xs p-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-stone-800"
+                          className="w-full text-xs p-3 bg-white/5 border border-white/15 rounded-xl text-white placeholder-white/30 font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
                         />
                       </div>
                     </div>
 
-                    <div className="pt-4 flex justify-between items-center border-t border-stone-100">
-                      <span className="text-xs text-stone-500">Order Subtotal: <strong className="text-stone-900 font-mono">₹{finalTotal}</strong></span>
+                    <div className="pt-4 flex justify-between items-center border-t border-white/10">
+                      <span className="text-xs text-white/70">Order Payable: <strong className="text-amber-300 font-mono text-sm ml-1">₹{finalTotal}</strong></span>
                       <button
                         onClick={() => setCheckoutStep(2)}
-                        className="px-6 py-2.5 bg-[#1C1917] text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-all"
+                        className="px-7 py-3 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:brightness-110 text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-lg shadow-orange-500/30 transition-all cursor-pointer flex items-center gap-2"
                       >
-                        Proceed to Payment &rarr;
+                        <span>Choose Payment Method</span>
+                        <i className="fa-solid fa-arrow-right text-xs" />
                       </button>
                     </div>
                   </div>
@@ -1558,17 +1606,19 @@ export default function App() {
                 {checkoutStep === 2 && (
                   <div className="space-y-5">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-serif text-xl font-medium text-stone-900">Choose Payment Method</h3>
-                      <span className="text-xs font-mono font-bold text-stone-800 bg-stone-100 px-2 py-1 rounded">Amount: ₹{finalTotal}</span>
+                      <h3 className="font-display text-xl font-bold text-white">Choose Payment Method</h3>
+                      <span className="text-xs font-mono font-bold text-amber-300 bg-amber-400/15 border border-amber-400/30 px-3 py-1 rounded-full">
+                        Total: ₹{finalTotal}
+                      </span>
                     </div>
 
                     {/* Payment Options */}
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       {/* UPI */}
                       <label
                         onClick={() => setPaymentMethod('upi')}
-                        className={`flex items-center justify-between p-3.5 border rounded-xl cursor-pointer transition-all ${
-                          paymentMethod === 'upi' ? 'border-[#1C1917] bg-stone-50' : 'border-stone-200 hover:border-stone-400'
+                        className={`flex items-center justify-between p-4 border rounded-2xl cursor-pointer transition-all ${
+                          paymentMethod === 'upi' ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10' : 'border-white/15 bg-white/5 hover:border-white/30'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -1577,14 +1627,14 @@ export default function App() {
                             name="payment"
                             checked={paymentMethod === 'upi'}
                             onChange={() => setPaymentMethod('upi')}
-                            className="text-stone-900 focus:ring-stone-900"
+                            className="text-amber-400 focus:ring-amber-400"
                           />
                           <div>
-                            <p className="text-xs font-bold text-stone-900">Instant UPI / QR Code</p>
-                            <p className="text-[11px] text-stone-500">Google Pay, PhonePe, Paytm, BHIM</p>
+                            <p className="text-xs font-bold text-white">Instant UPI / QR Code (Recommended)</p>
+                            <p className="text-[11px] text-white/60">Google Pay, PhonePe, Paytm, BHIM</p>
                           </div>
                         </div>
-                        <div className="flex gap-1 text-stone-500 text-base">
+                        <div className="flex gap-1.5 text-amber-400 text-lg">
                           <i className="fa-brands fa-google-pay" />
                         </div>
                       </label>
@@ -1592,8 +1642,8 @@ export default function App() {
                       {/* Cards */}
                       <label
                         onClick={() => setPaymentMethod('card')}
-                        className={`flex items-center justify-between p-3.5 border rounded-xl cursor-pointer transition-all ${
-                          paymentMethod === 'card' ? 'border-[#1C1917] bg-stone-50' : 'border-stone-200 hover:border-stone-400'
+                        className={`flex items-center justify-between p-4 border rounded-2xl cursor-pointer transition-all ${
+                          paymentMethod === 'card' ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10' : 'border-white/15 bg-white/5 hover:border-white/30'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -1602,14 +1652,14 @@ export default function App() {
                             name="payment"
                             checked={paymentMethod === 'card'}
                             onChange={() => setPaymentMethod('card')}
-                            className="text-stone-900 focus:ring-stone-900"
+                            className="text-amber-400 focus:ring-amber-400"
                           />
                           <div>
-                            <p className="text-xs font-bold text-stone-900">Credit / Debit Card</p>
-                            <p className="text-[11px] text-stone-500">Visa, MasterCard, RuPay with zero surcharge</p>
+                            <p className="text-xs font-bold text-white">Credit / Debit Card</p>
+                            <p className="text-[11px] text-white/60">Visa, MasterCard, RuPay with zero surcharge</p>
                           </div>
                         </div>
-                        <div className="flex gap-2 text-stone-500 text-sm">
+                        <div className="flex gap-2 text-white/60 text-base">
                           <i className="fa-brands fa-cc-visa" />
                           <i className="fa-brands fa-cc-mastercard" />
                         </div>
@@ -1618,8 +1668,8 @@ export default function App() {
                       {/* Cash On Delivery */}
                       <label
                         onClick={() => setPaymentMethod('cod')}
-                        className={`flex items-center justify-between p-3.5 border rounded-xl cursor-pointer transition-all ${
-                          paymentMethod === 'cod' ? 'border-[#1C1917] bg-stone-50' : 'border-stone-200 hover:border-stone-400'
+                        className={`flex items-center justify-between p-4 border rounded-2xl cursor-pointer transition-all ${
+                          paymentMethod === 'cod' ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10' : 'border-white/15 bg-white/5 hover:border-white/30'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -1628,43 +1678,43 @@ export default function App() {
                             name="payment"
                             checked={paymentMethod === 'cod'}
                             onChange={() => setPaymentMethod('cod')}
-                            className="text-stone-900 focus:ring-stone-900"
+                            className="text-amber-400 focus:ring-amber-400"
                           />
                           <div>
-                            <p className="text-xs font-bold text-stone-900">Cash on Delivery (COD)</p>
-                            <p className="text-[11px] text-stone-500">Pay cash or UPI at the doorstep upon arrival</p>
+                            <p className="text-xs font-bold text-white">Cash on Delivery (COD)</p>
+                            <p className="text-[11px] text-white/60">Pay cash or scan UPI at the doorstep upon arrival</p>
                           </div>
                         </div>
-                        <i className="fa-solid fa-truck-ramp-box text-stone-400" />
+                        <i className="fa-solid fa-truck-ramp-box text-white/50 text-base" />
                       </label>
                     </div>
 
                     {/* Simulated Note */}
-                    <div className="p-3 bg-stone-100 rounded-xl text-xs text-stone-600 flex items-center gap-3">
-                      <i className="fa-solid fa-shield-halved text-[#607261] text-base" />
-                      <span>Test Sandbox Mode Active &bull; No real money will be charged. Click below to confirm dispatch.</span>
+                    <div className="p-3 bg-white/5 border border-white/10 rounded-2xl text-xs text-cyan-200/90 flex items-center gap-3">
+                      <i className="fa-solid fa-shield-halved text-emerald-400 text-base shrink-0" />
+                      <span>Test Sandbox Mode Active &bull; 100% Secure & encrypted dispatch from Tiruppur.</span>
                     </div>
 
-                    <div className="pt-4 flex justify-between items-center border-t border-stone-100">
+                    <div className="pt-4 flex justify-between items-center border-t border-white/10">
                       <button
                         onClick={() => setCheckoutStep(1)}
-                        className="text-xs font-medium text-stone-500 hover:text-stone-900"
+                        className="text-xs font-semibold text-white/60 hover:text-white transition-colors cursor-pointer"
                       >
                         &larr; Back to Shipping
                       </button>
                       <button
                         onClick={processSimulatedPayment}
                         disabled={isProcessingPayment}
-                        className="px-7 py-3 bg-[#1C1917] text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-all flex items-center gap-2"
+                        className="px-7 py-3 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:brightness-110 text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-lg shadow-orange-500/30 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                       >
                         {isProcessingPayment ? (
                           <>
-                            <i className="fa-solid fa-circle-notch fa-spin mr-2" />
-                            <span>Connecting Gateway...</span>
+                            <i className="fa-solid fa-circle-notch fa-spin mr-1.5" />
+                            <span>Processing Order...</span>
                           </>
                         ) : (
                           <>
-                            <span>Authorize & Pay</span>
+                            <span>Authorize & Place Order</span>
                             <i className="fa-solid fa-check text-xs" />
                           </>
                         )}
@@ -1676,47 +1726,47 @@ export default function App() {
                 {/* STEP 3: Order Confirmation */}
                 {checkoutStep === 3 && confirmedOrder && (
                   <div className="text-center py-6 space-y-4">
-                    <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-2xl animate-bounce">
+                    <div className="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 text-white rounded-full flex items-center justify-center mx-auto text-2xl shadow-lg shadow-emerald-500/30 animate-bounce">
                       <i className="fa-solid fa-check" />
                     </div>
                     
-                    <h3 className="font-serif text-3xl font-medium text-stone-900">Order Placed Successfully</h3>
-                    <p className="text-xs text-stone-500 max-w-sm mx-auto">
+                    <h3 className="font-display text-3xl font-extrabold text-white">Order Placed Successfully! 🎈</h3>
+                    <p className="text-xs text-white/70 max-w-sm mx-auto">
                       Thank you for choosing XAPIC. Your package is now scheduled for cutting & dispatch from our Tiruppur central facility.
                     </p>
                     
-                    <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 max-w-md mx-auto text-left text-xs space-y-2">
+                    <div className="bg-[#052229] rounded-2xl p-4 border border-white/15 max-w-md mx-auto text-left text-xs space-y-2.5">
                       <div className="flex justify-between">
-                        <span className="text-stone-500">Order Reference:</span>
-                        <span className="font-mono font-bold text-stone-800">{confirmedOrder.orderId}</span>
+                        <span className="text-white/60">Order Reference:</span>
+                        <span className="font-mono font-bold text-amber-300">{confirmedOrder.orderId}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-stone-500">Carrier Partner:</span>
-                        <span className="font-medium text-stone-800">{confirmedOrder.carrier}</span>
+                        <span className="text-white/60">Carrier Partner:</span>
+                        <span className="font-medium text-white">{confirmedOrder.carrier}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-stone-500">Dispatch Location:</span>
-                        <span className="font-medium text-stone-800">{confirmedOrder.dispatchHub}</span>
+                        <span className="text-white/60">Dispatch Location:</span>
+                        <span className="font-medium text-white">{confirmedOrder.dispatchHub}</span>
                       </div>
-                      <div className="flex justify-between border-t border-stone-200 pt-2 font-bold text-stone-900">
+                      <div className="flex justify-between border-t border-white/10 pt-2 font-bold text-white">
                         <span>Total Settled:</span>
-                        <span className="font-mono text-sm">₹{confirmedOrder.total}</span>
+                        <span className="font-mono text-base text-amber-300">₹{confirmedOrder.total}</span>
                       </div>
                     </div>
 
                     <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                       <button
                         onClick={downloadMockInvoice}
-                        className="w-full sm:w-auto px-6 py-2.5 bg-white border border-stone-300 rounded-full text-xs font-semibold uppercase tracking-wider text-stone-800 hover:border-stone-800"
+                        className="w-full sm:w-auto px-6 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-xs font-bold uppercase tracking-wider text-white transition-all cursor-pointer"
                       >
-                        <i className="fa-solid fa-download mr-1.5" /> Download Receipt
+                        <i className="fa-solid fa-download mr-1.5 text-amber-300" /> Download Receipt
                       </button>
                       <button
                         onClick={() => {
                           setIsCheckoutOpen(false);
                           resetAllFilters();
                         }}
-                        className="w-full sm:w-auto px-7 py-2.5 bg-[#1C1917] text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-stone-800"
+                        className="w-full sm:w-auto px-7 py-2.5 bg-gradient-to-r from-orange-500 to-rose-500 text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-lg shadow-orange-500/25 hover:brightness-110 transition-all cursor-pointer"
                       >
                         Continue Shopping
                       </button>
