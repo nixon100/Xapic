@@ -80,8 +80,8 @@ export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
       subtitle: '12 active parent orders across Indian metro hubs'
     },
     analytics: {
-      title: 'Sales & Analytics',
-      subtitle: 'Revenue trends, category split & size demand curves'
+      title: 'Sales, Returns & Profit Ledger',
+      subtitle: 'Drill down into every category to inspect individual product sales dates, returns, net profit & asset value'
     },
     settlement: {
       title: 'Settlement & Payouts',

@@ -21,6 +21,7 @@ const ProductSchema = new Schema({
   title: { type: String, required: true },
   brand: { type: String, default: 'XAPIC Kids Tiruppur' },
   category: { type: String, enum: ['boys', 'girls'], required: true },
+  subcategory: { type: String },
   genderLabel: { type: String, required: true },
   price: { type: Number, required: true },
   originalPrice: { type: Number, required: true },

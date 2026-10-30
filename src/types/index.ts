@@ -1,5 +1,16 @@
 export type Gender = 'boys' | 'girls';
 
+export type SubcategoryType = 
+  | 'all'
+  | 'trousers'
+  | 'shorts'
+  | 'tshirts'
+  | 'sportswear'
+  | 'hoodies'
+  | 'dresses'
+  | 'skirts'
+  | 'ethnic';
+
 export interface ProductReview {
   id: string;
   author: string;
@@ -37,6 +48,7 @@ export interface Product {
   title: string;
   brand?: string;
   category: Gender;
+  subcategory?: string;
   genderLabel: 'Boys' | 'Girls';
   price: number;
   originalPrice: number;
@@ -44,6 +56,7 @@ export interface Product {
   tag: string;
   rating: number;
   reviewsCount: number;
+  status?: 'active' | 'draft' | 'disabled' | 'archived';
   image: string;
   images?: string[];
   description: string;
@@ -138,7 +151,7 @@ export interface PlacedOrder {
    PARTNER HUB / VENDOR MANAGEMENT TYPES
    ========================================================== */
 
-export type ProductStatus = 'active' | 'draft' | 'archived';
+export type ProductStatus = 'active' | 'draft' | 'disabled' | 'archived';
 
 export interface VendorProduct extends Product {
   sku: string;

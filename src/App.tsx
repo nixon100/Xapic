@@ -9,6 +9,7 @@ import { XapicClubModal } from './components/XapicClubModal';
 import { XapicPincodeModal } from './components/XapicPincodeModal';
 import { AuthModal } from './components/auth/AuthModal';
 import { AdminRestrictedModal } from './components/auth/AdminRestrictedModal';
+import { SUBCATEGORIES_BY_GENDER, MAIN_CATEGORY_TABS, getProductSubcategory } from './data/categories';
 import { 
   Crown, 
   MapPin, 
@@ -42,6 +43,7 @@ export default function App() {
 
   // Navigation & Filtering
   const [activeCategory, setActiveCategory] = useState<'all' | 'boys' | 'girls'>('all');
+  const [activeSubcategory, setActiveSubcategory] = useState<string>('all');
   const [activeSize, setActiveSize] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentSort, setCurrentSort] = useState<SortOption>('featured');
@@ -335,7 +337,13 @@ export default function App() {
   // Filtered & Sorted Catalog
   const filteredProducts = useMemo(() => {
     let result = (productList.length > 0 ? productList : products).filter((p) => {
+      // Temporarily disabled or draft products are hidden from customer storefront
+      if (p.status === 'disabled' || p.status === 'draft' || p.status === 'archived' || (p as any).isActive === false) {
+        return false;
+      }
       const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+      const pSubcat = getProductSubcategory(p);
+      const matchesSubcategory = activeSubcategory === 'all' || pSubcat === activeSubcategory;
       const matchesSize = !activeSize || p.sizes.includes(activeSize);
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
@@ -345,7 +353,7 @@ export default function App() {
         p.tag.toLowerCase().includes(q) ||
         p.genderLabel.toLowerCase().includes(q);
 
-      return matchesCategory && matchesSize && matchesSearch;
+      return matchesCategory && matchesSubcategory && matchesSize && matchesSearch;
     });
 
     if (currentSort === 'price-asc') {
@@ -357,7 +365,7 @@ export default function App() {
     }
 
     return result;
-  }, [activeCategory, activeSize, searchQuery, currentSort]);
+  }, [activeCategory, activeSubcategory, activeSize, searchQuery, currentSort, productList]);
 
   // Checkout Operations
   const openCheckout = () => {
@@ -411,6 +419,7 @@ export default function App() {
 
   const resetAllFilters = () => {
     setActiveCategory('all');
+    setActiveSubcategory('all');
     setActiveSize('');
     setSearchQuery('');
     setCurrentSort('featured');
@@ -615,11 +624,12 @@ export default function App() {
             <button
               onClick={() => {
                 setActiveCategory('all');
+                setActiveSubcategory('all');
                 setSearchQuery('');
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`py-1 transition-all cursor-pointer ${
-                activeCategory === 'all' && !searchQuery ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+                activeCategory === 'all' && activeSubcategory === 'all' && !searchQuery ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
               }`}
             >
               All Styles
@@ -627,47 +637,80 @@ export default function App() {
             <button
               onClick={() => {
                 setActiveCategory('boys');
+                setActiveSubcategory('all');
                 setSearchQuery('');
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`py-1 transition-all cursor-pointer ${
-                activeCategory === 'boys' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+                activeCategory === 'boys' && activeSubcategory === 'all' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
               }`}
             >
               Boys Squad
             </button>
             <button
               onClick={() => {
-                setActiveCategory('girls');
+                setActiveCategory('boys');
+                setActiveSubcategory('trousers');
                 setSearchQuery('');
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
               className={`py-1 transition-all cursor-pointer ${
-                activeCategory === 'girls' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+                activeCategory === 'boys' && activeSubcategory === 'trousers' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+              }`}
+            >
+              Boys Trousers
+            </button>
+            <button
+              onClick={() => {
+                setActiveCategory('girls');
+                setActiveSubcategory('all');
+                setSearchQuery('');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`py-1 transition-all cursor-pointer ${
+                activeCategory === 'girls' && activeSubcategory === 'all' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
               }`}
             >
               Girls Magic
             </button>
             <button
               onClick={() => {
-                setActiveSize('2-3Y');
+                setActiveCategory('girls');
+                setActiveSubcategory('shorts');
+                setSearchQuery('');
                 document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="py-1 text-cyan-100/70 hover:text-white transition-colors cursor-pointer"
+              className={`py-1 transition-all cursor-pointer ${
+                activeCategory === 'girls' && activeSubcategory === 'shorts' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+              }`}
             >
-              Baby (0-2Y)
+              Girls Shorts
             </button>
             <button
-              onClick={() => filterByTag('Graphic')}
-              className="py-1 text-cyan-100/70 hover:text-white transition-colors cursor-pointer"
+              onClick={() => {
+                setActiveCategory('girls');
+                setActiveSubcategory('sportswear');
+                setSearchQuery('');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`py-1 transition-all cursor-pointer ${
+                activeCategory === 'girls' && activeSubcategory === 'sportswear' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+              }`}
             >
-              Fleece Sweatshirts
+              Sport Bracer & Wear
             </button>
             <button
-              onClick={() => filterByTag('Organic')}
-              className="py-1 text-cyan-100/70 hover:text-white transition-colors cursor-pointer"
+              onClick={() => {
+                setActiveCategory('all');
+                setActiveSubcategory('tshirts');
+                setSearchQuery('');
+                document.getElementById('catalogSection')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`py-1 transition-all cursor-pointer ${
+                activeSubcategory === 'tshirts' ? 'text-amber-300 font-extrabold border-b-2 border-amber-400' : 'text-cyan-100/70 hover:text-white'
+              }`}
             >
-              100% Organic
+              T-Shirts
             </button>
           </nav>
         </div>
@@ -997,7 +1040,10 @@ export default function App() {
             {/* Segmented Category Filter Pills */}
             <div className="inline-flex p-1 bg-stone-100 rounded-full border border-stone-200 self-start md:self-auto shadow-inner">
               <button
-                onClick={() => setActiveCategory('all')}
+                onClick={() => {
+                  setActiveCategory('all');
+                  setActiveSubcategory('all');
+                }}
                 className={`px-5 py-2 text-xs font-display font-bold rounded-full transition-all cursor-pointer ${
                   activeCategory === 'all'
                     ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md'
@@ -1007,7 +1053,10 @@ export default function App() {
                 All Styles
               </button>
               <button
-                onClick={() => setActiveCategory('boys')}
+                onClick={() => {
+                  setActiveCategory('boys');
+                  setActiveSubcategory('all');
+                }}
                 className={`px-5 py-2 text-xs font-display font-bold rounded-full transition-all cursor-pointer ${
                   activeCategory === 'boys'
                     ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md'
@@ -1017,7 +1066,10 @@ export default function App() {
                 Boys Squad
               </button>
               <button
-                onClick={() => setActiveCategory('girls')}
+                onClick={() => {
+                  setActiveCategory('girls');
+                  setActiveSubcategory('all');
+                }}
                 className={`px-5 py-2 text-xs font-display font-bold rounded-full transition-all cursor-pointer ${
                   activeCategory === 'girls'
                     ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md'
@@ -1026,6 +1078,60 @@ export default function App() {
               >
                 Girls Magic
               </button>
+            </div>
+          </div>
+
+          {/* DYNAMIC SUBCATEGORY FILTER SECTION (Boys Trousers, Girls Shorts, Sport Bracers, etc.) */}
+          <div className="mb-6 pb-2">
+            <div className="flex items-center justify-between mb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase font-bold tracking-widest text-amber-700">
+                  // Specific Category Sections:
+                </span>
+                <span className="text-[11px] text-stone-500 font-medium">
+                  {activeCategory === 'boys' ? 'Boys Wardrobe' : activeCategory === 'girls' ? 'Girls Wardrobe' : 'Common Catalog'}
+                </span>
+              </div>
+              {activeSubcategory !== 'all' && (
+                <button
+                  onClick={() => setActiveSubcategory('all')}
+                  className="text-xs font-bold text-amber-600 hover:text-amber-800 underline cursor-pointer"
+                >
+                  Show All {activeCategory === 'boys' ? 'Boys' : activeCategory === 'girls' ? 'Girls' : 'Styles'}
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none touch-pan-x">
+              {SUBCATEGORIES_BY_GENDER[activeCategory].map((subcat) => {
+                const isActive = activeSubcategory === subcat.id;
+                // Live count for this specific subcategory
+                const count = (productList.length > 0 ? productList : products).filter((p) => {
+                  const matchCat = activeCategory === 'all' || p.category === activeCategory;
+                  const matchSub = subcat.id === 'all' || getProductSubcategory(p) === subcat.id;
+                  return matchCat && matchSub;
+                }).length;
+
+                return (
+                  <button
+                    key={subcat.id}
+                    onClick={() => setActiveSubcategory(subcat.id)}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-display font-bold transition-all shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#072D36] text-white shadow-md border border-amber-400/60 scale-[1.02]'
+                        : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200/80 hover:border-stone-300'
+                    }`}
+                  >
+                    <i className={`fa-solid ${subcat.icon} ${isActive ? 'text-amber-300' : 'text-stone-400'}`} />
+                    <span>{subcat.label}</span>
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                      isActive ? 'bg-amber-400/25 text-amber-300' : 'bg-stone-200 text-stone-600'
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

@@ -15,9 +15,17 @@ import {
   MoreVertical,
   SlidersHorizontal,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  FileSpreadsheet,
+  IndianRupee,
+  Eye,
+  EyeOff,
+  Power,
+  TrendingUp,
+  FolderUp
 } from 'lucide-react';
 import { VendorProduct, ProductStatus } from '../../types';
+import { getProductSubcategory, SUBCATEGORIES_BY_GENDER } from '../../data/categories';
 
 interface ProductsCatalogTabProps {
   products: VendorProduct[];
@@ -26,6 +34,9 @@ interface ProductsCatalogTabProps {
   onOpenEditProduct: (product: VendorProduct) => void;
   onOpenAddProduct: () => void;
   onOpenSizeMatrix: (product: VendorProduct) => void;
+  onOpenExcelImport: () => void;
+  onOpenProductDetail?: (product: VendorProduct) => void;
+  onOpenFolderUpload?: () => void;
 }
 
 export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
@@ -34,10 +45,14 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
   onDeleteProduct,
   onOpenEditProduct,
   onOpenAddProduct,
-  onOpenSizeMatrix
+  onOpenSizeMatrix,
+  onOpenExcelImport,
+  onOpenProductDetail,
+  onOpenFolderUpload
 }) => {
-  const [filterTab, setFilterTab] = useState<'all' | 'low_stock' | 'out_of_stock' | 'drafts'>('all');
+  const [filterTab, setFilterTab] = useState<'all' | 'active' | 'disabled' | 'low_stock' | 'out_of_stock' | 'drafts'>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'boys' | 'girls'>('all');
+  const [subcategoryFilter, setSubcategoryFilter] = useState<string>('all');
   const [searchLocal, setSearchLocal] = useState('');
   const [sortBy, setSortBy] = useState<'stock-asc' | 'stock-desc' | 'sold-desc' | 'price-desc'>('sold-desc');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -50,6 +65,10 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
   // Tab counts
   const countAll = products.length;
+  const countActive = products.filter(p => p.status === 'active' || (!p.status && p.status !== 'disabled' && p.status !== 'draft')).length;
+  const countDisabled = products.filter(p => p.status === 'disabled' || p.status === 'draft').length;
+  const countBoys = products.filter(p => p.category === 'boys').length;
+  const countGirls = products.filter(p => p.category === 'girls').length;
   const countLowStock = products.filter(p => p.stockTotal > 0 && p.stockTotal < 20).length;
   const countOutOfStock = products.filter(p => p.stockTotal === 0).length;
   const countDrafts = products.filter(p => p.status === 'draft').length;
@@ -59,7 +78,11 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
     let list = [...products];
 
     // Status Tab filter
-    if (filterTab === 'low_stock') {
+    if (filterTab === 'active') {
+      list = list.filter(p => p.status === 'active' || (!p.status && p.status !== 'disabled' && p.status !== 'draft'));
+    } else if (filterTab === 'disabled') {
+      list = list.filter(p => p.status === 'disabled' || p.status === 'draft');
+    } else if (filterTab === 'low_stock') {
       list = list.filter(p => p.stockTotal > 0 && p.stockTotal < 20);
     } else if (filterTab === 'out_of_stock') {
       list = list.filter(p => p.stockTotal === 0);
@@ -70,6 +93,11 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
     // Category filter
     if (categoryFilter !== 'all') {
       list = list.filter(p => p.category === categoryFilter);
+    }
+
+    // Subcategory / Section filter
+    if (subcategoryFilter !== 'all') {
+      list = list.filter(p => (p.subcategory || getProductSubcategory(p)) === subcategoryFilter);
     }
 
     // Search query
@@ -95,7 +123,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
     }
 
     return list;
-  }, [products, filterTab, categoryFilter, searchLocal, sortBy]);
+  }, [products, filterTab, categoryFilter, subcategoryFilter, searchLocal, sortBy]);
 
   // Pagination
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage) || 1;
@@ -121,10 +149,21 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
     }
   };
 
-  // Status toggle
+  // Status toggle (Active <-> Disabled)
   const toggleProductStatus = (product: VendorProduct) => {
-    const nextStatus: ProductStatus = product.status === 'active' ? 'draft' : 'active';
+    const isCurrentlyActive = product.status === 'active' || (!product.status && product.status !== 'disabled' && product.status !== 'draft');
+    const nextStatus: ProductStatus = isCurrentlyActive ? 'disabled' : 'active';
     onUpdateProduct({ ...product, status: nextStatus });
+  };
+
+  // Bulk status update (e.g. disable multiple unwanted products at once)
+  const handleBulkStatusChange = (newStatus: ProductStatus) => {
+    if (selectedIds.length === 0) return;
+    const targetProducts = products.filter(p => selectedIds.includes(p.id));
+    targetProducts.forEach(p => {
+      onUpdateProduct({ ...p, status: newStatus });
+    });
+    setSelectedIds([]);
   };
 
   // Inline Quick Stock
@@ -208,10 +247,36 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
           </button>
 
           <button
+            onClick={() => { setFilterTab('active'); setCurrentPage(1); }}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+              filterTab === 'active'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            }`}
+            title="Garments visible to customers on the storefront"
+          >
+            <span className={`w-2 h-2 rounded-full ${filterTab === 'active' ? 'bg-white' : 'bg-emerald-500'}`} />
+            <span>Active / Live ({countActive})</span>
+          </button>
+
+          <button
+            onClick={() => { setFilterTab('disabled'); setCurrentPage(1); }}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+              filterTab === 'disabled'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            }`}
+            title="Garments temporarily disabled/hidden from customer storefront"
+          >
+            <EyeOff size={13} className={filterTab === 'disabled' ? 'text-white' : 'text-amber-500'} />
+            <span>Disabled / Hidden ({countDisabled})</span>
+          </button>
+
+          <button
             onClick={() => { setFilterTab('low_stock'); setCurrentPage(1); }}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filterTab === 'low_stock'
-                ? 'bg-amber-600 text-white shadow-xs'
+                ? 'bg-amber-700 text-white shadow-xs'
                 : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
             }`}
           >
@@ -230,24 +295,29 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
             <XCircle size={13} className={filterTab === 'out_of_stock' ? 'text-white' : 'text-rose-500'} />
             <span>Out of Stock ({countOutOfStock})</span>
           </button>
-
-          <button
-            onClick={() => { setFilterTab('drafts'); setCurrentPage(1); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-              filterTab === 'drafts'
-                ? 'bg-slate-700 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            Drafts ({countDrafts})
-          </button>
         </div>
 
-        {/* Action: Export CSV + Add Product */}
-        <div className="flex items-center gap-2">
+        {/* Action: Export CSV + Import Excel + Folder Upload + Add Product */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={onOpenFolderUpload}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-800 bg-amber-100/90 hover:bg-amber-200/90 border border-amber-300 rounded-xl transition-all shadow-xs cursor-pointer"
+            title="Upload product folders with 5 photos each and auto-generate descriptions & specs"
+          >
+            <FolderUp size={13} className="text-amber-700" />
+            <span>Folder Upload (5 Photos)</span>
+          </button>
+          <button
+            onClick={onOpenExcelImport}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 rounded-xl transition-all shadow-xs cursor-pointer"
+            title="Import products from Excel sheet"
+          >
+            <FileSpreadsheet size={13} className="text-emerald-400" />
+            <span>Import Excel</span>
+          </button>
           <button
             onClick={exportCSV}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs cursor-pointer"
             title="Download CSV Catalog Sheet"
           >
             <Download size={13} />
@@ -255,7 +325,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
           </button>
           <button
             onClick={onOpenAddProduct}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-110 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             <Plus size={14} />
             <span>Add Style</span>
@@ -281,38 +351,72 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
           <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl text-xs font-medium">
             <button
-              onClick={() => { setCategoryFilter('all'); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-lg transition-colors ${
-                categoryFilter === 'all' ? 'bg-white text-slate-900 font-semibold shadow-2xs' : 'text-slate-600'
+              onClick={() => { setCategoryFilter('all'); setSubcategoryFilter('all'); setCurrentPage(1); }}
+              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                categoryFilter === 'all' ? 'bg-white text-slate-900 font-semibold shadow-2xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              All
+              All ({countAll})
             </button>
             <button
-              onClick={() => { setCategoryFilter('boys'); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-lg transition-colors ${
-                categoryFilter === 'boys' ? 'bg-white text-slate-900 font-semibold shadow-2xs' : 'text-slate-600'
+              onClick={() => { setCategoryFilter('boys'); setSubcategoryFilter('all'); setCurrentPage(1); }}
+              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                categoryFilter === 'boys' ? 'bg-white text-blue-900 font-semibold shadow-2xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Boys (15)
+              Boys ({countBoys})
             </button>
             <button
-              onClick={() => { setCategoryFilter('girls'); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-lg transition-colors ${
-                categoryFilter === 'girls' ? 'bg-white text-slate-900 font-semibold shadow-2xs' : 'text-slate-600'
+              onClick={() => { setCategoryFilter('girls'); setSubcategoryFilter('all'); setCurrentPage(1); }}
+              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                categoryFilter === 'girls' ? 'bg-white text-rose-900 font-semibold shadow-2xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Girls (15)
+              Girls ({countGirls})
             </button>
+          </div>
+
+          {/* Subcategory / Section Filter */}
+          <div className="flex items-center gap-1.5 text-xs text-slate-600">
+            <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Section:</span>
+            <select
+              value={subcategoryFilter}
+              onChange={(e) => { setSubcategoryFilter(e.target.value); setCurrentPage(1); }}
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-800 font-medium text-xs focus:outline-none focus:border-slate-800 cursor-pointer"
+            >
+              {SUBCATEGORIES_BY_GENDER[categoryFilter].map((sub) => (
+                <option key={sub.id} value={sub.id}>
+                  {sub.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Sort Selector & Results Count */}
-        <div className="flex items-center justify-between md:justify-end gap-3 text-xs">
+        {/* Sort Selector & Results Count & Bulk Quick Actions */}
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 text-xs">
           {selectedIds.length > 0 && (
-            <span className="text-indigo-600 font-semibold">
-              {selectedIds.length} styles selected
-            </span>
+            <div className="flex items-center gap-2 bg-indigo-50/70 border border-indigo-200/80 rounded-xl px-3 py-1.5 shadow-xs">
+              <span className="text-indigo-800 font-semibold whitespace-nowrap">
+                {selectedIds.length} styles selected:
+              </span>
+              <button
+                onClick={() => handleBulkStatusChange('disabled')}
+                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+                title="Temporarily hide selected products from customer storefront"
+              >
+                <EyeOff size={12} />
+                <span>Disable ({selectedIds.length})</span>
+              </button>
+              <button
+                onClick={() => handleBulkStatusChange('active')}
+                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+                title="Enable and show selected products in customer storefront"
+              >
+                <Eye size={12} />
+                <span>Enable ({selectedIds.length})</span>
+              </button>
+            </div>
           )}
 
           <div className="flex items-center gap-1.5 text-slate-500">
@@ -391,14 +495,18 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
                       {/* Image & Style Title */}
                       <td className="py-3.5 px-3 min-w-[220px]">
-                        <div className="flex items-center gap-3">
+                        <div 
+                          className="flex items-center gap-3 cursor-pointer group"
+                          onClick={() => onOpenProductDetail?.(item)}
+                          title="Click to view sales timeline, returns & profit"
+                        >
                           <img
                             src={item.image}
                             alt={item.title}
-                            className="w-10 h-13 object-cover object-top rounded-lg border border-slate-200 shrink-0"
+                            className="w-10 h-13 object-cover object-top rounded-lg border border-slate-200 shrink-0 group-hover:scale-105 transition-transform"
                           />
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-900 truncate" title={item.title}>
+                            <p className="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate" title={item.title}>
                               {item.title}
                             </p>
                             <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-medium">
@@ -414,15 +522,20 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                         <p className="text-[10px] text-slate-400">{item.batchNumber}</p>
                       </td>
 
-                      {/* Category */}
+                      {/* Category & Section */}
                       <td className="py-3.5 px-3">
-                        <span className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          item.category === 'boys'
-                            ? 'bg-blue-50 text-blue-700'
-                            : 'bg-pink-50 text-pink-700'
-                        }`}>
-                          {item.genderLabel}
-                        </span>
+                        <div className="flex flex-col gap-1 items-start">
+                          <span className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                            item.category === 'boys'
+                              ? 'bg-blue-50 text-blue-700'
+                              : 'bg-pink-50 text-pink-700'
+                          }`}>
+                            {item.genderLabel}
+                          </span>
+                          <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded capitalize">
+                            {item.subcategory || getProductSubcategory(item)}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Fabric & GSM */}
@@ -499,26 +612,68 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                         {item.unitsSold}
                       </td>
 
-                      {/* Status Toggle (Active / Draft) */}
+                      {/* Status Toggle (Active / Disabled) */}
                       <td className="py-3.5 px-3 text-center">
-                        <button
-                          onClick={() => toggleProductStatus(item)}
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${
-                            item.status === 'active'
-                              ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                          }`}
-                        >
-                          {item.status === 'active' ? 'Active' : 'Draft'}
-                        </button>
+                        {(() => {
+                          const isActive = item.status === 'active' || (!item.status && item.status !== 'disabled' && item.status !== 'draft');
+                          const isDisabled = item.status === 'disabled' || item.status === 'draft';
+                          return (
+                            <button
+                              onClick={() => toggleProductStatus(item)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shadow-xs cursor-pointer border ${
+                                isActive
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300'
+                                  : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300'
+                              }`}
+                              title={
+                                isActive
+                                  ? '🟢 Currently ACTIVE & LIVE on Customer Store. Click to Temporarily Disable (Hide from Store)!'
+                                  : '⏸️ Currently DISABLED & HIDDEN from Customer Store. Click to Enable (Make Live)!'
+                              }
+                            >
+                              <span
+                                className={`w-2 h-2 rounded-full ${
+                                  isActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                                }`}
+                              />
+                              <span>{isActive ? 'Active (Live)' : 'Disabled (Hidden)'}</span>
+                            </button>
+                          );
+                        })()}
                       </td>
 
                       {/* Action Menu */}
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
+                            onClick={() => toggleProductStatus(item)}
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                              item.status === 'disabled' || item.status === 'draft'
+                                ? 'text-amber-700 bg-amber-100 hover:bg-emerald-100 hover:text-emerald-700'
+                                : 'text-slate-500 hover:text-amber-700 hover:bg-amber-50'
+                            }`}
+                            title={
+                              item.status === 'disabled' || item.status === 'draft'
+                                ? 'Click to Enable (Make Live on Store)'
+                                : 'Click to Temporarily Disable (Hide from Store)'
+                            }
+                          >
+                            {item.status === 'disabled' || item.status === 'draft' ? (
+                              <EyeOff size={14} className="text-amber-600" />
+                            ) : (
+                              <Eye size={14} className="text-emerald-600" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => onOpenProductDetail?.(item)}
+                            className="p-1.5 text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer"
+                            title="Inspect Sales Dates, Returns & Net Profit"
+                          >
+                            <TrendingUp size={14} />
+                          </button>
+                          <button
                             onClick={() => onOpenEditProduct(item)}
-                            className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors"
+                            className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                             title="Edit Style Details"
                           >
                             <Edit3 size={14} />

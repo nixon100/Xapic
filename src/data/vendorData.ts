@@ -39,6 +39,9 @@ const fabricSpecs: Record<string, { fabric: string; gsm: number; costPrice: numb
 
 /* Seed 30 Vendor Products with initial size distributions */
 export const initialVendorProducts: VendorProduct[] = products.map((p, index) => {
+  if ((p as VendorProduct).costPrice && (p as VendorProduct).sizeStock) {
+    return p as VendorProduct;
+  }
   const spec = fabricSpecs[p.id] || { fabric: '100% Combed Cotton Single Jersey', gsm: 200, costPrice: Math.round(p.price * 0.42) };
   
   // Realistic inventory distribution across sizes

@@ -71,9 +71,10 @@ export const PartnerSidebar: React.FC<PartnerSidebarProps> = ({
     },
     { 
       id: 'analytics' as PartnerNavTab, 
-      label: 'Sales & Analytics', 
+      label: 'Sales, Returns & Profit', 
       icon: BarChart3,
-      badge: null
+      badge: 'Ledger',
+      badgeColor: 'bg-emerald-500/20 text-emerald-300 font-bold'
     },
     { 
       id: 'settlement' as PartnerNavTab, 

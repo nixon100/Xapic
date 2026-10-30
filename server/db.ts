@@ -22,9 +22,9 @@ export function getMongoStatus(): MongoStatus {
 }
 
 export async function connectMongo(): Promise<boolean> {
-  const uri = process.env.MONGODB_URI?.trim() || '';
+  let rawUri = process.env.MONGODB_URI?.trim() || '';
 
-  if (!uri) {
+  if (!rawUri) {
     connectionStatus = {
       connected: false,
       state: 'disconnected',
@@ -33,6 +33,20 @@ export async function connectMongo(): Promise<boolean> {
     };
     console.warn('⚠️ [MongoDB] MONGODB_URI is not configured in .env');
     return false;
+  }
+
+  // Clean whitespace inside URI (e.g. 'user: password@' or spaces around host)
+  let uri = rawUri
+    .replace(/:\s+/g, ':')
+    .replace(/\s+@/g, '@')
+    .replace(/\s+/g, '')
+    .trim();
+
+  // If database name is not specified before query params, append /xapic_kids
+  if (uri.endsWith('.mongodb.net/')) {
+    uri = uri + 'xapic_kids?retryWrites=true&w=majority';
+  } else if (uri.endsWith('.mongodb.net')) {
+    uri = uri + '/xapic_kids?retryWrites=true&w=majority';
   }
 
   if (uri.includes('<db_password>') || uri.includes('<password>')) {
@@ -57,7 +71,8 @@ export async function connectMongo(): Promise<boolean> {
     };
 
     await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 8000,
+      dbName: 'xapic_kids'
     });
 
     connectionStatus = {

@@ -1,6 +1,7 @@
 import { Product } from '../types';
+import { userGirlsProducts } from './userGirlsProducts';
 
-export const products: Product[] = [
+const baseProducts: Product[] = [
   // ----------------- FEATURED SPOTLIGHT DEAL (Sweatshirt) -----------------
   {
     id: 'sw1',
@@ -576,6 +577,7 @@ export const products: Product[] = [
     id: 'g15',
     title: 'Paperbag Belted Cotton Shorts',
     category: 'girls',
+    subcategory: 'shorts',
     genderLabel: 'Girls',
     price: 599,
     originalPrice: 849,
@@ -585,5 +587,38 @@ export const products: Product[] = [
     reviewsCount: 30,
     image: 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop',
     description: 'High-waisted breezy shorts with ruffled paperbag waistline and tonal removable fabric sash.'
+  },
+  {
+    id: 'g16',
+    title: 'Cotton Stretch Active Sport Bracer & Racerback Top',
+    category: 'girls',
+    subcategory: 'sportswear',
+    genderLabel: 'Girls',
+    price: 499,
+    originalPrice: 799,
+    sizes: ['4-5Y', '6-7Y', '8-9Y', '10-12Y'],
+    tag: 'Sport Bracer',
+    rating: 4.9,
+    reviewsCount: 42,
+    image: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=700&auto=format&fit=crop',
+    description: 'Breathable organic cotton elastane sport bracer crop top with wide elastic band and chafe-free flatlock seams.'
+  },
+  {
+    id: 'g17',
+    title: 'Active Performance Sport Cycling Shorts',
+    category: 'girls',
+    subcategory: 'shorts',
+    genderLabel: 'Girls',
+    price: 449,
+    originalPrice: 699,
+    sizes: ['4-5Y', '6-7Y', '8-9Y', '10-12Y'],
+    tag: 'Activewear',
+    rating: 4.8,
+    reviewsCount: 29,
+    image: 'https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?q=80&w=700&auto=format&fit=crop',
+    description: 'Ultra-stretch cotton rich active cycling shorts designed for sports practice, gymnastics, and play.'
   }
 ];
+
+export const products: Product[] = [...userGirlsProducts, ...baseProducts];
+

@@ -16,9 +16,12 @@ import {
   Tag,
   Palette,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  EyeOff,
+  Eye
 } from 'lucide-react';
-import { VendorProduct, Gender, ProductSpecSection, ProductColor } from '../../types';
+import { VendorProduct, Gender, ProductSpecSection, ProductColor, ProductStatus } from '../../types';
+import { getProductSubcategory, SUBCATEGORIES_BY_GENDER } from '../../data/categories';
 
 interface AddEditProductModalProps {
   isOpen: boolean;
@@ -81,9 +84,11 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
   // STEP 1: Basic Information & Pricing
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Gender>('boys');
+  const [subcategory, setSubcategory] = useState<string>('tshirts');
   const [sku, setSku] = useState('');
   const [brand, setBrand] = useState('XAPIC Kids Tiruppur');
   const [tag, setTag] = useState('100% Organic');
+  const [status, setStatus] = useState<ProductStatus>('active');
   const [price, setPrice] = useState<number>(899);
   const [originalPrice, setOriginalPrice] = useState<number>(1299);
   const [costPrice, setCostPrice] = useState<number>(380);
@@ -151,9 +156,11 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
     if (productToEdit) {
       setTitle(productToEdit.title || '');
       setCategory(productToEdit.category || 'boys');
+      setSubcategory(productToEdit.subcategory || getProductSubcategory(productToEdit));
       setSku(productToEdit.sku || `XAP-${productToEdit.id}`);
       setBrand(productToEdit.brand || 'XAPIC Kids Tiruppur');
       setTag(productToEdit.tag || '100% Organic');
+      setStatus(productToEdit.status || 'active');
       setPrice(productToEdit.price || 899);
       setOriginalPrice(productToEdit.originalPrice || Math.round((productToEdit.price || 899) * 1.35));
       setCostPrice(productToEdit.costPrice || 380);
@@ -203,6 +210,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
       const rndSuffix = Math.floor(10 + Math.random() * 89);
       setTitle('');
       setCategory('boys');
+      setSubcategory('tshirts');
       setSku(`XAP-B${rndSuffix}-ORG`);
       setBrand('XAPIC Kids Tiruppur');
       setTag('New Arrival');
@@ -242,6 +250,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
       setPacker(TIRUPPUR_PRESETS.packer);
       setNetQuantity(TIRUPPUR_PRESETS.netQuantity);
       setCustomerCare(TIRUPPUR_PRESETS.customerCare);
+      setStatus('active');
     }
     setCurrentStep(1);
   }, [productToEdit, isOpen]);
@@ -387,6 +396,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
       brand: brand.trim() || 'XAPIC Kids Tiruppur',
       category,
       genderLabel: category === 'boys' ? 'Boys' : 'Girls',
+      subcategory: subcategory || getProductSubcategory({ title, tag, description, category }),
       price: Number(price) || 899,
       originalPrice: Number(originalPrice) || Math.round(Number(price) * 1.35),
       costPrice: Number(costPrice) || 350,
@@ -406,7 +416,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
       gsm: Number(gsm) || 220,
       stockTotal: totalStock,
       sizeStock,
-      status: productToEdit ? productToEdit.status : 'active',
+      status,
       unitsSold: productToEdit?.unitsSold || 0,
       batchNumber: productToEdit?.batchNumber || `TP-BATCH-2026-${Math.floor(100 + Math.random() * 899)}`,
       createdAt: productToEdit?.createdAt || new Date().toISOString().split('T')[0],
@@ -579,9 +589,9 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                 </div>
               </div>
 
-              {/* Category, SKU & Tag */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
+              {/* Category, SKU, Tag & Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div className="sm:col-span-4">
                   <label className="block text-xs font-semibold text-white/80 mb-1">Gender Collection *</label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -593,7 +603,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                           : 'bg-[#052229] border-white/10 text-white/70 hover:border-white/30'
                       }`}
                     >
-                      Boys Collection
+                      Boys
                     </button>
                     <button
                       type="button"
@@ -604,12 +614,12 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                           : 'bg-[#052229] border-white/10 text-white/70 hover:border-white/30'
                       }`}
                     >
-                      Girls Collection
+                      Girls
                     </button>
                   </div>
                 </div>
 
-                <div>
+                <div className="sm:col-span-3">
                   <label className="block text-xs font-semibold text-white/80 mb-1">Style SKU Code *</label>
                   <input
                     type="text"
@@ -621,15 +631,76 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-white/80 mb-1">Store Badge / Tag</label>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-white/80 mb-1">Badge Tag</label>
                   <input
                     type="text"
                     value={tag}
                     onChange={(e) => setTag(e.target.value)}
-                    placeholder="e.g. 100% Organic, Bestseller"
+                    placeholder="100% Organic"
                     className="w-full px-3.5 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-sm placeholder:text-white/30 focus:outline-hidden focus:border-amber-400"
                   />
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label className="block text-xs font-semibold text-white/80 mb-1 flex items-center justify-between">
+                    <span>Storefront Status *</span>
+                    {status === 'disabled' ? (
+                      <span className="text-[10px] text-amber-400 font-bold">Hidden</span>
+                    ) : (
+                      <span className="text-[10px] text-emerald-400 font-bold">Live</span>
+                    )}
+                  </label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as ProductStatus)}
+                    className="w-full px-3 py-2.5 bg-[#052229] border border-white/15 rounded-xl text-white text-xs font-semibold focus:outline-hidden focus:border-amber-400 cursor-pointer"
+                  >
+                    <option value="active" className="bg-[#052229] text-emerald-400">
+                      🟢 Active (Live in Store)
+                    </option>
+                    <option value="disabled" className="bg-[#052229] text-amber-400">
+                      ⏸️ Disabled (Hidden from Store)
+                    </option>
+                    <option value="draft" className="bg-[#052229] text-blue-400">
+                      📝 Draft (Internal Review)
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Garment Subcategory / Section Selection */}
+              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-white/90 flex items-center gap-2">
+                    <Layers className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Garment Section / Subcategory *</span>
+                  </label>
+                  <span className="text-[11px] text-white/50">
+                    Active Section: <strong className="text-amber-300 capitalize">{subcategory}</strong>
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {SUBCATEGORIES_BY_GENDER[category]
+                    .filter(sub => sub.id !== 'all')
+                    .map(sub => {
+                      const isSelected = subcategory === sub.id;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setSubcategory(sub.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-amber-400/20 border-amber-400 text-amber-300 shadow-xs'
+                              : 'bg-[#031C22] border-white/10 text-white/70 hover:text-white hover:border-white/30'
+                          }`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-400' : 'bg-white/30'}`} />
+                          <span>{sub.label}</span>
+                        </button>
+                      );
+                    })}
                 </div>
               </div>
 

@@ -59,14 +59,24 @@ async function initializeDatabase() {
   const isConnected = await connectMongo();
   if (isConnected) {
     try {
-      // 1. Seed products
+      // 1. Seed or sync products
       const count = await ProductModel.countDocuments();
       if (count === 0) {
         console.log(`📦 [MongoDB] Seeding ${initialProducts.length} Tiruppur kids products into MongoDB Atlas...`);
         await ProductModel.insertMany(initialProducts);
         console.log('✅ [MongoDB] Initial product catalog seeded successfully.');
       } else {
-        console.log(`ℹ️ [MongoDB] Database already has ${count} products.`);
+        console.log(`ℹ️ [MongoDB] Database has ${count} products. Syncing any missing products from initialProducts (${initialProducts.length} total)...`);
+        const ops = initialProducts.map((p) => ({
+          updateOne: {
+            filter: { id: p.id },
+            update: { $set: p },
+            upsert: true
+          }
+        }));
+        await ProductModel.bulkWrite(ops);
+        const finalCount = await ProductModel.countDocuments();
+        console.log(`✅ [MongoDB] Product sync complete. Total products in database: ${finalCount}`);
       }
 
       // 2. Seed default users (admin & customer)
@@ -168,6 +178,45 @@ app.post('/api/products', async (req, res) => {
   }
   return res.json({ success: true, source: 'memory', data: productData });
 });
+
+// Bulk upsert products (e.g. from Excel / CSV import)
+app.post('/api/products/bulk', async (req, res) => {
+  const { products: newProducts } = req.body;
+  if (!Array.isArray(newProducts) || newProducts.length === 0) {
+    return res.status(400).json({ success: false, message: 'Non-empty array of products is required' });
+  }
+
+  try {
+    const mongo = getMongoStatus();
+    if (mongo.connected) {
+      const ops = newProducts.map((p: any) => ({
+        updateOne: {
+          filter: { id: p.id },
+          update: { $set: p },
+          upsert: true
+        }
+      }));
+      await ProductModel.bulkWrite(ops);
+      console.log(`✅ [MongoDB] Bulk imported ${newProducts.length} products to database`);
+      return res.json({ success: true, source: 'mongodb', count: newProducts.length });
+    }
+  } catch (err: any) {
+    console.error('❌ [MongoDB] Bulk save error:', err?.message);
+  }
+
+  // Memory fallback
+  newProducts.forEach((np: any) => {
+    const idx = initialProducts.findIndex((p) => p.id === np.id);
+    if (idx >= 0) {
+      initialProducts[idx] = { ...initialProducts[idx], ...np };
+    } else {
+      initialProducts.push(np);
+    }
+  });
+
+  return res.json({ success: true, source: 'memory', count: newProducts.length });
+});
+
 
 // 3. Orders Management
 app.get('/api/orders', async (req, res) => {

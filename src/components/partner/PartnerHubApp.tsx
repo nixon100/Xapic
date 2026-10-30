@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PartnerSidebar } from './PartnerSidebar';
 import { PartnerHeader } from './PartnerHeader';
 import { OverviewTab } from './OverviewTab';
@@ -9,6 +9,10 @@ import { SettingsTab } from './SettingsTab';
 import { AddEditProductModal } from './AddEditProductModal';
 import { SizeMatrixModal } from './SizeMatrixModal';
 import { ShippingLabelModal } from './ShippingLabelModal';
+import { ExcelImportModal } from './ExcelImportModal';
+import { FolderUploadModal } from './FolderUploadModal';
+import { ProductProfitAnalyticsTab } from './ProductProfitAnalyticsTab';
+import { ProductFinancialDetailModal } from './ProductFinancialDetailModal';
 import { 
   PartnerNavTab, 
   DateRangeOption, 
@@ -24,7 +28,7 @@ import {
   initialVendorNotifications
 } from '../../data/vendorData';
 import { CheckCircle2 } from 'lucide-react';
-import { upsertProduct } from '../../services/api';
+import { upsertProduct, fetchProducts } from '../../services/api';
 
 interface PartnerHubAppProps {
   onSwitchToStore: () => void;
@@ -51,13 +55,31 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
   const [orders, setOrders] = useState<VendorOrder[]>(initialVendorOrders);
   const [notifications, setNotifications] = useState<VendorNotification[]>(initialVendorNotifications);
 
+  // Sync live products from MongoDB
+  useEffect(() => {
+    fetchProducts().then((liveProducts) => {
+      if (liveProducts && liveProducts.length > 0) {
+        setProducts(liveProducts as VendorProduct[]);
+      }
+    }).catch(console.warn);
+  }, []);
+
   // Modals
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState<VendorProduct | null>(null);
+  const [isExcelImportOpen, setIsExcelImportOpen] = useState(false);
+  const [isFolderUploadOpen, setIsFolderUploadOpen] = useState(false);
   const [isSizeMatrixOpen, setIsSizeMatrixOpen] = useState(false);
   const [sizeMatrixProduct, setSizeMatrixProduct] = useState<VendorProduct | null>(null);
   const [isShippingLabelOpen, setIsShippingLabelOpen] = useState(false);
   const [activeLabelOrder, setActiveLabelOrder] = useState<VendorOrder | null>(null);
+  const [financialDetailProduct, setFinancialDetailProduct] = useState<VendorProduct | null>(null);
+  const [isFinancialModalOpen, setIsFinancialModalOpen] = useState(false);
+
+  const handleOpenProductFinancials = (prod: VendorProduct) => {
+    setFinancialDetailProduct(prod);
+    setIsFinancialModalOpen(true);
+  };
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -93,7 +115,13 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
       onProductSaved(updatedProduct);
     }
 
-    showToast(`Style "${updatedProduct.title}" saved with all specifications.`);
+    if (updatedProduct.status === 'disabled') {
+      showToast(`⏸️ "${updatedProduct.title.slice(0, 32)}..." disabled and hidden from customer store.`);
+    } else if (updatedProduct.status === 'active') {
+      showToast(`🟢 "${updatedProduct.title.slice(0, 32)}..." is now active and live on customer store.`);
+    } else {
+      showToast(`Style "${updatedProduct.title.slice(0, 32)}..." saved successfully.`);
+    }
   };
 
   const handleDeleteProduct = (productId: string) => {
@@ -109,6 +137,14 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
   const handleOpenAddProduct = () => {
     setProductToEdit(null);
     setIsAddEditModalOpen(true);
+  };
+
+  const handleExcelImportComplete = (importedProducts: VendorProduct[]) => {
+    setProducts((prev) => [...importedProducts, ...prev]);
+    if (onProductSaved) {
+      importedProducts.forEach((p) => onProductSaved(p));
+    }
+    showToast(`🎉 Bulk imported ${importedProducts.length} styles from Excel to MongoDB!`);
   };
 
   // Size Matrix Modal
@@ -221,6 +257,9 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
               onOpenEditProduct={handleOpenEditProduct}
               onOpenAddProduct={handleOpenAddProduct}
               onOpenSizeMatrix={handleOpenSizeMatrix}
+              onOpenExcelImport={() => setIsExcelImportOpen(true)}
+              onOpenProductDetail={handleOpenProductFinancials}
+              onOpenFolderUpload={() => setIsFolderUploadOpen(true)}
             />
           )}
 
@@ -233,40 +272,11 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
           )}
 
           {currentTab === 'analytics' && (
-            <div className="space-y-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-                <h3 className="font-bold text-slate-900 text-sm mb-1">Detailed Commercial Analytics</h3>
-                <p className="text-xs text-slate-500 mb-6">
-                  Deep-dive metrics on inventory turnover, sales velocity, and regional parent adoption.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <p className="text-slate-500 text-xs font-semibold uppercase">Daily Run Rate</p>
-                    <p className="text-xl font-bold font-mono text-slate-900 mt-1">₹61,416 / day</p>
-                    <span className="text-[11px] text-emerald-600 font-semibold">+18.4% WoW</span>
-                  </div>
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <p className="text-slate-500 text-xs font-semibold uppercase">Inventory Turnover</p>
-                    <p className="text-xl font-bold font-mono text-slate-900 mt-1">4.2 Weeks</p>
-                    <span className="text-[11px] text-slate-500">Optimal lean cycle</span>
-                  </div>
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <p className="text-slate-500 text-xs font-semibold uppercase">Gross Margin (Avg)</p>
-                    <p className="text-xl font-bold font-mono text-slate-900 mt-1">58.4%</p>
-                    <span className="text-[11px] text-emerald-600 font-semibold">Tiruppur direct mill</span>
-                  </div>
-                </div>
-
-                <OverviewTab
-                  products={products}
-                  orders={orders}
-                  onNavigateTab={setCurrentTab}
-                  onOpenShippingLabel={handleOpenShippingLabel}
-                  onOpenSizeMatrix={handleOpenSizeMatrix}
-                />
-              </div>
-            </div>
+            <ProductProfitAnalyticsTab
+              products={products}
+              orders={orders}
+              onOpenProductDetail={handleOpenProductFinancials}
+            />
           )}
 
           {currentTab === 'settlement' && (
@@ -287,6 +297,18 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
         onSaveProduct={handleSaveProduct}
       />
 
+      <ExcelImportModal
+        isOpen={isExcelImportOpen}
+        onClose={() => setIsExcelImportOpen(false)}
+        onImportComplete={handleExcelImportComplete}
+      />
+
+      <FolderUploadModal
+        isOpen={isFolderUploadOpen}
+        onClose={() => setIsFolderUploadOpen(false)}
+        onImportComplete={handleExcelImportComplete}
+      />
+
       <SizeMatrixModal
         product={sizeMatrixProduct}
         isOpen={isSizeMatrixOpen}
@@ -299,6 +321,13 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
         isOpen={isShippingLabelOpen}
         onClose={() => setIsShippingLabelOpen(false)}
         onConfirmPrint={handleConfirmPrintLabel}
+      />
+
+      <ProductFinancialDetailModal
+        product={financialDetailProduct}
+        orders={orders}
+        isOpen={isFinancialModalOpen}
+        onClose={() => setIsFinancialModalOpen(false)}
       />
 
       {/* Global Toast Notification */}
