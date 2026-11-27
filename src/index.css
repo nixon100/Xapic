@@ -1,55 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-display: "Outfit", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --color-brand-teal: #0C3740;
-  --color-brand-cyan: #22D3EE;
-  --color-brand-amber: #F59E0B;
-  --color-brand-coral: #FF5A5F;
-  --color-brand-cream: #FFFDF8;
-  --color-brand-dark: #08242A;
+  --font-display: "Outfit", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-ink: #0A0A0A;
+  --color-crimson: #A80008;
+  --color-crimson-deep: #8C0006;
+  --color-studio: #F5F5F5;
+  --color-hairline: #E5E5E5;
 }
 
-/* Ambient radiant glow mesh matching Dribbble Heloxone Kiddify reference (IMG_3960) */
-.kiddify-bg {
-  background-color: #072D36;
-  background-image: 
-    radial-gradient(circle 600px at 50% 280px, rgba(255, 140, 40, 0.75) 0%, rgba(251, 191, 36, 0.5) 35%, rgba(255, 87, 87, 0.3) 60%, transparent 78%),
-    radial-gradient(circle 700px at 10% 20%, rgba(251, 191, 36, 0.45) 0%, transparent 60%),
-    radial-gradient(circle 750px at 90% 25%, rgba(244, 63, 94, 0.45) 0%, transparent 65%),
-    radial-gradient(ellipse 90% 60% at 50% 65%, rgba(34, 211, 238, 0.28) 0%, transparent 75%),
-    radial-gradient(circle 800px at 50% 95%, rgba(255, 115, 60, 0.45) 0%, rgba(13, 148, 136, 0.25) 50%, transparent 80%);
-  background-attachment: fixed;
-  background-size: cover;
-}
-
-/* Custom refined scrollbars */
+/* Custom minimal scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F6F2;
+  background: #FFFFFF;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D6D0C4;
-  border-radius: 9999px;
+  background: #D4D4D4;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8B0A2;
+  background: #0A0A0A;
 }
 
-.editorial-badge {
-  letter-spacing: 0.14em;
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Clean Modern Clothing-Brand Display Heading */
+.editorial-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
 }
 
 .drawer-backdrop {
-  background-color: rgba(28, 25, 23, 0.45);
-  backdrop-filter: blur(4px);
+  background-color: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(2px);
 }
 
 .aspect-product {
   aspect-ratio: 3 / 4;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

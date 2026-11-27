@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, X, Check } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { checkDeliveryPincode, DeliveryCheckResult } from '../data/productEnricher';
 
 interface XapicPincodeModalProps {
@@ -14,8 +14,7 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
   isOpen,
   onClose,
   currentPincode,
-  currentCity,
-  onSelectLocation
+  onSelectLocation,
 }) => {
   const [inputPincode, setInputPincode] = useState(currentPincode);
   const [result, setResult] = useState<DeliveryCheckResult | null>(null);
@@ -23,13 +22,13 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
   if (!isOpen) return null;
 
   const popularCities = [
-    { city: 'Chennai', pin: '600001', state: 'Tamil Nadu' },
-    { city: 'Coimbatore', pin: '641001', state: 'Tamil Nadu' },
-    { city: 'Tiruppur', pin: '641604', state: 'Tamil Nadu' },
-    { city: 'Bengaluru', pin: '560001', state: 'Karnataka' },
-    { city: 'Hyderabad', pin: '500001', state: 'Telangana' },
-    { city: 'Mumbai', pin: '400001', state: 'Maharashtra' },
-    { city: 'Delhi NCR', pin: '110001', state: 'Delhi' },
+    { city: 'Chennai', pin: '600001' },
+    { city: 'Coimbatore', pin: '641001' },
+    { city: 'Tiruppur', pin: '641604' },
+    { city: 'Bengaluru', pin: '560001' },
+    { city: 'Hyderabad', pin: '500001' },
+    { city: 'Mumbai', pin: '400001' },
+    { city: 'Delhi NCR', pin: '110001' },
   ];
 
   const handleCheck = (e: React.FormEvent) => {
@@ -44,86 +43,69 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-[#04171C]/80 backdrop-blur-md transition-opacity" 
-        onClick={onClose} 
-      />
+      <div className="fixed inset-0 drawer-backdrop" onClick={onClose} />
 
-      {/* Modal Dialog */}
-      <div className="relative bg-[#082E37] text-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-white/15 z-10 text-left">
-        
+      <div className="relative bg-white text-[#0A0A0A] border border-[#0A0A0A] max-w-md w-full overflow-hidden shadow-2xl z-10 text-left">
         {/* Header */}
-        <div className="bg-[#052229]/95 p-5 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shadow-xs border border-amber-400/30">
-              <MapPin className="w-5 h-5 text-amber-300" />
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-black text-white">Delivery Location</h3>
-              <p className="text-[11px] font-sans text-white/60">Check express dispatch from Tiruppur looms</p>
-            </div>
+        <div className="p-6 border-b border-[#E5E5E5] flex items-center justify-between">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+              Dispatch Destination
+            </p>
+            <h3 className="editorial-display text-2xl sm:text-3xl text-[#0A0A0A] mt-1">
+              Delivery Location
+            </h3>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="p-1.5 text-[#525252] hover:text-[#0A0A0A] cursor-pointer transition-colors"
+            aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-5 space-y-4 font-sans">
+        {/* Body */}
+        <div className="p-6 space-y-5">
           <form onSubmit={handleCheck} className="flex gap-2">
             <input
               type="text"
               maxLength={6}
-              placeholder="Enter 6-digit postal code"
+              placeholder="Enter 6-digit PIN"
               value={inputPincode}
               onChange={(e) => {
                 setInputPincode(e.target.value.replace(/\D/g, ''));
                 setResult(null);
               }}
-              className="flex-1 px-4 py-3 bg-white/5 border border-white/15 rounded-xl text-xs font-mono font-medium text-white placeholder-white/30 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 transition-all tracking-wider"
+              className="flex-1 px-3.5 py-2.5 border border-[#D4D4D4] text-xs font-mono text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#0A0A0A] tracking-wider"
             />
             <button
               type="submit"
-              className="px-6 py-3 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer shadow-lg shadow-orange-500/25 transition-all"
+              className="px-5 py-2.5 bg-[#0A0A0A] hover:bg-[#A80008] text-white font-mono text-xs uppercase tracking-[0.14em] cursor-pointer transition-colors"
             >
               Verify
             </button>
           </form>
 
-          {/* Result Feedback */}
           {result && (
-            <div className={`p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 ${
-              result.isDeliverable 
-                ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' 
-                : 'bg-white/5 border-white/10 text-white/80'
-            }`}>
-              {result.isDeliverable ? (
-                <>
-                  <Check className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                  <div>
-                    <p className="font-bold text-white">Express Delivery to {result.city}, {result.state} ({inputPincode})</p>
-                    <p className="text-[11px] text-cyan-200/90 mt-0.5">
-                      {result.deliveryDateText} &bull; {result.carrier} &bull; {result.shippingFee === 0 ? 'Complimentary Shipping' : `₹${result.shippingFee}`}
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <div>
-                  <p className="font-bold text-white">Standard dispatch to {result.city}</p>
-                  <p className="text-[11px] text-white/60 mt-0.5">3-5 working days via BlueDart &bull; Tiruppur Central Looms.</p>
-                </div>
-              )}
+            <div className="p-3.5 border border-[#0A0A0A] bg-[#F5F5F5] text-xs flex items-start gap-2.5">
+              <Check className="w-4 h-4 text-[#0A0A0A] mt-0.5 shrink-0" />
+              <div>
+                <p className="font-semibold text-[#0A0A0A]">
+                  {result.isDeliverable
+                    ? `Express Dispatch to ${result.city}, ${result.state} (${inputPincode})`
+                    : `Standard Dispatch to ${result.city}`}
+                </p>
+                <p className="text-[11px] text-[#525252] mt-0.5">
+                  {result.deliveryDateText} · {result.carrier}
+                </p>
+              </div>
             </div>
           )}
 
-          {/* Popular Cities */}
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/90 mb-2">
-              Frequent Dispatch Destinations:
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373] mb-2.5">
+              Frequent Destinations
             </p>
             <div className="grid grid-cols-2 gap-2">
               {popularCities.map((item) => (
@@ -134,30 +116,33 @@ export const XapicPincodeModal: React.FC<XapicPincodeModalProps> = ({
                     onSelectLocation(item.pin, item.city);
                     onClose();
                   }}
-                  className={`p-3 rounded-2xl border text-left text-xs transition-all cursor-pointer flex items-center justify-between ${
+                  className={`p-3 border text-left text-xs transition-colors cursor-pointer flex items-center justify-between ${
                     currentPincode === item.pin
-                      ? 'border-amber-400 bg-amber-500/15 font-bold text-white shadow-xs'
-                      : 'border-white/10 hover:border-white/20 bg-white/5 text-white/80'
+                      ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white font-semibold'
+                      : 'border-[#E5E5E5] hover:border-[#0A0A0A] text-[#0A0A0A]'
                   }`}
                 >
                   <div>
-                    <span className="block font-medium">{item.city}</span>
-                    <span className="text-[10px] text-cyan-200/70 font-mono">{item.pin}</span>
+                    <span className="block">{item.city}</span>
+                    <span
+                      className={`font-mono text-[10px] ${
+                        currentPincode === item.pin ? 'text-white/70' : 'text-[#737373]'
+                      }`}
+                    >
+                      {item.pin}
+                    </span>
                   </div>
-                  {currentPincode === item.pin && (
-                    <Check className="w-3.5 h-3.5 text-amber-400" />
-                  )}
+                  {currentPincode === item.pin && <Check className="w-3.5 h-3.5 shrink-0" />}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50">
-            <span>Direct Looms &bull; Kangeyam Road, Tiruppur</span>
-            <span className="text-emerald-400 font-medium">100% Cotton Assurance</span>
+          <div className="pt-3 border-t border-[#E5E5E5] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373]">
+            <span>Tiruppur Central Looms</span>
+            <span className="text-[#0A0A0A]">Pan-India Dispatch</span>
           </div>
         </div>
-
       </div>
     </div>
   );

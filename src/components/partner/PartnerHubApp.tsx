@@ -233,6 +233,7 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
           onMarkNotificationRead={markNotificationRead}
           onOpenAddProduct={handleOpenAddProduct}
           onSwitchToStore={onSwitchToStore}
+          onOpenDocsModal={() => showToast('XAPIC Admin Portal active.')}
           currentUser={currentUser}
           onLogout={onLogout}
         />

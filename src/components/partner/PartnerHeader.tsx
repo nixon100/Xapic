@@ -13,7 +13,8 @@ import {
   X,
   Crown,
   LogOut,
-  ShoppingBag
+  ShoppingBag,
+  FileText
 } from 'lucide-react';
 import { PartnerNavTab, DateRangeOption, VendorNotification, AuthUser } from '../../types';
 
@@ -28,6 +29,7 @@ interface PartnerHeaderProps {
   onMarkNotificationRead: (id: string) => void;
   onOpenAddProduct: () => void;
   onSwitchToStore: () => void;
+  onOpenDocsModal?: () => void;
   currentUser?: AuthUser | null;
   onLogout?: () => void;
 }
@@ -43,6 +45,7 @@ export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
   onMarkNotificationRead,
   onOpenAddProduct,
   onSwitchToStore,
+  onOpenDocsModal,
   currentUser,
   onLogout
 }) => {
@@ -183,6 +186,16 @@ export const PartnerHeader: React.FC<PartnerHeaderProps> = ({
               </div>
             )}
           </div>
+
+          {/* PDF Changelog & Docs Button */}
+          <button
+            onClick={onOpenDocsModal}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl transition-all shadow-2xs cursor-pointer"
+            title="Download PDF & View Recent Changes (அறிக்கை)"
+          >
+            <FileText size={13} className="text-amber-600" />
+            <span>PDF அறிக்கை</span>
+          </button>
 
           {/* Switch to Storefront Button */}
           <button
