@@ -1,5 +1,6 @@
 import React from 'react';
 import { Product } from '../types';
+import kidsCampaignBanner from '../assets/images/xapic_kids_crimson_campaign_1795783308119.jpg';
 
 interface XapicOffersBannersProps {
   onSelectCategory: (category: 'all' | 'boys' | 'girls') => void;
@@ -72,7 +73,7 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
           {/* Kids Wear Split Crimson & White Studio Campaign Photo */}
           <div className="absolute inset-0 pointer-events-none">
             <img
-              src="/src/assets/images/xapic_kids_crimson_campaign_1795783308119.jpg"
+              src={kidsCampaignBanner}
               alt="XAPIC Kids Wear — Pure Combed Cotton Collection"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-center"
