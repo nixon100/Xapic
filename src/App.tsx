@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { products } from './data/products';
 import { Product, CartItem, SortOption, ShippingAddress, PlacedOrder, AuthUser } from './types';
-import { fetchProducts, createOrder, registerClubMember } from './services/api';
+import { fetchProducts, createOrder, registerClubMember, clearAuthToken } from './services/api';
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
 import { XapicProductModal } from './components/XapicProductModal';
 import { XapicOffersBanners } from './components/XapicOffersBanners';
@@ -162,6 +162,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    clearAuthToken();
     setCurrentUser(null);
     setAppMode('store');
     showToast('Signed out of XAPIC session.');

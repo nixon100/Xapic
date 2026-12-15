@@ -7,6 +7,14 @@ import { connectMongo, getMongoStatus } from './server/db';
 import { ProductModel, OrderModel, ReviewModel, SubscriberModel, UserModel } from './server/models';
 import { products as initialProducts } from './src/data/products';
 import { checkDeliveryPincode } from './src/data/productEnricher';
+import {
+  asCleanString,
+  hashPassword,
+  requireAdmin,
+  signSessionToken,
+  stripMongoOperators,
+  verifyPassword,
+} from './backend/auth';
 
 dotenv.config();
 
@@ -14,93 +22,99 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
+
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Seeded Default User Credentials (Username & Password)
-export const DEFAULT_USERS = [
-  {
-    username: 'admin',
-    password: 'xapic@2025',
-    name: 'Tiruppur Mill Administrator',
-    role: 'admin',
-    email: 'admin@xapic.in',
-    phoneNumber: '9842188200'
-  },
-  {
-    username: 'customer',
-    password: 'xapic123',
-    name: 'Arun Kumar',
-    role: 'user',
-    email: 'arun@xapic.in',
-    phoneNumber: '9876543210'
-  },
-  {
-    username: 'priya',
-    password: 'xapic123',
-    name: 'Priya Sundaram',
-    role: 'user',
-    email: 'priya@xapic.in',
-    phoneNumber: '9840123456'
-  }
-];
+// Explicit CORS allowlist (never wildcard '*')
+function buildAllowedOrigins(): string[] {
+  const raw = [
+    process.env.FRONTEND_URL || '',
+    process.env.CORS_ORIGINS || '',
+    process.env.APP_URL || '',
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:5173',
+  ]
+    .join(',')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
 
-// In-memory fallback stores when MongoDB is not connected
-let inMemoryUsers: any[] = [...DEFAULT_USERS];
-let inMemoryOrders: any[] = [];
-let inMemoryReviews: any[] = [];
-let inMemorySubscribers: any[] = [];
+  return Array.from(new Set(raw));
+}
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = buildAllowedOrigins();
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(cleanOrigin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} is not permitted by CORS policy`));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+app.use(express.json({ limit: '2mb' }));
 app.use(express.static(path.resolve(__dirname, 'public')));
 
-// Initialize MongoDB & Seed Initial Tiruppur Catalog and Default Users if needed
+// In-memory fallback stores when MongoDB is not connected
+const inMemoryUsers: any[] = [];
+const inMemoryOrders: any[] = [];
+const inMemoryReviews: any[] = [];
+const inMemorySubscribers: any[] = [];
+
+// Initialize MongoDB & sync Tiruppur Catalog if connected
 async function initializeDatabase() {
   const isConnected = await connectMongo();
   if (isConnected) {
     try {
-      // 1. Seed or sync products
       const count = await ProductModel.countDocuments();
       if (count === 0) {
-        console.log(`📦 [MongoDB] Seeding ${initialProducts.length} Tiruppur kids products into MongoDB Atlas...`);
+        console.log(`Seeding ${initialProducts.length} Tiruppur products into MongoDB Atlas...`);
         await ProductModel.insertMany(initialProducts);
-        console.log('✅ [MongoDB] Initial product catalog seeded successfully.');
+        console.log('Initial product catalog seeded.');
       } else {
-        console.log(`ℹ️ [MongoDB] Database has ${count} products. Syncing any missing products from initialProducts (${initialProducts.length} total)...`);
         const ops = initialProducts.map((p) => ({
           updateOne: {
             filter: { id: p.id },
-            update: { $set: p },
-            upsert: true
-          }
+            update: { $setOnInsert: p },
+            upsert: true,
+          },
         }));
         await ProductModel.bulkWrite(ops);
-        const finalCount = await ProductModel.countDocuments();
-        console.log(`✅ [MongoDB] Product sync complete. Total products in database: ${finalCount}`);
-      }
-
-      // 2. Seed default users (admin & customer)
-      const userCount = await UserModel.countDocuments();
-      if (userCount === 0) {
-        console.log('👤 [MongoDB] Seeding default admin & user credentials...');
-        await UserModel.insertMany(DEFAULT_USERS);
-        console.log('✅ [MongoDB] Default user credentials seeded.');
       }
     } catch (seedErr: any) {
-      console.error('⚠️ [MongoDB] Error checking/seeding database:', seedErr?.message);
+      console.error('Error syncing initial catalog:', seedErr?.message);
     }
   }
 }
 
 initializeDatabase();
 
+async function hasClaimedAdmin(): Promise<boolean> {
+  if (process.env.ADMIN_PASSWORD?.trim()) return true;
+  const mongo = getMongoStatus();
+  if (mongo.connected) {
+    const existing = await UserModel.findOne({ role: 'admin' }).lean();
+    if (existing) return true;
+  }
+  return inMemoryUsers.some((u) => u.role === 'admin');
+}
+
 /* ==========================================================================
    REST API ROUTES (/api/*)
    ========================================================================== */
 
-// 1. Health & MongoDB Connection Status
-app.get('/api/health', (req, res) => {
+app.get('/api/health', (_req, res) => {
   const mongo = getMongoStatus();
   res.json({
     status: 'ok',
@@ -109,12 +123,11 @@ app.get('/api/health', (req, res) => {
     counts: {
       inMemoryOrders: inMemoryOrders.length,
       inMemoryReviews: inMemoryReviews.length,
-    }
+    },
   });
 });
 
-// 2. Products Catalog
-app.get('/api/products', async (req, res) => {
+app.get('/api/products', async (_req, res) => {
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
@@ -124,13 +137,16 @@ app.get('/api/products', async (req, res) => {
       }
     }
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Could not fetch products from DB, falling back to static dataset:', err);
+    console.warn('Could not fetch products from DB, using static fallback:', err);
   }
   return res.json({ success: true, source: 'static', data: initialProducts });
 });
 
 app.get('/api/products/:id', async (req, res) => {
-  const { id } = req.params;
+  const id = asCleanString(req.params.id, 120);
+  if (!id) {
+    return res.status(400).json({ success: false, message: 'Invalid product id' });
+  }
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
@@ -140,7 +156,7 @@ app.get('/api/products/:id', async (req, res) => {
       }
     }
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Error finding product by id:', err);
+    console.warn('Error finding product by id:', err);
   }
   const found = initialProducts.find((p) => p.id === id);
   if (found) {
@@ -149,42 +165,51 @@ app.get('/api/products/:id', async (req, res) => {
   return res.status(404).json({ success: false, message: 'Product not found' });
 });
 
-// Upsert product (Vendor / Admin Portal)
-app.post('/api/products', async (req, res) => {
-  const productData = req.body;
-  if (!productData || !productData.id || !productData.title) {
+app.post('/api/products', requireAdmin, async (req, res) => {
+  const productData = stripMongoOperators(req.body);
+  const id = asCleanString(productData?.id, 120);
+  const title = asCleanString(productData?.title, 200);
+  if (!id || !title) {
     return res.status(400).json({ success: false, message: 'Product id and title are required' });
   }
+
+  const safeProduct = { ...productData, id, title };
 
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
       const updated = await ProductModel.findOneAndUpdate(
-        { id: productData.id },
-        { $set: productData },
+        { id },
+        { $set: safeProduct },
         { upsert: true, new: true }
       );
       return res.json({ success: true, source: 'mongodb', data: updated });
     }
   } catch (err: any) {
-    console.error('❌ [MongoDB] Error saving product:', err?.message);
+    console.error('Error saving product:', err?.message);
   }
 
-  // Fallback update in initialProducts
-  const existingIndex = initialProducts.findIndex((p) => p.id === productData.id);
+  const existingIndex = initialProducts.findIndex((p) => p.id === id);
   if (existingIndex >= 0) {
-    initialProducts[existingIndex] = { ...initialProducts[existingIndex], ...productData };
+    initialProducts[existingIndex] = { ...initialProducts[existingIndex], ...safeProduct };
   } else {
-    initialProducts.push(productData);
+    initialProducts.push(safeProduct);
   }
-  return res.json({ success: true, source: 'memory', data: productData });
+  return res.json({ success: true, source: 'memory', data: safeProduct });
 });
 
-// Bulk upsert products (e.g. from Excel / CSV import)
-app.post('/api/products/bulk', async (req, res) => {
-  const { products: newProducts } = req.body;
-  if (!Array.isArray(newProducts) || newProducts.length === 0) {
+app.post('/api/products/bulk', requireAdmin, async (req, res) => {
+  const rawProducts = req.body?.products;
+  if (!Array.isArray(rawProducts) || rawProducts.length === 0) {
     return res.status(400).json({ success: false, message: 'Non-empty array of products is required' });
+  }
+
+  const newProducts = rawProducts
+    .map((p: any) => stripMongoOperators(p))
+    .filter((p: any) => asCleanString(p?.id, 120) && asCleanString(p?.title, 200));
+
+  if (newProducts.length === 0) {
+    return res.status(400).json({ success: false, message: 'No valid products found in payload' });
   }
 
   try {
@@ -192,20 +217,18 @@ app.post('/api/products/bulk', async (req, res) => {
     if (mongo.connected) {
       const ops = newProducts.map((p: any) => ({
         updateOne: {
-          filter: { id: p.id },
+          filter: { id: String(p.id).trim() },
           update: { $set: p },
-          upsert: true
-        }
+          upsert: true,
+        },
       }));
       await ProductModel.bulkWrite(ops);
-      console.log(`✅ [MongoDB] Bulk imported ${newProducts.length} products to database`);
       return res.json({ success: true, source: 'mongodb', count: newProducts.length });
     }
   } catch (err: any) {
-    console.error('❌ [MongoDB] Bulk save error:', err?.message);
+    console.error('Bulk save error:', err?.message);
   }
 
-  // Memory fallback
   newProducts.forEach((np: any) => {
     const idx = initialProducts.findIndex((p) => p.id === np.id);
     if (idx >= 0) {
@@ -218,10 +241,8 @@ app.post('/api/products/bulk', async (req, res) => {
   return res.json({ success: true, source: 'memory', count: newProducts.length });
 });
 
-
-// 3. Orders Management
-app.get('/api/orders', async (req, res) => {
-  const { phone } = req.query;
+app.get('/api/orders', requireAdmin, async (req, res) => {
+  const phone = typeof req.query.phone === 'string' ? req.query.phone.trim() : '';
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
@@ -230,47 +251,54 @@ app.get('/api/orders', async (req, res) => {
       return res.json({ success: true, source: 'mongodb', data: orders });
     }
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Error fetching orders:', err);
+    console.warn('Error fetching orders:', err);
   }
-  let filtered = inMemoryOrders;
-  if (phone) {
-    filtered = inMemoryOrders.filter((o) => o.shippingAddress?.phone === phone);
-  }
+  const filtered = phone
+    ? inMemoryOrders.filter((o) => o.shippingAddress?.phone === phone)
+    : inMemoryOrders;
   return res.json({ success: true, source: 'memory', data: filtered });
 });
 
 app.post('/api/orders', async (req, res) => {
-  const orderData = req.body;
-  if (!orderData || !orderData.orderId || !orderData.items) {
+  const orderData = stripMongoOperators(req.body);
+  const orderId = asCleanString(orderData?.orderId, 80);
+  if (!orderId || !Array.isArray(orderData?.items) || orderData.items.length === 0) {
     return res.status(400).json({ success: false, message: 'Valid order data required' });
   }
+
+  const safeOrder = { ...orderData, orderId };
 
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
-      const created = await OrderModel.create(orderData);
-      console.log(`✅ [MongoDB] Order created: ${orderData.orderId}`);
+      const created = await OrderModel.create(safeOrder);
       return res.status(201).json({ success: true, source: 'mongodb', data: created });
     }
   } catch (err: any) {
-    console.error('❌ [MongoDB] Error creating order:', err?.message);
+    console.error('Error creating order:', err?.message);
   }
 
-  inMemoryOrders.unshift(orderData);
-  return res.status(201).json({ success: true, source: 'memory', data: orderData });
+  inMemoryOrders.unshift(safeOrder);
+  return res.status(201).json({ success: true, source: 'memory', data: safeOrder });
 });
 
-// Update order status (Vendor fulfillment)
-app.patch('/api/orders/:orderId/status', async (req, res) => {
-  const { orderId } = req.params;
-  const { status, trackingNumber } = req.body;
+app.patch('/api/orders/:orderId/status', requireAdmin, async (req, res) => {
+  const orderId = asCleanString(req.params.orderId, 80);
+  const status = asCleanString(req.body?.status, 40);
+  const trackingNumber =
+    typeof req.body?.trackingNumber === 'string' ? req.body.trackingNumber.trim().slice(0, 120) : undefined;
+
+  const allowedStatuses = ['pending', 'in_transit', 'delivered', 'returned'];
+  if (!orderId || !status || !allowedStatuses.includes(status)) {
+    return res.status(400).json({ success: false, message: 'Valid orderId and status are required' });
+  }
 
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
       const updated = await OrderModel.findOneAndUpdate(
         { orderId },
-        { $set: { status, trackingNumber } },
+        { $set: { status, ...(trackingNumber !== undefined ? { trackingNumber } : {}) } },
         { new: true }
       );
       if (updated) {
@@ -278,21 +306,23 @@ app.patch('/api/orders/:orderId/status', async (req, res) => {
       }
     }
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Error updating order status:', err);
+    console.warn('Error updating order status:', err);
   }
 
   const order = inMemoryOrders.find((o) => o.orderId === orderId);
   if (order) {
-    if (status) order.status = status;
-    if (trackingNumber) order.trackingNumber = trackingNumber;
+    order.status = status;
+    if (trackingNumber !== undefined) order.trackingNumber = trackingNumber;
     return res.json({ success: true, source: 'memory', data: order });
   }
   return res.status(404).json({ success: false, message: 'Order not found' });
 });
 
-// 4. Product Reviews
 app.get('/api/reviews/:productId', async (req, res) => {
-  const { productId } = req.params;
+  const productId = asCleanString(req.params.productId, 120);
+  if (!productId) {
+    return res.status(400).json({ success: false, message: 'Invalid productId' });
+  }
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
@@ -300,67 +330,68 @@ app.get('/api/reviews/:productId', async (req, res) => {
       return res.json({ success: true, source: 'mongodb', data: reviews });
     }
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Error fetching reviews:', err);
+    console.warn('Error fetching reviews:', err);
   }
   const filtered = inMemoryReviews.filter((r) => r.productId === productId);
   return res.json({ success: true, source: 'memory', data: filtered });
 });
 
 app.post('/api/reviews', async (req, res) => {
-  const reviewData = req.body;
-  if (!reviewData || !reviewData.productId || !reviewData.author || !reviewData.rating) {
-    return res.status(400).json({ success: false, message: 'Incomplete review data' });
+  const reviewData = stripMongoOperators(req.body);
+  const productId = asCleanString(reviewData?.productId, 120);
+  const author = asCleanString(reviewData?.author, 100);
+  const rating = Number(reviewData?.rating);
+
+  if (!productId || !author || !Number.isFinite(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ success: false, message: 'Incomplete or invalid review data' });
   }
 
   const newReview = {
     ...reviewData,
-    id: reviewData.id || `rev-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-    date: reviewData.date || new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
-    helpfulCount: reviewData.helpfulCount || 0,
-    unhelpfulCount: reviewData.unhelpfulCount || 0
+    productId,
+    author,
+    rating: Math.round(rating),
+    id: asCleanString(reviewData?.id, 120) || `rev-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    date:
+      asCleanString(reviewData?.date, 40) ||
+      new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
+    helpfulCount: 0,
+    unhelpfulCount: 0,
   };
 
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
       const created = await ReviewModel.create(newReview);
-      
-      // Update reviewsCount on product
-      await ProductModel.updateOne(
-        { id: newReview.productId },
-        { $inc: { reviewsCount: 1 } }
-      );
-
+      await ProductModel.updateOne({ id: productId }, { $inc: { reviewsCount: 1 } });
       return res.status(201).json({ success: true, source: 'mongodb', data: created });
     }
   } catch (err: any) {
-    console.error('❌ [MongoDB] Error adding review:', err?.message);
+    console.error('Error adding review:', err?.message);
   }
 
   inMemoryReviews.unshift(newReview);
   return res.status(201).json({ success: true, source: 'memory', data: newReview });
 });
 
-// Vote helpfulness
 app.post('/api/reviews/:id/vote', async (req, res) => {
-  const { id } = req.params;
-  const { direction } = req.body; // 'up' | 'down'
+  const id = asCleanString(req.params.id, 120);
+  const direction = req.body?.direction === 'up' ? 'up' : req.body?.direction === 'down' ? 'down' : null;
+  if (!id || !direction) {
+    return res.status(400).json({ success: false, message: 'Valid review id and vote direction required' });
+  }
 
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
       const inc = direction === 'up' ? { helpfulCount: 1 } : { unhelpfulCount: 1 };
-      const updated = await ReviewModel.findOneAndUpdate(
-        { id },
-        { $inc: inc },
-        { new: true }
-      );
+      const updated = await ReviewModel.findOneAndUpdate({ id }, { $inc: inc }, { new: true });
       if (updated) {
         return res.json({ success: true, source: 'mongodb', data: updated });
       }
     }
   } catch (err) {
-    console.warn('⚠️ [MongoDB] Error voting on review:', err);
+    console.warn('Error voting on review:', err);
   }
 
   const review = inMemoryReviews.find((r) => r.id === id);
@@ -372,9 +403,9 @@ app.post('/api/reviews/:id/vote', async (req, res) => {
   return res.status(404).json({ success: false, message: 'Review not found' });
 });
 
-// 5. XAPIC Club & Phone Subscriptions
 app.post('/api/club/join', async (req, res) => {
-  const { phoneNumber, name } = req.body;
+  const phoneNumber = asCleanString(req.body?.phoneNumber, 30);
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 100) : '';
   if (!phoneNumber) {
     return res.status(400).json({ success: false, message: 'Phone number is required' });
   }
@@ -390,7 +421,7 @@ app.post('/api/club/join', async (req, res) => {
       return res.json({ success: true, source: 'mongodb', data: subscriber });
     }
   } catch (err: any) {
-    console.error('❌ [MongoDB] Error joining club:', err?.message);
+    console.error('Error joining club:', err?.message);
   }
 
   const existing = inMemorySubscribers.find((s) => s.phoneNumber === phoneNumber);
@@ -400,119 +431,185 @@ app.post('/api/club/join', async (req, res) => {
   return res.json({ success: true, source: 'memory', data: { phoneNumber, isClubMember: true } });
 });
 
-// 6. Pincode Delivery validation
 app.get('/api/pincode/:pincode', (req, res) => {
-  const result = checkDeliveryPincode(req.params.pincode);
+  const result = checkDeliveryPincode(String(req.params.pincode || ''));
   res.json({ success: true, data: result });
 });
 
-// 7. Authentication Endpoints (Username & Password)
+/* ==========================================================================
+   AUTHENTICATION (SCRYPT PASSWORD HASHING + BEARER SESSION TOKEN)
+   ========================================================================== */
 
-// Get Demo Accounts for quick testing
-app.get('/api/auth/demo-accounts', (req, res) => {
-  res.json({
+app.get('/api/auth/admin-status', async (_req, res) => {
+  const configured = await hasClaimedAdmin();
+  res.json({ success: true, adminConfigured: configured });
+});
+
+app.post('/api/auth/admin-claim', async (req, res) => {
+  const alreadyClaimed = await hasClaimedAdmin();
+  if (alreadyClaimed) {
+    return res.status(409).json({
+      success: false,
+      message: 'Admin account is already configured. Please sign in instead.',
+    });
+  }
+
+  const password = asCleanString(req.body?.password, 128);
+  if (!password || password.length < 6) {
+    return res.status(400).json({
+      success: false,
+      message: 'Admin password must be at least 6 characters',
+    });
+  }
+
+  const hashedPassword = hashPassword(password);
+  const adminRecord = {
+    username: 'admin',
+    password: hashedPassword,
+    name: 'Tiruppur Mill Administrator',
+    role: 'admin' as const,
+    email: 'admin@xapic.in',
+    phoneNumber: '',
+  };
+
+  try {
+    const mongo = getMongoStatus();
+    if (mongo.connected) {
+      await UserModel.findOneAndUpdate(
+        { username: 'admin' },
+        { $set: adminRecord },
+        { upsert: true, new: true }
+      );
+    } else {
+      inMemoryUsers.push(adminRecord);
+    }
+  } catch (err: any) {
+    console.error('Error claiming admin account:', err?.message);
+    inMemoryUsers.push(adminRecord);
+  }
+
+  const token = signSessionToken('admin', 'admin');
+  return res.status(201).json({
     success: true,
-    accounts: [
-      {
-        role: 'admin',
-        username: 'admin',
-        password: 'xapic@2025',
-        label: 'Admin Portal (நிர்வாகி)',
-        desc: 'Access to Tiruppur Mill Hub, inventory, orders & settlements'
-      },
-      {
-        role: 'user',
-        username: 'customer',
-        password: 'xapic123',
-        label: 'Customer Shopper (வாடிக்கையாளர்)',
-        desc: 'Shopping bag, express checkout & orders'
-      }
-    ]
+    token,
+    user: {
+      username: adminRecord.username,
+      name: adminRecord.name,
+      role: 'admin',
+      email: adminRecord.email,
+      isLoggedIn: true,
+      loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    },
   });
 });
 
-// Login with Username & Password
 app.post('/api/auth/login', async (req, res) => {
-  const { username, password } = req.body;
+  const username = asCleanString(req.body?.username, 80);
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!username || !password) {
     return res.status(400).json({ success: false, message: 'Username and password are required' });
   }
 
-  const cleanUsername = String(username).trim().toLowerCase();
+  const cleanUsername = username.toLowerCase();
+
+  const envAdminPass = process.env.ADMIN_PASSWORD?.trim();
+  if (cleanUsername === 'admin' && envAdminPass && verifyPassword(password, envAdminPass)) {
+    const token = signSessionToken('admin', 'admin');
+    return res.json({
+      success: true,
+      source: 'env',
+      token,
+      user: {
+        username: 'admin',
+        name: 'Tiruppur Mill Administrator',
+        role: 'admin',
+        email: 'admin@xapic.in',
+        isLoggedIn: true,
+        loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      },
+    });
+  }
 
   try {
     const mongo = getMongoStatus();
     if (mongo.connected) {
       const user = await UserModel.findOne({ username: cleanUsername });
-      if (user && user.password === password) {
+      if (user && verifyPassword(password, user.password)) {
+        const role: 'admin' | 'user' = user.role === 'admin' ? 'admin' : 'user';
+        const token = signSessionToken(user.username, role);
         return res.json({
           success: true,
           source: 'mongodb',
+          token,
           user: {
             username: user.username,
             name: user.name || user.username,
-            role: user.role,
+            role,
             email: user.email,
             phoneNumber: user.phoneNumber,
             isLoggedIn: true,
-            loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-          }
+            loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          },
         });
       }
     }
   } catch (err: any) {
-    console.warn('⚠️ [MongoDB] Error during user login:', err?.message);
+    console.warn('Error during user login:', err?.message);
   }
 
-  // Fallback in-memory check
   const memUser = inMemoryUsers.find(
-    (u) => u.username.toLowerCase() === cleanUsername && u.password === password
+    (u) => u.username.toLowerCase() === cleanUsername && verifyPassword(password, u.password)
   );
-
   if (memUser) {
+    const role: 'admin' | 'user' = memUser.role === 'admin' ? 'admin' : 'user';
+    const token = signSessionToken(memUser.username, role);
     return res.json({
       success: true,
       source: 'memory',
+      token,
       user: {
         username: memUser.username,
         name: memUser.name || memUser.username,
-        role: memUser.role,
+        role,
         email: memUser.email,
         phoneNumber: memUser.phoneNumber,
         isLoggedIn: true,
-        loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-      }
+        loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      },
     });
   }
 
   return res.status(401).json({
     success: false,
-    message: 'Invalid username or password. Check credentials or click demo account.'
+    message: 'Invalid username or password.',
   });
 });
 
-// Register with Username & Password
 app.post('/api/auth/register', async (req, res) => {
-  const { username, password, name, email } = req.body;
+  const username = asCleanString(req.body?.username, 60);
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 100) : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 120) : '';
 
-  if (!username || String(username).trim().length < 3) {
+  if (!username || username.length < 3) {
     return res.status(400).json({ success: false, message: 'Username must be at least 3 characters' });
   }
-  if (!password || String(password).length < 4) {
-    return res.status(400).json({ success: false, message: 'Password must be at least 4 characters' });
+  if (!password || password.length < 6) {
+    return res.status(400).json({ success: false, message: 'Password must be at least 6 characters' });
   }
 
-  const cleanUsername = String(username).trim().toLowerCase();
-  const displayName = name ? String(name).trim() : cleanUsername;
-  const userRole = cleanUsername === 'admin' ? 'admin' : 'user';
+  const cleanUsername = username.toLowerCase();
+  if (cleanUsername === 'admin') {
+    return res.status(403).json({ success: false, message: 'Reserved username. Please choose another.' });
+  }
 
   const newUserRecord = {
     username: cleanUsername,
-    password: String(password),
-    name: displayName,
-    role: userRole,
-    email: email ? String(email).trim().toLowerCase() : `${cleanUsername}@xapic.in`,
-    phoneNumber: ''
+    password: hashPassword(password),
+    name: name || cleanUsername,
+    role: 'user' as const,
+    email: email || `${cleanUsername}@xapic.in`,
+    phoneNumber: '',
   };
 
   try {
@@ -522,43 +619,45 @@ app.post('/api/auth/register', async (req, res) => {
       if (existing) {
         return res.status(409).json({ success: false, message: 'Username already taken. Please choose another.' });
       }
-
       const created = await UserModel.create(newUserRecord);
+      const token = signSessionToken(created.username, 'user');
       return res.status(201).json({
         success: true,
         source: 'mongodb',
+        token,
         user: {
           username: created.username,
           name: created.name,
-          role: created.role,
+          role: 'user',
           email: created.email,
           isLoggedIn: true,
-          loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-        }
+          loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        },
       });
     }
   } catch (err: any) {
-    console.error('❌ [MongoDB] Error during user registration:', err?.message);
+    console.error('Error during user registration:', err?.message);
   }
 
-  // Check in-memory store
   const existingMem = inMemoryUsers.find((u) => u.username.toLowerCase() === cleanUsername);
   if (existingMem) {
     return res.status(409).json({ success: false, message: 'Username already taken. Please choose another.' });
   }
 
   inMemoryUsers.push(newUserRecord);
+  const token = signSessionToken(newUserRecord.username, 'user');
   return res.status(201).json({
     success: true,
     source: 'memory',
+    token,
     user: {
       username: newUserRecord.username,
       name: newUserRecord.name,
-      role: newUserRecord.role,
+      role: 'user',
       email: newUserRecord.email,
       isLoggedIn: true,
-      loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-    }
+      loginTime: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    },
   });
 });
 
@@ -575,13 +674,13 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.resolve(__dirname, 'dist')));
-    app.get('*', (req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 XAPIC Full-Stack Server running at http://0.0.0.0:${PORT}`);
+    console.log(`XAPIC Full-Stack Server running at http://0.0.0.0:${PORT}`);
   });
 }
 
