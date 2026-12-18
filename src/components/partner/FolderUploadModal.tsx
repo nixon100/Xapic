@@ -318,19 +318,19 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-[#072D36] border border-white/15 rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-white font-sans">
+      <div className="relative w-full max-w-4xl bg-white border border-[#E5E5E5] rounded-none shadow-none flex flex-col max-h-[92vh] overflow-hidden text-black font-sans">
         
         {/* ================= MODAL HEADER ================= */}
-        <div className="px-6 py-4.5 bg-[#052229] border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-4.5 bg-[#F4F4F4] border-b border-[#E5E5E5] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+            <div className="w-10 h-10 rounded-none bg-[#FA9819]/15 border border-[#FD4900] flex items-center justify-center text-[#FD4900]">
               <FolderUp className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-display font-bold text-white">
+              <h2 className="text-lg font-display font-bold text-black">
                 Folder-Based Product Creator (5 Photos Per Product)
               </h2>
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-[#5A5A5A]">
                 Upload folders of your garments — we auto-match 5 photos, premium descriptions, prices, GSM & specs!
               </p>
             </div>
@@ -338,16 +338,16 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-white/60 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2 text-[#5A5A5A] hover:text-black rounded-none hover:bg-[#F4F4F4] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* ================= INSTRUCTIONS STRIP ================= */}
-        <div className="px-6 py-3 bg-[#041B21] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-white/70">
+        <div className="px-6 py-3 bg-[#041B21] border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3 text-xs text-[#5A5A5A]">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#FD4900] shrink-0" />
             <span>
               <strong>Tip:</strong> You can select an entire directory or drop product folders directly.
             </span>
@@ -365,7 +365,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
             <div className="space-y-4">
               <div 
                 onClick={() => folderInputRef.current?.click()}
-                className="border-2 border-dashed border-white/20 hover:border-amber-400/70 bg-[#052229]/60 hover:bg-[#052229] rounded-3xl p-8 sm:p-12 text-center transition-all cursor-pointer group space-y-4"
+                className="border-2 border-dashed border-[#E5E5E5] hover:border-[#FD4900] bg-[#F4F4F4] hover:bg-[#F4F4F4] rounded-none p-8 sm:p-12 text-center transition-all cursor-pointer group space-y-4"
               >
                 <input
                   type="file"
@@ -378,32 +378,32 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                   className="hidden"
                 />
 
-                <div className="w-16 h-16 rounded-2xl bg-amber-500/20 group-hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto transition-transform group-hover:scale-110">
+                <div className="w-16 h-16 rounded-none bg-[#FA9819]/15 group-hover:bg-[#FA9819]/15 border border-[#FD4900] text-[#FD4900] flex items-center justify-center mx-auto transition-transform group-hover:scale-110">
                   <FolderUp className="w-8 h-8" />
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">
+                  <h3 className="text-base font-bold text-black group-hover:text-[#FD4900] transition-colors">
                     Click to Select Product Folders from Your Device
                   </h3>
-                  <p className="text-xs text-white/60 mt-1 max-w-md mx-auto">
+                  <p className="text-xs text-[#5A5A5A] mt-1 max-w-md mx-auto">
                     Select the main folder containing your product sub-folders (with 5 photos each). The system will automatically detect the subfolders, link the 5 photos, and generate full details.
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 group-hover:bg-amber-400 group-hover:text-[#072D36] rounded-xl text-xs font-bold transition-all">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#F4F4F4] group-hover:bg-amber-400 group-hover:text-black rounded-none text-xs font-bold transition-all">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Choose Folder</span>
                 </div>
               </div>
 
               {/* Alternative Options Card */}
-              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-2.5">
-                <div className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-2.5">
+                <div className="text-xs font-bold text-[#FD4900] uppercase tracking-wider flex items-center gap-1.5">
                   <FileArchive className="w-4 h-4" />
                   <span>Want to upload via ZIP file in AI Studio Chat instead?</span>
                 </div>
-                <p className="text-xs text-white/70 leading-relaxed">
+                <p className="text-xs text-[#5A5A5A] leading-relaxed">
                   You can also zip your product folders into a single file (e.g. <code>products.zip</code>) and drag-and-drop it directly into this AI Studio chat! We have <code>unzip</code> ready and will unpack it directly into <code>public/products/</code> with automatic catalog registration.
                 </p>
               </div>
@@ -412,8 +412,8 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
 
           {/* STATUS NOTIFICATION */}
           {statusMessage && (
-            <div className="p-4 bg-cyan-950/70 border border-cyan-400/40 rounded-2xl text-cyan-200 text-xs flex items-center gap-2">
-              <Database className="w-4 h-4 text-cyan-400 shrink-0 animate-pulse" />
+            <div className="p-4 bg-cyan-950/70 border border-cyan-400/40 rounded-none text-cyan-200 text-xs flex items-center gap-2">
+              <Database className="w-4 h-4 text-[#FD4900] shrink-0 " />
               <span>{statusMessage}</span>
             </div>
           )}
@@ -423,11 +423,11 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-sm font-bold text-black flex items-center gap-2">
+                    <Check className="w-4 h-4 text-black" />
                     <span>Detected {detectedProducts.length} Product Folders</span>
                   </h3>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-[#5A5A5A]">
                     Review generated titles, 5-photo galleries, category detection, and prices before saving.
                   </p>
                 </div>
@@ -435,7 +435,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDetectedProducts([])}
-                  className="text-xs text-white/50 hover:text-white underline cursor-pointer"
+                  className="text-xs text-[#5A5A5A] hover:text-black underline cursor-pointer"
                 >
                   Choose Different Folder
                 </button>
@@ -445,7 +445,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                 {detectedProducts.map((prod, idx) => (
                   <div 
                     key={idx}
-                    className="p-4 bg-[#052229] rounded-2xl border border-white/10 space-y-3"
+                    className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-3"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -453,46 +453,46 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                           {prod.sku}
                         </span>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                          prod.category === 'boys' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'
+                          prod.category === 'boys' ? 'bg-[#FA9819]/15 text-[#FD4900]' : 'bg-[#FD4900]/10 text-[#FD4900]'
                         }`}>
                           {prod.category === 'boys' ? 'Boys Squad' : 'Girls Magic'}
                         </span>
-                        <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full text-white/80 capitalize">
+                        <span className="text-[10px] bg-[#F4F4F4] px-2 py-0.5 rounded-full text-black capitalize">
                           {prod.subcategory}
                         </span>
-                        <span className="text-white/40 text-xs">&bull;</span>
-                        <span className="text-xs text-white/60 font-mono">Folder: {prod.folderName}</span>
+                        <span className="text-[#8E8E8E] text-xs">&bull;</span>
+                        <span className="text-xs text-[#5A5A5A] font-mono">Folder: {prod.folderName}</span>
                       </div>
 
                       <div className="font-mono text-right text-xs">
-                        <span className="font-bold text-amber-300 text-sm">₹{prod.price}</span>
-                        <span className="text-white/40 line-through text-[11px] ml-1.5">₹{prod.originalPrice}</span>
-                        <span className="text-emerald-400 text-[11px] ml-2">Cost: ₹{prod.costPrice}</span>
+                        <span className="font-bold text-[#FD4900] text-sm">₹{prod.price}</span>
+                        <span className="text-[#8E8E8E] line-through text-[11px] ml-1.5">₹{prod.originalPrice}</span>
+                        <span className="text-black text-[11px] ml-2">Cost: ₹{prod.costPrice}</span>
                       </div>
                     </div>
 
-                    <div className="text-sm font-bold text-white">
+                    <div className="text-sm font-bold text-black">
                       {prod.title}
                     </div>
 
                     {/* 5-Photo Gallery Thumbnails */}
                     <div>
-                      <div className="text-[11px] text-white/50 mb-1.5 flex items-center justify-between">
+                      <div className="text-[11px] text-[#5A5A5A] mb-1.5 flex items-center justify-between">
                         <span>Product Photos ({prod.files.length} of 5 matched):</span>
-                        <span className="text-[10px] text-amber-300">Slot 1 is Main Hero Photo</span>
+                        <span className="text-[10px] text-[#FD4900]">Slot 1 is Main Hero Photo</span>
                       </div>
                       <div className="grid grid-cols-5 gap-2">
                         {prod.files.map((file, fIdx) => (
                           <div 
                             key={fIdx} 
-                            className="relative aspect-3/4 rounded-xl overflow-hidden bg-black/40 border border-white/15 group"
+                            className="relative aspect-3/4 rounded-none overflow-hidden bg-black/40 border border-[#E5E5E5] group"
                           >
                             <img 
                               src={file.url} 
                               alt={file.name} 
                               className="w-full h-full object-cover" 
                             />
-                            <span className="absolute bottom-1 left-1 text-[9px] bg-black/75 px-1.5 py-0.2 rounded font-mono text-white/80">
+                            <span className="absolute bottom-1 left-1 text-[9px] bg-black/75 px-1.5 py-0.2 rounded font-mono text-black">
                               #{fIdx + 1}
                             </span>
                           </div>
@@ -501,7 +501,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                         {Array.from({ length: Math.max(0, 5 - prod.files.length) }).map((_, phIdx) => (
                           <div 
                             key={`ph-${phIdx}`}
-                            className="aspect-3/4 rounded-xl border border-dashed border-white/15 bg-white/5 flex flex-col items-center justify-center text-white/30 text-[10px]"
+                            className="aspect-3/4 rounded-none border border-dashed border-[#E5E5E5] bg-[#F4F4F4] flex flex-col items-center justify-center text-[#8E8E8E] text-[10px]"
                           >
                             <ImageIcon className="w-4 h-4 mb-1" />
                             <span>Photo {prod.files.length + phIdx + 1}</span>
@@ -511,7 +511,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                     </div>
 
                     {/* Fabric and Specs preview */}
-                    <div className="text-[11px] text-white/60 bg-[#031C22] p-2.5 rounded-xl border border-white/5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] text-[#5A5A5A] bg-[#031C22] p-2.5 rounded-none border border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2">
                       <span><strong>Fabric:</strong> {prod.fabric} ({prod.gsm} GSM)</span>
                       <span><strong>Sizes:</strong> 2-3Y, 4-5Y, 6-7Y, 8-9Y, 10-12Y</span>
                       <span><strong>Tiruppur Mill Standards:</strong> Pre-Shrunk Bio-Washed</span>
@@ -526,11 +526,11 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
         </div>
 
         {/* ================= MODAL FOOTER ================= */}
-        <div className="px-6 py-4 bg-[#052229] border-t border-white/10 flex items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-4 bg-[#F4F4F4] border-t border-[#E5E5E5] flex items-center justify-between gap-4 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2 bg-[#F4F4F4] hover:bg-[#E9ECEF] text-black rounded-none text-xs font-semibold transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -540,7 +540,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
               type="button"
               disabled={isSyncing}
               onClick={handleCommitToDatabase}
-              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-[#072D36] font-display font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-black font-display font-bold text-xs rounded-none shadow-none transition-all cursor-pointer disabled:opacity-50"
             >
               <Database className="w-4 h-4" />
               <span>

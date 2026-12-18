@@ -173,36 +173,36 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
       <div className="fixed inset-0 drawer-backdrop" onClick={onClose} />
 
-      <div className="relative bg-white text-[#0A0A0A] border border-[#0A0A0A] max-w-md w-full overflow-hidden shadow-2xl z-10 text-left">
+      <div className="relative bg-white text-black border border-[#E5E5E5] max-w-md w-full overflow-hidden shadow-2xl z-10 text-left">
         {/* Header */}
-        <div className="p-6 border-b border-[#E5E5E5] relative">
+        <div className="p-6 sm:p-7 border-b border-[#E5E5E5] bg-[#F4F4F4] relative">
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 p-1.5 text-[#525252] hover:text-[#0A0A0A] cursor-pointer transition-colors"
+            className="absolute top-5 right-5 p-2 text-[#5A5A5A] hover:text-black cursor-pointer transition-colors"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
 
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[#FD4900] font-semibold">
             Client &amp; Studio Access
           </p>
-          <h2 className="editorial-display text-3xl sm:text-4xl text-[#0A0A0A] mt-1">
-            XAPIC ACCOUNT
+          <h2 className="editorial-display text-2xl sm:text-3xl text-black mt-1">
+            XAPIC Account
           </h2>
 
-          {/* Tab Switcher */}
-          <div className="grid grid-cols-2 mt-5 border border-[#0A0A0A]">
+          {/* Segmented Tab Switcher */}
+          <div className="grid grid-cols-2 mt-5 p-1 bg-[#E5E5E5]">
             <button
               type="button"
               onClick={() => {
                 setTab('signin');
                 setErrorMessage(null);
               }}
-              className={`py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                 tab === 'signin'
-                  ? 'bg-[#0A0A0A] text-white font-semibold'
-                  : 'bg-white text-[#525252] hover:text-[#0A0A0A]'
+                  ? 'bg-black text-white'
+                  : 'text-[#5A5A5A] hover:text-black'
               }`}
             >
               Sign In
@@ -213,10 +213,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 setTab('register');
                 setErrorMessage(null);
               }}
-              className={`py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                 tab === 'register'
-                  ? 'bg-[#0A0A0A] text-white font-semibold'
-                  : 'bg-white text-[#525252] hover:text-[#0A0A0A]'
+                  ? 'bg-black text-white'
+                  : 'text-[#5A5A5A] hover:text-black'
               }`}
             >
               Register
@@ -225,9 +225,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-6 sm:p-7 space-y-5">
           {errorMessage && (
-            <div className="p-3 bg-[#FFF5F5] border border-[#A80008] text-xs text-[#A80008] flex items-center gap-2">
+            <div className="p-3.5 bg-[#FFF5F2] border border-[#FD4900] text-xs text-[#FD4900] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -235,18 +235,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {tab === 'admin-setup' ? (
             <form onSubmit={handleAdminSetup} className="space-y-4">
-              <div className="p-3.5 bg-[#F5F7FA] border border-[#D4D4D4] text-xs text-[#262626] flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#0A0A0A] shrink-0 mt-0.5" />
+              <div className="p-4 bg-[#F4F4F4] border border-[#E5E5E5] text-xs text-[#5A5A5A] flex items-start gap-3">
+                <ShieldCheck className="w-4 h-4 text-[#FD4900] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-[#0A0A0A]">First-Time Admin Setup</p>
-                  <p className="text-[#525252] mt-0.5">
-                    Set a password for the <span className="font-mono font-semibold">admin</span> account to unlock the Operations Hub.
+                  <p className="font-semibold text-black">First-Time Admin Setup</p>
+                  <p className="mt-0.5 leading-relaxed">
+                    Set a password for the <strong className="text-black">admin</strong>{' '}
+                    account to unlock your studio catalog and order hub.
                   </p>
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1.5">
                   Admin Password (min 6 chars)
                 </label>
                 <div className="relative">
@@ -257,12 +258,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     placeholder="Create a strong admin password"
                     autoFocus
                     required
-                    className="w-full px-3.5 pr-10 py-2.5 border border-[#D4D4D4] text-sm text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#0A0A0A]"
+                    className="w-full px-4 pr-10 py-3 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black placeholder:text-[#8E8E8E] focus:outline-none focus:border-black"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#0A0A0A] cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5A5A5A] hover:text-black cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -271,7 +272,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1.5">
                   Confirm Password
                 </label>
                 <input
@@ -280,14 +281,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter admin password"
                   required
-                  className="w-full px-3.5 py-2.5 border border-[#D4D4D4] text-sm text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#0A0A0A]"
+                  className="w-full px-4 py-3 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black placeholder:text-[#8E8E8E] focus:outline-none focus:border-black"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-5 bg-[#0A0A0A] hover:bg-[#1D4ED8] text-white font-mono text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-6 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
               >
                 <span>{isLoading ? 'Configuring...' : 'Set Admin Password'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -296,7 +297,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ) : tab === 'signin' ? (
             <form onSubmit={handleSignIn} className="space-y-4">
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1.5">
                   Username
                 </label>
                 <input
@@ -306,12 +307,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder="Enter your username"
                   autoFocus
                   required
-                  className="w-full px-3.5 py-2.5 border border-[#D4D4D4] text-sm font-mono text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#0A0A0A]"
+                  className="w-full px-4 py-3 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black placeholder:text-[#8E8E8E] focus:outline-none focus:border-black"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1.5">
                   Password
                 </label>
                 <div className="relative">
@@ -321,12 +322,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
                     required
-                    className="w-full px-3.5 pr-10 py-2.5 border border-[#D4D4D4] text-sm text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#0A0A0A]"
+                    className="w-full px-4 pr-10 py-3 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black placeholder:text-[#8E8E8E] focus:outline-none focus:border-black"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#0A0A0A] cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5A5A5A] hover:text-black cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -337,7 +338,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-5 bg-[#0A0A0A] hover:bg-[#1D4ED8] text-white font-mono text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-6 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
               >
                 <span>{isLoading ? 'Verifying...' : 'Sign In'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -346,7 +347,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ) : (
             <form onSubmit={handleRegister} className="space-y-3.5">
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1">
                   Full Name
                 </label>
                 <input
@@ -354,13 +355,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Arun Kumar"
-                  className="w-full px-3.5 py-2.5 border border-[#D4D4D4] text-sm text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                  className="w-full px-4 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black focus:outline-none focus:border-black"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1">
-                  Username *
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1">
+                  Username
                 </label>
                 <input
                   type="text"
@@ -368,12 +369,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
                   placeholder="arunkumar"
                   required
-                  className="w-full px-3.5 py-2.5 border border-[#D4D4D4] text-sm font-mono text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                  className="w-full px-4 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black focus:outline-none focus:border-black"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1">
                   Email (Optional)
                 </label>
                 <input
@@ -381,13 +382,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full px-3.5 py-2.5 border border-[#D4D4D4] text-sm text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                  className="w-full px-4 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black focus:outline-none focus:border-black"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] mb-1">
-                  Password *
+                <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5A5A5A] mb-1">
+                  Password (min 6 chars)
                 </label>
                 <div className="relative">
                   <input
@@ -396,12 +397,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
                     required
-                    className="w-full px-3.5 pr-10 py-2.5 border border-[#D4D4D4] text-sm text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                    className="w-full px-4 pr-10 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] text-sm text-black focus:outline-none focus:border-black"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#0A0A0A] cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5A5A5A] hover:text-black cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -411,7 +412,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-5 bg-[#0A0A0A] hover:bg-[#1D4ED8] text-white font-mono text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-6 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
               >
                 <span>{isLoading ? 'Creating...' : 'Create Account'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -419,7 +420,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </form>
           )}
 
-          {/* First-time Admin Claim Option (only shown before admin is configured) */}
           {!adminConfigured && tab !== 'admin-setup' && (
             <div className="pt-4 border-t border-[#E5E5E5]">
               <button
@@ -430,17 +430,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setConfirmPassword('');
                   setErrorMessage(null);
                 }}
-                className="w-full p-3 border border-[#0A0A0A] hover:bg-[#F5F5F5] text-left transition-colors cursor-pointer flex items-center justify-between"
+                className="w-full p-3.5 border border-[#E5E5E5] hover:border-black text-left transition-colors cursor-pointer flex items-center justify-between bg-[#F4F4F4]"
               >
                 <div>
-                  <span className="block text-xs font-semibold text-[#0A0A0A]">
+                  <span className="block text-xs font-semibold text-black">
                     First-Time Admin Setup
                   </span>
-                  <span className="block font-mono text-[10px] text-[#525252] mt-0.5">
+                  <span className="block text-[11px] text-[#5A5A5A] mt-0.5">
                     Create your admin password to unlock Operations Hub
                   </span>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[#0A0A0A]" />
+                <ArrowRight className="w-4 h-4 text-[#FD4900]" />
               </button>
             </div>
           )}

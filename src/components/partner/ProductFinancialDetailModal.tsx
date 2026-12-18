@@ -62,12 +62,12 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl bg-[#072D36] border border-white/15 rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-white font-sans">
+      <div className="relative w-full max-w-5xl bg-white border border-[#E5E5E5] rounded-none shadow-none flex flex-col max-h-[92vh] overflow-hidden text-black font-sans">
         
         {/* ================= MODAL HEADER ================= */}
-        <div className="px-6 py-4.5 bg-[#052229] border-b border-white/10 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-4.5 bg-[#F4F4F4] border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-14 h-16 rounded-xl overflow-hidden bg-black/40 border border-white/15 shrink-0 shadow-inner">
+            <div className="w-14 h-16 rounded-none overflow-hidden bg-black/40 border border-[#E5E5E5] shrink-0 shadow-inner">
               <img 
                 src={financials.image} 
                 alt={financials.title} 
@@ -80,30 +80,30 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
                   {financials.sku}
                 </span>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                  financials.category === 'boys' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                  financials.category === 'boys' ? 'bg-[#FA9819]/15 text-[#FD4900] border border-[#FD4900]' : 'bg-[#FD4900]/10 text-[#FD4900] border border-[#FD4900]'
                 }`}>
                   {financials.category === 'boys' ? 'Boys Squad' : 'Girls Magic'}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-white/10 text-white/90 capitalize border border-white/15">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-[#F4F4F4] text-black capitalize border border-[#E5E5E5]">
                   Section: {financials.subcategory}
                 </span>
-                <span className="text-[10px] text-amber-400 font-mono">
+                <span className="text-[10px] text-[#FD4900] font-mono">
                   Batch: {product.batchNumber}
                 </span>
                 {product.status === 'disabled' ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#FA9819]/15 text-[#FD4900] border border-[#FD4900]">
                     ⏸️ Disabled (Hidden)
                   </span>
                 ) : (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#F4F4F4] text-black border border-[#E5E5E5]">
                     🟢 Live in Store
                   </span>
                 )}
               </div>
-              <h2 className="text-lg font-display font-bold text-white truncate mt-1">
+              <h2 className="text-lg font-display font-bold text-black truncate mt-1">
                 {financials.title}
               </h2>
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-[#5A5A5A]">
                 Product Sales Timeline, Customer Returns & Profit Valuation Engine
               </p>
             </div>
@@ -112,7 +112,7 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="p-2 text-white/60 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 text-[#5A5A5A] hover:text-black rounded-none hover:bg-[#F4F4F4] transition-colors cursor-pointer"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
@@ -121,68 +121,68 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
         </div>
 
         {/* ================= 4 FINANCIAL KPI CARDS ================= */}
-        <div className="px-6 py-4 bg-[#031C22] border-b border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
+        <div className="px-6 py-4 bg-[#031C22] border-b border-[#E5E5E5] grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
           
           {/* 1. Net Profit Card */}
-          <div className="p-3.5 bg-gradient-to-br from-emerald-950/60 to-emerald-900/30 border border-emerald-500/30 rounded-2xl">
-            <div className="flex items-center justify-between text-emerald-400 text-xs font-semibold">
+          <div className="p-3.5 bg-gradient-to-br from-emerald-950/60 to-emerald-900/30 border border-[#E5E5E5] rounded-none">
+            <div className="flex items-center justify-between text-black text-xs font-semibold">
               <span className="flex items-center gap-1.5">
                 <IndianRupee className="w-3.5 h-3.5" />
                 <span>Net Mill Profit</span>
               </span>
-              <span className="text-[11px] font-mono bg-emerald-500/20 px-1.5 py-0.2 rounded font-bold">
+              <span className="text-[11px] font-mono bg-[#F4F4F4] px-1.5 py-0.2 rounded font-bold">
                 {financials.unitMarginPercent}% margin
               </span>
             </div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-emerald-300 mt-1">
+            <div className="text-xl sm:text-2xl font-black font-mono text-black mt-1">
               ₹{financials.netProfit.toLocaleString('en-IN')}
             </div>
-            <div className="text-[11px] text-emerald-200/70 mt-0.5">
+            <div className="text-[11px] text-black mt-0.5">
               ₹{financials.unitMargin} net profit / piece
             </div>
           </div>
 
           {/* 2. Gross Value / Sales GMV */}
-          <div className="p-3.5 bg-gradient-to-br from-amber-950/60 to-amber-900/30 border border-amber-500/30 rounded-2xl">
-            <div className="flex items-center justify-between text-amber-400 text-xs font-semibold">
+          <div className="p-3.5 bg-gradient-to-br from-amber-950/60 to-amber-900/30 border border-[#FD4900] rounded-none">
+            <div className="flex items-center justify-between text-[#FD4900] text-xs font-semibold">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span>Total Sold Value (GMV)</span>
               </span>
-              <span className="text-[11px] font-mono bg-amber-500/20 px-1.5 py-0.2 rounded font-bold">
+              <span className="text-[11px] font-mono bg-[#FA9819]/15 px-1.5 py-0.2 rounded font-bold">
                 {financials.unitsSold} pcs
               </span>
             </div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-amber-300 mt-1">
+            <div className="text-xl sm:text-2xl font-black font-mono text-[#FD4900] mt-1">
               ₹{financials.grossRevenue.toLocaleString('en-IN')}
             </div>
-            <div className="text-[11px] text-amber-200/70 mt-0.5">
+            <div className="text-[11px] text-[#FD4900]/70 mt-0.5">
               Across {financials.salesEvents.length} order dispatches
             </div>
           </div>
 
           {/* 3. Returns & Defect Rate */}
-          <div className="p-3.5 bg-gradient-to-br from-rose-950/60 to-rose-900/30 border border-rose-500/30 rounded-2xl">
-            <div className="flex items-center justify-between text-rose-400 text-xs font-semibold">
+          <div className="p-3.5 bg-gradient-to-br from-rose-950/60 to-rose-900/30 border border-[#FD4900] rounded-none">
+            <div className="flex items-center justify-between text-[#FD4900] text-xs font-semibold">
               <span className="flex items-center gap-1.5">
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Customer Returns</span>
               </span>
-              <span className="text-[11px] font-mono bg-rose-500/20 px-1.5 py-0.2 rounded font-bold">
+              <span className="text-[11px] font-mono bg-[#FD4900]/10 px-1.5 py-0.2 rounded font-bold">
                 {financials.returnRatePercent}% rate
               </span>
             </div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-rose-300 mt-1">
+            <div className="text-xl sm:text-2xl font-black font-mono text-[#FD4900] mt-1">
               {financials.unitsReturned} pcs
             </div>
-            <div className="text-[11px] text-rose-200/70 mt-0.5">
+            <div className="text-[11px] text-[#FD4900] mt-0.5">
               Refund value: ₹{financials.totalRefunds.toLocaleString('en-IN')}
             </div>
           </div>
 
           {/* 4. Warehouse Stock Value */}
-          <div className="p-3.5 bg-gradient-to-br from-cyan-950/60 to-cyan-900/30 border border-cyan-500/30 rounded-2xl">
-            <div className="flex items-center justify-between text-cyan-400 text-xs font-semibold">
+          <div className="p-3.5 bg-gradient-to-br from-cyan-950/60 to-cyan-900/30 border border-cyan-500/30 rounded-none">
+            <div className="flex items-center justify-between text-[#FD4900] text-xs font-semibold">
               <span className="flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5" />
                 <span>Stock Asset Value</span>
@@ -202,14 +202,14 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
         </div>
 
         {/* ================= NAVIGATION SUB-TABS ================= */}
-        <div className="px-6 py-2.5 bg-[#04171C] border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-2.5 bg-[#04171C] border-b border-[#E5E5E5] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('timeline')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'timeline'
-                  ? 'bg-amber-400 text-[#072D36] shadow-sm'
-                  : 'text-white/60 hover:text-white hover:bg-white/5'
+                  ? 'bg-black text-white shadow-none'
+                  : 'text-[#5A5A5A] hover:text-black hover:bg-[#F4F4F4]'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -218,10 +218,10 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
 
             <button
               onClick={() => setActiveTab('returns')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'returns'
-                  ? 'bg-rose-500 text-white shadow-sm'
-                  : 'text-white/60 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#FD4900] text-white shadow-none'
+                  : 'text-[#5A5A5A] hover:text-black hover:bg-[#F4F4F4]'
               }`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -230,10 +230,10 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
 
             <button
               onClick={() => setActiveTab('economics')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'economics'
-                  ? 'bg-emerald-500 text-[#072D36] shadow-sm'
-                  : 'text-white/60 hover:text-white hover:bg-white/5'
+                  ? 'bg-black text-white shadow-none'
+                  : 'text-[#5A5A5A] hover:text-black hover:bg-[#F4F4F4]'
               }`}
             >
               <IndianRupee className="w-3.5 h-3.5" />
@@ -241,10 +241,10 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-[11px] text-white/50">
-            <span>Direct Looms MRP: <strong className="text-white font-mono">₹{financials.sellingPrice}</strong></span>
+          <div className="hidden sm:flex items-center gap-2 text-[11px] text-[#5A5A5A]">
+            <span>Direct Looms MRP: <strong className="text-black font-mono">₹{financials.sellingPrice}</strong></span>
             <span>&bull;</span>
-            <span>Mill Cost: <strong className="text-white font-mono">₹{financials.costPrice}</strong></span>
+            <span>Mill Cost: <strong className="text-black font-mono">₹{financials.costPrice}</strong></span>
           </div>
         </div>
 
@@ -256,28 +256,28 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
             <div className="space-y-4 animate-in fade-in duration-150">
               
               {/* Monthly Velocity Strip */}
-              <div className="p-4 bg-[#052229] rounded-2xl border border-white/10">
+              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#FD4900] flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5" />
                     <span>Monthly Sales & Profit Velocity</span>
                   </span>
-                  <span className="text-[11px] text-white/50">
+                  <span className="text-[11px] text-[#5A5A5A]">
                     Chronological performance since batch creation
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {financials.monthlyBreakdown.map((m) => (
-                    <div key={m.month} className="p-3 bg-[#031C22] rounded-xl border border-white/10 flex items-center justify-between">
+                    <div key={m.month} className="p-3 bg-[#031C22] rounded-none border border-[#E5E5E5] flex items-center justify-between">
                       <div>
-                        <span className="text-xs text-white/60 font-semibold">{m.month}</span>
-                        <div className="text-base font-black font-mono text-white mt-0.5">
+                        <span className="text-xs text-[#5A5A5A] font-semibold">{m.month}</span>
+                        <div className="text-base font-black font-mono text-black mt-0.5">
                           {m.units} pcs sold
                         </div>
                       </div>
                       <div className="text-right font-mono">
-                        <div className="text-xs font-bold text-emerald-400">+₹{m.profit.toLocaleString('en-IN')}</div>
-                        <div className="text-[10px] text-white/40">Revenue: ₹{m.revenue.toLocaleString('en-IN')}</div>
+                        <div className="text-xs font-bold text-black">+₹{m.profit.toLocaleString('en-IN')}</div>
+                        <div className="text-[10px] text-[#8E8E8E]">Revenue: ₹{m.revenue.toLocaleString('en-IN')}</div>
                       </div>
                     </div>
                   ))}
@@ -288,28 +288,28 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-1 max-w-sm">
                   <div className="relative w-full">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8E8E]" />
                     <input
                       type="text"
                       placeholder="Search customer, order #, city, size..."
                       value={searchSale}
                       onChange={(e) => setSearchSale(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-[#052229] border border-white/15 rounded-xl text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-amber-400"
+                      className="w-full pl-8 pr-3 py-1.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs placeholder:text-[#8E8E8E] focus:outline-none focus:border-[#FD4900]"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-white/50 text-[11px]">Status:</span>
-                  <div className="flex items-center gap-1 bg-[#052229] p-0.5 rounded-xl border border-white/10">
+                  <span className="text-[#5A5A5A] text-[11px]">Status:</span>
+                  <div className="flex items-center gap-1 bg-[#F4F4F4] p-0.5 rounded-none border border-[#E5E5E5]">
                     {(['all', 'delivered', 'in_transit', 'returned'] as const).map((st) => (
                       <button
                         key={st}
                         onClick={() => setStatusFilter(st)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-none text-xs font-semibold capitalize transition-all cursor-pointer ${
                           statusFilter === st
-                            ? 'bg-amber-400 text-[#072D36] shadow-xs'
-                            : 'text-white/60 hover:text-white'
+                            ? 'bg-black text-white shadow-none'
+                            : 'text-[#5A5A5A] hover:text-black'
                         }`}
                       >
                         {st === 'all' ? 'All Sales' : st.replace('_', ' ')}
@@ -320,10 +320,10 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
               </div>
 
               {/* Sales Events Table */}
-              <div className="bg-[#052229] rounded-2xl border border-white/10 overflow-hidden">
+              <div className="bg-[#F4F4F4] rounded-none border border-[#E5E5E5] overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#031C22] border-b border-white/10 text-white/60 font-semibold uppercase tracking-wider text-[11px]">
+                    <thead className="bg-[#031C22] border-b border-[#E5E5E5] text-[#5A5A5A] font-semibold uppercase tracking-wider text-[11px]">
                       <tr>
                         <th className="py-3 px-4">Date & Time</th>
                         <th className="py-3 px-3">Order ID</th>
@@ -338,50 +338,50 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
                     <tbody className="divide-y divide-white/5 font-sans">
                       {filteredSales.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="py-10 text-center text-white/40">
+                          <td colSpan={8} className="py-10 text-center text-[#8E8E8E]">
                             No sales records match the selected filter.
                           </td>
                         </tr>
                       ) : (
                         filteredSales.map((sale) => (
-                          <tr key={sale.id} className="hover:bg-white/5 transition-colors">
+                          <tr key={sale.id} className="hover:bg-[#F4F4F4] transition-colors">
                             <td className="py-3 px-4 font-mono text-[11px] whitespace-nowrap">
-                              <div className="text-white font-semibold">{sale.orderDate}</div>
-                              <div className="text-white/40 text-[10px]">{sale.orderTime}</div>
+                              <div className="text-black font-semibold">{sale.orderDate}</div>
+                              <div className="text-[#8E8E8E] text-[10px]">{sale.orderTime}</div>
                             </td>
 
                             <td className="py-3 px-3 font-mono text-[11px] font-bold text-cyan-300">
                               {sale.orderId}
-                              <div className="text-[10px] text-white/40 font-normal">{sale.trackingNumber}</div>
+                              <div className="text-[10px] text-[#8E8E8E] font-normal">{sale.trackingNumber}</div>
                             </td>
 
                             <td className="py-3 px-3">
-                              <div className="font-semibold text-white truncate max-w-[160px]">{sale.customerName}</div>
-                              <div className="text-[11px] text-white/50 flex items-center gap-1">
-                                <MapPin className="w-2.5 h-2.5 text-amber-400" />
+                              <div className="font-semibold text-black truncate max-w-[160px]">{sale.customerName}</div>
+                              <div className="text-[11px] text-[#5A5A5A] flex items-center gap-1">
+                                <MapPin className="w-2.5 h-2.5 text-[#FD4900]" />
                                 <span>{sale.city}, {sale.state}</span>
                               </div>
                             </td>
 
                             <td className="py-3 px-3 text-center">
-                              <span className="font-mono font-bold bg-white/10 px-2 py-0.5 rounded text-white text-[11px]">
+                              <span className="font-mono font-bold bg-[#F4F4F4] px-2 py-0.5 rounded text-black text-[11px]">
                                 {sale.size}
                               </span>
-                              <span className="text-white/40 text-[11px] ml-1.5">
+                              <span className="text-[#8E8E8E] text-[11px] ml-1.5">
                                 x{sale.quantity}
                               </span>
                             </td>
 
-                            <td className="py-3 px-3 text-right font-mono font-bold text-white">
+                            <td className="py-3 px-3 text-right font-mono font-bold text-black">
                               ₹{sale.grossAmount}
                             </td>
 
-                            <td className="py-3 px-3 text-right font-mono font-bold text-emerald-400">
+                            <td className="py-3 px-3 text-right font-mono font-bold text-black">
                               +₹{sale.profitEarned}
                             </td>
 
                             <td className="py-3 px-3 text-center">
-                              <span className="uppercase text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/70">
+                              <span className="uppercase text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F4F4F4] border border-[#E5E5E5] text-[#5A5A5A]">
                                 {sale.paymentMethod}
                               </span>
                             </td>
@@ -389,16 +389,16 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
                             <td className="py-3 px-4 text-center">
                               <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full capitalize ${
                                 sale.status === 'delivered'
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                  ? 'bg-[#F4F4F4] text-black border border-[#E5E5E5]'
                                   : sale.status === 'in_transit'
                                   ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
                                   : sale.status === 'returned'
-                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                  ? 'bg-[#FD4900]/10 text-[#FD4900] border border-[#FD4900]'
+                                  : 'bg-[#FA9819]/15 text-[#FD4900] border border-[#FD4900]'
                               }`}>
-                                {sale.status === 'delivered' && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                                {sale.status === 'delivered' && <CheckCircle2 className="w-3 h-3 text-black" />}
                                 {sale.status === 'in_transit' && <Truck className="w-3 h-3 text-blue-400" />}
-                                {sale.status === 'returned' && <RotateCcw className="w-3 h-3 text-rose-400" />}
+                                {sale.status === 'returned' && <RotateCcw className="w-3 h-3 text-[#FD4900]" />}
                                 <span>{sale.status.replace('_', ' ')}</span>
                               </span>
                             </td>
@@ -418,36 +418,36 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
             <div className="space-y-4 animate-in fade-in duration-150">
               
               {/* Returns Quality Benchmark Banner */}
-              <div className="p-4 bg-gradient-to-r from-rose-950/50 via-[#052229] to-[#052229] rounded-2xl border border-rose-500/30 flex flex-wrap items-center justify-between gap-4">
+              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#FD4900] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300">
+                  <div className="w-10 h-10 rounded-none bg-[#FD4900]/10 border border-[#FD4900] flex items-center justify-center text-[#FD4900]">
                     <RotateCcw className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-black flex items-center gap-2">
                       <span>Total Product Returns: {financials.unitsReturned} garments</span>
-                      <span className="text-xs bg-rose-500/30 text-rose-300 px-2 py-0.2 rounded-full font-mono">
+                      <span className="text-xs bg-[#FD4900]/10 text-[#FD4900] px-2 py-0.2 rounded-full font-mono">
                         {financials.returnRatePercent}%
                       </span>
                     </h3>
-                    <p className="text-xs text-white/60">
+                    <p className="text-xs text-[#5A5A5A]">
                       Tiruppur mill industry average for kids knitwear is ~6.8%. This style maintains a very healthy low defect rate.
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right font-mono">
-                  <span className="text-[11px] text-white/50 block">Net Refund Value Impact:</span>
-                  <span className="text-base font-bold text-rose-300">-₹{financials.totalRefunds.toLocaleString('en-IN')}</span>
+                  <span className="text-[11px] text-[#5A5A5A] block">Net Refund Value Impact:</span>
+                  <span className="text-base font-bold text-[#FD4900]">-₹{financials.totalRefunds.toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
               {/* Returns Log Items */}
               {financials.returnEvents.length === 0 ? (
-                <div className="p-12 text-center bg-[#052229] rounded-2xl border border-white/10">
-                  <ShieldCheck className="w-10 h-10 text-emerald-400 mx-auto mb-2" />
-                  <p className="font-bold text-white text-sm">Zero Returns Reported!</p>
-                  <p className="text-xs text-white/50 mt-1">
+                <div className="p-12 text-center bg-[#F4F4F4] rounded-none border border-[#E5E5E5]">
+                  <ShieldCheck className="w-10 h-10 text-black mx-auto mb-2" />
+                  <p className="font-bold text-black text-sm">Zero Returns Reported!</p>
+                  <p className="text-xs text-[#5A5A5A] mt-1">
                     Every piece sold for this style has been kept and satisfied by parents.
                   </p>
                 </div>
@@ -456,37 +456,37 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
                   {financials.returnEvents.map((ret) => (
                     <div 
                       key={ret.id}
-                      className="p-4 bg-[#052229] rounded-2xl border border-white/10 hover:border-white/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] hover:border-[#E5E5E5] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono font-bold text-cyan-300">{ret.orderId}</span>
-                          <span className="text-white/30">&bull;</span>
-                          <span className="text-white/60 font-mono">{ret.returnDate}</span>
-                          <span className="text-white/30">&bull;</span>
-                          <span className="bg-white/10 px-2 py-0.2 rounded text-[11px] font-mono text-white">
+                          <span className="text-[#8E8E8E]">&bull;</span>
+                          <span className="text-[#5A5A5A] font-mono">{ret.returnDate}</span>
+                          <span className="text-[#8E8E8E]">&bull;</span>
+                          <span className="bg-[#F4F4F4] px-2 py-0.2 rounded text-[11px] font-mono text-black">
                             Size: {ret.size}
                           </span>
-                          <span className="text-white/30">&bull;</span>
-                          <span className="text-white/70 font-medium">{ret.customerName} ({ret.city}, {ret.state})</span>
+                          <span className="text-[#8E8E8E]">&bull;</span>
+                          <span className="text-[#5A5A5A] font-medium">{ret.customerName} ({ret.city}, {ret.state})</span>
                         </div>
 
-                        <div className="text-white text-sm font-semibold flex items-center gap-1.5 pt-0.5">
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <div className="text-black text-sm font-semibold flex items-center gap-1.5 pt-0.5">
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#FD4900] shrink-0" />
                           <span>Return Reason: {ret.reason}</span>
                         </div>
 
-                        <div className="text-[11px] text-emerald-400/90 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        <div className="text-[11px] text-black flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3 text-black" />
                           <span>Condition: {ret.condition}</span>
                         </div>
                       </div>
 
-                      <div className="text-right sm:shrink-0 font-mono pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
-                        <div className="text-rose-300 font-bold text-sm">
+                      <div className="text-right sm:shrink-0 font-mono pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E5E5E5]">
+                        <div className="text-[#FD4900] font-bold text-sm">
                           Refund: ₹{ret.refundAmount}
                         </div>
-                        <div className="text-[10px] text-white/40">
+                        <div className="text-[10px] text-[#8E8E8E]">
                           Reverse Logistics Loss: ₹{ret.lossImpact}
                         </div>
                       </div>
@@ -505,44 +505,44 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
                 {/* Cost & Profit Waterfall */}
-                <div className="p-5 bg-[#052229] rounded-2xl border border-white/10 space-y-4">
-                  <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="p-5 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-4">
+                  <h3 className="text-sm font-bold text-[#FD4900] uppercase tracking-wider flex items-center gap-1.5">
                     <IndianRupee className="w-4 h-4" />
                     <span>Unit Economics Breakdown (Per Piece)</span>
                   </h3>
 
                   <div className="space-y-2.5 text-xs divide-y divide-white/5 font-sans">
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-white/70">Selling Price (Direct Looms MRP):</span>
-                      <span className="font-mono font-bold text-white text-sm">₹{financials.sellingPrice}</span>
+                      <span className="text-[#5A5A5A]">Selling Price (Direct Looms MRP):</span>
+                      <span className="font-mono font-bold text-black text-sm">₹{financials.sellingPrice}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">100% Combed Yarn & Fabric Knitting:</span>
-                      <span className="font-mono text-white/90">₹{Math.round(financials.costPrice * 0.52)}</span>
+                      <span className="text-[#5A5A5A]">100% Combed Yarn & Fabric Knitting:</span>
+                      <span className="font-mono text-black">₹{Math.round(financials.costPrice * 0.52)}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Dyeing & Enzyme Bio-Wash Finish:</span>
-                      <span className="font-mono text-white/90">₹{Math.round(financials.costPrice * 0.18)}</span>
+                      <span className="text-[#5A5A5A]">Dyeing & Enzyme Bio-Wash Finish:</span>
+                      <span className="font-mono text-black">₹{Math.round(financials.costPrice * 0.18)}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Precision Tailoring & Flatlock Stitch:</span>
-                      <span className="font-mono text-white/90">₹{Math.round(financials.costPrice * 0.20)}</span>
+                      <span className="text-[#5A5A5A]">Precision Tailoring & Flatlock Stitch:</span>
+                      <span className="font-mono text-black">₹{Math.round(financials.costPrice * 0.20)}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Internal Skin-Safe Labels & Packaging:</span>
-                      <span className="font-mono text-white/90">₹{Math.round(financials.costPrice * 0.10)}</span>
+                      <span className="text-[#5A5A5A]">Internal Skin-Safe Labels & Packaging:</span>
+                      <span className="font-mono text-black">₹{Math.round(financials.costPrice * 0.10)}</span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2.5 font-bold border-t border-white/15">
-                      <span className="text-amber-300">Total Factory Production Cost:</span>
-                      <span className="font-mono text-amber-300 text-sm">₹{financials.costPrice}</span>
+                    <div className="flex items-center justify-between pt-2.5 font-bold border-t border-[#E5E5E5]">
+                      <span className="text-[#FD4900]">Total Factory Production Cost:</span>
+                      <span className="font-mono text-[#FD4900] text-sm">₹{financials.costPrice}</span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2.5 font-black text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20">
+                    <div className="flex items-center justify-between pt-2.5 font-black text-black bg-[#F4F4F4] p-2.5 rounded-none border border-[#E5E5E5]">
                       <span>Net Mill Margin Per Piece:</span>
                       <span className="font-mono text-base">₹{financials.unitMargin} ({financials.unitMarginPercent}%)</span>
                     </div>
@@ -550,7 +550,7 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
                 </div>
 
                 {/* Lifetime Product Ledger Valuation */}
-                <div className="p-5 bg-[#052229] rounded-2xl border border-white/10 space-y-4">
+                <div className="p-5 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-4">
                   <h3 className="text-sm font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Package className="w-4 h-4" />
                     <span>Total Cumulative Performance Ledger</span>
@@ -558,43 +558,43 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
 
                   <div className="space-y-2.5 text-xs divide-y divide-white/5 font-sans">
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-white/70">Total Units Dispatched to Parents:</span>
-                      <span className="font-mono font-bold text-white">{financials.unitsSold} garments</span>
+                      <span className="text-[#5A5A5A]">Total Units Dispatched to Parents:</span>
+                      <span className="font-mono font-bold text-black">{financials.unitsSold} garments</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Gross Sales Value Generated (GMV):</span>
-                      <span className="font-mono font-bold text-white">₹{financials.grossRevenue.toLocaleString('en-IN')}</span>
+                      <span className="text-[#5A5A5A]">Gross Sales Value Generated (GMV):</span>
+                      <span className="font-mono font-bold text-black">₹{financials.grossRevenue.toLocaleString('en-IN')}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Total Manufacturing COGS:</span>
-                      <span className="font-mono text-rose-300 font-semibold">-₹{financials.cogs.toLocaleString('en-IN')}</span>
+                      <span className="text-[#5A5A5A]">Total Manufacturing COGS:</span>
+                      <span className="font-mono text-[#FD4900] font-semibold">-₹{financials.cogs.toLocaleString('en-IN')}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Returns Deductions ({financials.unitsReturned} pcs):</span>
-                      <span className="font-mono text-rose-300 font-semibold">-₹{financials.totalRefunds.toLocaleString('en-IN')}</span>
+                      <span className="text-[#5A5A5A]">Returns Deductions ({financials.unitsReturned} pcs):</span>
+                      <span className="font-mono text-[#FD4900] font-semibold">-₹{financials.totalRefunds.toLocaleString('en-IN')}</span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2.5 font-black text-emerald-300 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20">
+                    <div className="flex items-center justify-between pt-2.5 font-black text-black bg-[#F4F4F4] p-2.5 rounded-none border border-[#E5E5E5]">
                       <span>Total Realized Net Profit:</span>
                       <span className="font-mono text-base">₹{financials.netProfit.toLocaleString('en-IN')}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-3">
-                      <span className="text-white/70">Warehouse Stock on Loom (Remaining):</span>
-                      <span className="font-mono font-bold text-white">{financials.currentStock} pieces</span>
+                      <span className="text-[#5A5A5A]">Warehouse Stock on Loom (Remaining):</span>
+                      <span className="font-mono font-bold text-black">{financials.currentStock} pieces</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Unsold Stock Inventory Valuation (Cost):</span>
+                      <span className="text-[#5A5A5A]">Unsold Stock Inventory Valuation (Cost):</span>
                       <span className="font-mono font-bold text-cyan-300">₹{financials.inventoryCostValue.toLocaleString('en-IN')}</span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-white/70">Potential Retail Realization Value:</span>
-                      <span className="font-mono font-bold text-amber-300">₹{financials.inventoryRetailValue.toLocaleString('en-IN')}</span>
+                      <span className="text-[#5A5A5A]">Potential Retail Realization Value:</span>
+                      <span className="font-mono font-bold text-[#FD4900]">₹{financials.inventoryRetailValue.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                 </div>
@@ -607,14 +607,14 @@ export const ProductFinancialDetailModal: React.FC<ProductFinancialDetailModalPr
         </div>
 
         {/* ================= MODAL FOOTER ================= */}
-        <div className="px-6 py-3.5 bg-[#052229] border-t border-white/10 flex items-center justify-between gap-4 shrink-0">
-          <div className="text-xs text-white/50">
-            Tiruppur Mill Direct Ledger &bull; SKU: <strong className="text-white font-mono">{financials.sku}</strong>
+        <div className="px-6 py-3.5 bg-[#F4F4F4] border-t border-[#E5E5E5] flex items-center justify-between gap-4 shrink-0">
+          <div className="text-xs text-[#5A5A5A]">
+            Tiruppur Mill Direct Ledger &bull; SKU: <strong className="text-black font-mono">{financials.sku}</strong>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            className="px-5 py-2 bg-[#F4F4F4] hover:bg-[#E9ECEF] text-black font-bold text-xs rounded-none transition-colors cursor-pointer"
           >
             Close Report
           </button>

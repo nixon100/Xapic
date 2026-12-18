@@ -3,22 +3,87 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>XAPIC | Modern Apparel — Direct from Tiruppur Looms</title>
-    <meta name="description" content="A considered collection of modern combed-cotton garments crafted directly at Tiruppur looms. Refined fit, 220 GSM fabric clarity, and everyday essentials." />
-    <meta property="og:title" content="XAPIC | Modern Apparel — Direct from Tiruppur Looms" />
-    <meta property="og:description" content="A considered collection of modern combed-cotton garments crafted directly at Tiruppur looms. Refined fit, 220 GSM fabric clarity, and everyday essentials." />
+    <title>XAPIC — Modern Editorial Apparel from Tiruppur</title>
+    <meta
+      name="description"
+      content="Discover XAPIC — refined 220 GSM pure combed-cotton apparel tailored at our Tiruppur atelier for effortless comfort, clean drape, and everyday wear."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#0F172A" />
+
+    <!-- OpenGraph Social Metadata -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="XAPIC" />
+    <meta property="og:title" content="XAPIC — Modern Editorial Apparel from Tiruppur" />
+    <meta
+      property="og:description"
+      content="Discover XAPIC — refined 220 GSM pure combed-cotton apparel tailored at our Tiruppur atelier for effortless comfort, clean drape, and everyday wear."
+    />
+    <meta property="og:image" content="/products/shorts-black/photo-1.jpg" />
+
+    <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    
-    <!-- Google Fonts: Outfit (Modern Clothing Brand Headings) & Inter (Clean Everyday UI & Body) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome for legacy icon compatibility -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="twitter:title" content="XAPIC — Modern Editorial Apparel from Tiruppur" />
+    <meta
+      name="twitter:description"
+      content="Discover XAPIC — refined 220 GSM pure combed-cotton apparel tailored at our Tiruppur atelier for effortless comfort, clean drape, and everyday wear."
+    />
+    <meta name="twitter:image" content="/products/shorts-black/photo-1.jpg" />
+
+    <!-- Dynamic Canonical & OpenGraph URL Sync for Search Console -->
+    <script>
+      (function () {
+        var canonicalUrl = window.location.origin + window.location.pathname;
+        var link = document.createElement('link');
+        link.rel = 'canonical';
+        link.href = canonicalUrl;
+        document.head.appendChild(link);
+
+        var ogUrl = document.createElement('meta');
+        ogUrl.setAttribute('property', 'og:url');
+        ogUrl.content = canonicalUrl;
+        document.head.appendChild(ogUrl);
+      })();
+    </script>
+
+    <!-- Structured Data (Schema.org JSON-LD for Google Search Console) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ClothingStore",
+        "name": "XAPIC",
+        "description": "Modern combed-cotton apparel crafted directly at Tiruppur looms. Breathable 220 GSM cotton essentials for kids.",
+        "image": "/products/shorts-black/photo-1.jpg",
+        "priceRange": "INR 349 - INR 1499",
+        "currenciesAccepted": "INR",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Kangeyam Road",
+          "addressLocality": "Tiruppur",
+          "addressRegion": "Tamil Nadu",
+          "postalCode": "641604",
+          "addressCountry": "IN"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "email": "support@xapickids.com"
+        }
+      }
+    </script>
+
+    <!-- Fonts: Rethink Sans (Primary Architectural Grotesque) & Hedvig Letters Serif (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-white text-[#0A0A0A] font-sans antialiased selection:bg-[#A80008] selection:text-white flex flex-col min-h-screen">
+  <body class="bg-white text-black font-sans antialiased selection:bg-[#FD4900] selection:text-white flex flex-col min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

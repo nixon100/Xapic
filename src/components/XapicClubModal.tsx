@@ -18,24 +18,20 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
 
   const perks = [
     {
-      num: '01',
       title: 'Private 15% Atelier Privilege',
-      desc: 'Automatic savings applied to every combed cotton piece direct from Tiruppur looms.',
+      desc: 'Automatic savings applied to every combed cotton silhouette direct from Tiruppur looms.',
     },
     {
-      num: '02',
       title: 'Complimentary Express Dispatch',
       desc: 'Zero shipping fees across 19,000+ Indian postal codes with priority tracking.',
     },
     {
-      num: '03',
-      title: 'Early Volume Access',
-      desc: 'Preview seasonal drops and limited-edition fabric runs 24 hours ahead of public release.',
+      title: 'Early Seasonal Access',
+      desc: 'Preview seasonal collections and small-batch fabric runs 24 hours ahead of public release.',
     },
     {
-      num: '04',
       title: 'Automatic Code DWL40',
-      desc: 'Privilege code activates directly in your shopping bag at checkout.',
+      desc: 'Your privilege code activates directly inside your shopping bag at checkout.',
     },
   ];
 
@@ -43,42 +39,35 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4">
       <div className="fixed inset-0 drawer-backdrop" onClick={onClose} />
 
-      <div className="relative bg-white text-[#0A0A0A] border border-[#0A0A0A] max-w-lg w-full overflow-hidden shadow-2xl z-10 text-left">
-        {/* Crimson Editorial Header */}
-        <div className="bg-[#9E0000] text-white p-6 sm:p-8 relative">
+      <div className="relative bg-white text-black border border-[#E5E5E5] max-w-lg w-full overflow-hidden shadow-2xl z-10 text-left">
+        {/* Atmospheric Hero Gradient Header */}
+        <div className="redo-gradient-hero text-white p-7 sm:p-8 relative">
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 p-1.5 text-white/80 hover:text-white cursor-pointer transition-colors"
+            className="absolute top-5 right-5 p-2 text-white/85 hover:text-white cursor-pointer transition-colors"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
 
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/75">
-            Studio Membership
+          <p className="text-[11px] uppercase tracking-[0.2em] text-white/90 font-semibold">
+            Atelier Membership
           </p>
-          <h2 className="editorial-display text-4xl sm:text-5xl text-white mt-2">
-            XAPIC CLUB
+          <h2 className="editorial-display text-3xl sm:text-4xl text-white mt-2">
+            XAPIC Privilege
           </h2>
-          <p className="text-xs text-white/85 max-w-sm mt-3 leading-relaxed">
-            Direct mill privileges, complimentary express shipping, and seasonal early access.
+          <p className="text-sm text-white/90 max-w-sm mt-3 leading-relaxed">
+            Direct loom privileges, complimentary express shipping, and early seasonal access.
           </p>
         </div>
 
         {/* Perks List */}
-        <div className="p-6 sm:p-8 space-y-6">
+        <div className="p-7 sm:p-8 space-y-6">
           <div className="divide-y divide-[#E5E5E5]">
             {perks.map((perk) => (
-              <div key={perk.num} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-4">
-                <span className="font-mono text-[11px] font-semibold text-[#A80008] pt-0.5 shrink-0">
-                  {perk.num}
-                </span>
-                <div>
-                  <h4 className="text-xs font-semibold text-[#0A0A0A] uppercase tracking-[0.06em]">
-                    {perk.title}
-                  </h4>
-                  <p className="text-xs text-[#525252] mt-1 leading-relaxed">{perk.desc}</p>
-                </div>
+              <div key={perk.title} className="py-3.5 first:pt-0 last:pb-0">
+                <h4 className="text-sm font-semibold text-black">{perk.title}</h4>
+                <p className="text-xs text-[#5A5A5A] mt-1 leading-relaxed">{perk.desc}</p>
               </div>
             ))}
           </div>
@@ -89,7 +78,7 @@ export const XapicClubModal: React.FC<XapicClubModalProps> = ({
                 onApplyClubCoupon();
                 onClose();
               }}
-              className="w-full py-3.5 px-6 bg-[#0A0A0A] hover:bg-[#A80008] text-white font-mono text-xs uppercase tracking-[0.16em] transition-colors flex items-center justify-between cursor-pointer"
+              className="w-full py-3.5 px-6 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-between cursor-pointer"
             >
               <span>
                 {isClubActive ? 'Membership Active (DWL40 Applied)' : 'Activate Membership — Free'}

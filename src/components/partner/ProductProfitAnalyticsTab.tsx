@@ -156,17 +156,17 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
     <div className="space-y-6">
       
       {/* ================= TOP HEADER BANNER ================= */}
-      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 sm:p-6 rounded-none border border-[#E5E5E5] shadow-none flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700">
+            <span className="p-2 rounded-none bg-[#F4F4F4] border border-[#E5E5E5] text-[#FD4900]">
               <IndianRupee className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-black">
                 Product Sales, Returns & Profit Ledger
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5A5A5A]">
                 Explore individual garment sales dates, customer return logs, realized mill profit, and inventory valuation across every category.
               </p>
             </div>
@@ -175,7 +175,7 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
 
         <button
           onClick={exportCategoryCSV}
-          className="flex items-center gap-2 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer self-start md:self-center"
+          className="flex items-center gap-2 px-3.5 py-2 bg-black hover:bg-[#FD4900] text-white rounded-none text-xs font-semibold shadow-none transition-colors cursor-pointer self-start md:self-center"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export Financial Ledger CSV</span>
@@ -183,41 +183,41 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
       </div>
 
       {/* ================= CATEGORY & SUBCATEGORY SELECTOR ================= */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+      <div className="bg-white p-4 rounded-none border border-[#E5E5E5] shadow-none space-y-4">
         
         {/* Main Category Tabs (All / Boys / Girls) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider mr-1">
+            <span className="text-xs font-bold text-[#5A5A5A] uppercase tracking-wider mr-1">
               Select Category:
             </span>
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <div className="flex items-center gap-1.5 bg-[#F4F4F4] p-1 rounded-none">
               <button
                 onClick={() => { setSelectedCategory('all'); setSelectedSubcategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === 'all'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-black text-white shadow-none'
+                    : 'text-[#5A5A5A] hover:text-black'
                 }`}
               >
                 All Categories (Common)
               </button>
               <button
                 onClick={() => { setSelectedCategory('boys'); setSelectedSubcategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === 'boys'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-blue-600 text-white shadow-none'
+                    : 'text-[#5A5A5A] hover:text-black'
                 }`}
               >
                 Boys Squad ({productFinancialsList.filter((p) => p.category === 'boys').length})
               </button>
               <button
                 onClick={() => { setSelectedCategory('girls'); setSelectedSubcategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === 'girls'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-rose-600 text-white shadow-none'
+                    : 'text-[#5A5A5A] hover:text-black'
                 }`}
               >
                 Girls Magic ({productFinancialsList.filter((p) => p.category === 'girls').length})
@@ -225,16 +225,16 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 font-medium">
-            Showing <strong className="text-slate-800">{filteredFinancials.length}</strong> styles in current view
+          <div className="text-xs text-[#5A5A5A] font-medium">
+            Showing <strong className="text-black">{filteredFinancials.length}</strong> styles in current view
           </div>
         </div>
 
         {/* Subcategories (Sections) Chips */}
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <Layers className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <Layers className="w-3.5 h-3.5 text-[#8E8E8E]" />
+            <span className="text-[11px] font-bold text-[#5A5A5A] uppercase tracking-wider">
               Garment Section / Subcategory:
             </span>
           </div>
@@ -252,15 +252,15 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                 <button
                   key={sub.id}
                   onClick={() => setSelectedSubcategory(sub.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-none text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-indigo-600 text-white shadow-xs font-bold'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                      ? 'bg-black text-white shadow-none font-bold'
+                      : 'bg-[#F4F4F4] hover:bg-[#F4F4F4] text-[#5A5A5A] border border-[#E5E5E5]'
                   }`}
                 >
                   <span>{sub.label}</span>
                   <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-[#5A5A5A]'
                   }`}>
                     {count}
                   </span>
@@ -276,40 +276,40 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* Total Net Profit */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+        <div className="bg-white p-4 rounded-none border border-[#E5E5E5] shadow-none">
+          <div className="flex items-center justify-between text-xs text-[#5A5A5A] font-medium">
             <span>Realized Net Profit</span>
-            <span className="text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded">
+            <span className="text-[10px] font-mono bg-[#F4F4F4] text-emerald-800 font-bold px-1.5 py-0.2 rounded">
               {totals.overallMargin}% avg
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-emerald-600 mt-1">
+          <div className="text-xl sm:text-2xl font-black font-mono text-black mt-1">
             ₹{totals.totalProfit.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-[#8E8E8E] mt-0.5">
             After COGS, dyeing & reverse return costs
           </div>
         </div>
 
         {/* Total Gross Revenue */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+        <div className="bg-white p-4 rounded-none border border-[#E5E5E5] shadow-none">
+          <div className="flex items-center justify-between text-xs text-[#5A5A5A] font-medium">
             <span>Total Sales Value (GMV)</span>
             <span className="text-[10px] font-mono bg-blue-100 text-blue-800 font-bold px-1.5 py-0.2 rounded">
               {totals.totalSold} sold
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-slate-900 mt-1">
+          <div className="text-xl sm:text-2xl font-black font-mono text-black mt-1">
             ₹{totals.totalRevenue.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-[#8E8E8E] mt-0.5">
             Across {totals.productCount} active styles
           </div>
         </div>
 
         {/* Customer Returns */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+        <div className="bg-white p-4 rounded-none border border-[#E5E5E5] shadow-none">
+          <div className="flex items-center justify-between text-xs text-[#5A5A5A] font-medium">
             <span>Customer Returns</span>
             <span className="text-[10px] font-mono bg-rose-100 text-rose-800 font-bold px-1.5 py-0.2 rounded">
               {totals.overallReturnRate}% rate
@@ -318,14 +318,14 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
           <div className="text-xl sm:text-2xl font-black font-mono text-rose-600 mt-1">
             {totals.totalReturns} garments
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-[#8E8E8E] mt-0.5">
             Healthy low sizing defect benchmark
           </div>
         </div>
 
         {/* Warehouse Inventory Cost Value */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
+        <div className="bg-white p-4 rounded-none border border-[#E5E5E5] shadow-none">
+          <div className="flex items-center justify-between text-xs text-[#5A5A5A] font-medium">
             <span>Warehouse Stock Value</span>
             <span className="text-[10px] font-mono bg-cyan-100 text-cyan-800 font-bold px-1.5 py-0.2 rounded">
               {totals.totalStock} in stock
@@ -334,7 +334,7 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
           <div className="text-xl sm:text-2xl font-black font-mono text-cyan-700 mt-1">
             ₹{totals.totalInventoryValue.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-[#8E8E8E] mt-0.5">
             Asset value ready at Tiruppur mills
           </div>
         </div>
@@ -342,24 +342,24 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
       </div>
 
       {/* ================= SEARCH & SORT CONTROLS ================= */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white p-3.5 rounded-none border border-[#E5E5E5] shadow-none flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8E8E]" />
           <input
             type="text"
             placeholder="Search style, SKU, section..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-800"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F4F4F4] border border-[#E5E5E5] rounded-none focus:outline-none focus:border-slate-800"
           />
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-500 font-medium whitespace-nowrap">Sort By:</span>
+          <span className="text-[#5A5A5A] font-medium whitespace-nowrap">Sort By:</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-800 font-medium focus:outline-none cursor-pointer"
+            className="bg-[#F4F4F4] border border-[#E5E5E5] rounded-none px-2.5 py-1 text-black font-medium focus:outline-none cursor-pointer"
           >
             <option value="profit-desc">Highest Net Profit (₹)</option>
             <option value="sold-desc">Highest Units Sold</option>
@@ -371,22 +371,22 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
       </div>
 
       {/* ================= INDIVIDUAL PRODUCTS FINANCIAL TABLE ================= */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+      <div className="bg-white rounded-none border border-[#E5E5E5] shadow-none overflow-hidden">
+        <div className="px-5 py-3.5 bg-[#F4F4F4] border-b border-[#E5E5E5] flex items-center justify-between">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#5A5A5A] flex items-center gap-2">
             <span>Garment Financial Breakdown</span>
-            <span className="text-[11px] text-slate-400 normal-case font-normal">
+            <span className="text-[11px] text-[#8E8E8E] normal-case font-normal">
               (Click any product to inspect sales timeline & customer return logs)
             </span>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 font-semibold">
+          <span className="text-[11px] font-mono text-[#5A5A5A] font-semibold">
             {filteredFinancials.length} Products
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#F4F4F4] border-b border-[#E5E5E5] text-[#5A5A5A] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="py-3 px-4">Garment Style</th>
                 <th className="py-3 px-3">Category & Section</th>
@@ -400,12 +400,12 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                 <th className="py-3 px-4 text-center">Sales & Return Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E5E5E5]">
               {filteredFinancials.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400">
-                    <p className="font-semibold text-slate-700 text-sm">No products found in this section</p>
-                    <p className="text-xs text-slate-500 mt-1">Try resetting the subcategory filter.</p>
+                  <td colSpan={10} className="py-12 text-center text-[#8E8E8E]">
+                    <p className="font-semibold text-[#5A5A5A] text-sm">No products found in this section</p>
+                    <p className="text-xs text-[#5A5A5A] mt-1">Try resetting the subcategory filter.</p>
                   </td>
                 </tr>
               ) : (
@@ -415,7 +415,7 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                   return (
                     <tr
                       key={fin.productId}
-                      className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
+                      className="hover:bg-[#F4F4F4] transition-colors group cursor-pointer"
                       onClick={() => onOpenProductDetail(originalProduct)}
                     >
                       {/* Product Thumbnail & Title */}
@@ -424,11 +424,11 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                           <img
                             src={fin.image}
                             alt={fin.title}
-                            className="w-10 h-13 object-cover object-top rounded-lg border border-slate-200 shrink-0 shadow-2xs"
+                            className="w-10 h-13 object-cover object-top rounded-none border border-[#E5E5E5] shrink-0 shadow-none"
                           />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">
+                              <p className="font-bold text-black group-hover:text-[#FD4900] transition-colors truncate">
                                 {fin.title}
                               </p>
                               {originalProduct?.status === 'disabled' && (
@@ -437,7 +437,7 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                                 </span>
                               )}
                             </div>
-                            <span className="font-mono text-[10px] text-slate-400 font-semibold uppercase">
+                            <span className="font-mono text-[10px] text-[#8E8E8E] font-semibold uppercase">
                               {fin.sku}
                             </span>
                           </div>
@@ -452,38 +452,38 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                           }`}>
                             {fin.category === 'boys' ? 'Boys' : 'Girls'}
                           </span>
-                          <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded capitalize">
+                          <span className="text-[10px] font-medium text-[#5A5A5A] bg-[#F4F4F4] px-1.5 py-0.2 rounded capitalize">
                             {fin.subcategory}
                           </span>
                         </div>
                       </td>
 
                       {/* Selling Price */}
-                      <td className="py-3.5 px-3 text-right font-mono font-bold text-slate-900">
+                      <td className="py-3.5 px-3 text-right font-mono font-bold text-black">
                         ₹{fin.sellingPrice}
                       </td>
 
                       {/* Cost Price */}
-                      <td className="py-3.5 px-3 text-right font-mono text-slate-500">
+                      <td className="py-3.5 px-3 text-right font-mono text-[#5A5A5A]">
                         ₹{fin.costPrice}
                       </td>
 
                       {/* Margin */}
                       <td className="py-3.5 px-3 text-center">
-                        <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        <span className="font-mono text-xs font-bold text-black bg-[#F4F4F4] px-2 py-0.5 rounded-full">
                           {fin.unitMarginPercent}%
                         </span>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
+                        <div className="text-[10px] text-[#8E8E8E] mt-0.5">
                           ₹{fin.unitMargin}/pc
                         </div>
                       </td>
 
                       {/* Units Sold */}
                       <td className="py-3.5 px-3 text-center font-mono">
-                        <span className="font-bold text-slate-800 text-xs">
+                        <span className="font-bold text-black text-xs">
                           {fin.unitsSold} pcs
                         </span>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-[#8E8E8E]">
                           {fin.currentStock} in stock
                         </div>
                       </td>
@@ -491,23 +491,23 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                       {/* Returns */}
                       <td className="py-3.5 px-3 text-center">
                         <span className={`font-mono text-xs font-semibold px-2 py-0.5 rounded-full ${
-                          fin.unitsReturned > 0 ? 'bg-rose-50 text-rose-700' : 'bg-slate-50 text-slate-500'
+                          fin.unitsReturned > 0 ? 'bg-rose-50 text-rose-700' : 'bg-[#F4F4F4] text-[#5A5A5A]'
                         }`}>
                           {fin.unitsReturned} returned
                         </span>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
+                        <div className="text-[10px] text-[#8E8E8E] mt-0.5">
                           {fin.returnRatePercent}% rate
                         </div>
                       </td>
 
                       {/* Gross GMV */}
-                      <td className="py-3.5 px-3 text-right font-mono font-semibold text-slate-700">
+                      <td className="py-3.5 px-3 text-right font-mono font-semibold text-[#5A5A5A]">
                         ₹{fin.grossRevenue.toLocaleString('en-IN')}
                       </td>
 
                       {/* Net Profit */}
                       <td className="py-3.5 px-3 text-right font-mono">
-                        <div className="text-sm font-black text-emerald-600">
+                        <div className="text-sm font-black text-black">
                           ₹{fin.netProfit.toLocaleString('en-IN')}
                         </div>
                       </td>
@@ -520,9 +520,9 @@ export const ProductProfitAnalyticsTab: React.FC<ProductProfitAnalyticsTabProps>
                             e.stopPropagation();
                             onOpenProductDetail(originalProduct);
                           }}
-                          className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-900 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 mx-auto shadow-2xs cursor-pointer"
+                          className="px-3 py-1.5 bg-[#F4F4F4] hover:bg-[#F4F4F4] text-[#FD4900] hover:text-black rounded-none text-xs font-bold transition-all flex items-center gap-1.5 mx-auto shadow-none cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5 text-indigo-600" />
+                          <Eye className="w-3.5 h-3.5 text-[#FD4900]" />
                           <span>Inspect Dates & Profit</span>
                         </button>
                       </td>

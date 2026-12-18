@@ -203,7 +203,7 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
   const lowStockCount = products.filter((p) => p.stockTotal > 0 && p.stockTotal < 20).length;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex antialiased">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#000000] font-sans flex antialiased">
       
       {/* Sidebar Navigation */}
       <PartnerSidebar
@@ -333,8 +333,8 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 bg-black text-white text-xs px-4 py-3 border border-black flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <CheckCircle2 size={16} className="text-[#FD4900] shrink-0" />
           <span className="font-medium">{toastMessage}</span>
         </div>
       )}

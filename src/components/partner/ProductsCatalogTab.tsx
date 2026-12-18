@@ -233,14 +233,14 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
     <div className="space-y-5">
       
       {/* Quick Status Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E5] pb-3">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
             onClick={() => { setFilterTab('all'); setCurrentPage(1); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-3.5 py-1.5 rounded-none text-xs font-semibold transition-all ${
               filterTab === 'all'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-black text-white shadow-none'
+                : 'bg-white text-[#5A5A5A] hover:bg-[#F4F4F4] border border-[#E5E5E5]'
             }`}
           >
             All Products ({countAll})
@@ -248,23 +248,23 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
           <button
             onClick={() => { setFilterTab('active'); setCurrentPage(1); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-none text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filterTab === 'active'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-emerald-600 text-white shadow-none'
+                : 'bg-white text-[#5A5A5A] hover:bg-[#F4F4F4] border border-[#E5E5E5]'
             }`}
             title="Garments visible to customers on the storefront"
           >
-            <span className={`w-2 h-2 rounded-full ${filterTab === 'active' ? 'bg-white' : 'bg-emerald-500'}`} />
+            <span className={`w-2 h-2 ${filterTab === 'active' ? 'bg-[#FD4900]' : 'bg-black'}`} />
             <span>Active / Live ({countActive})</span>
           </button>
 
           <button
             onClick={() => { setFilterTab('disabled'); setCurrentPage(1); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-none text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filterTab === 'disabled'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-amber-600 text-white shadow-none'
+                : 'bg-white text-[#5A5A5A] hover:bg-[#F4F4F4] border border-[#E5E5E5]'
             }`}
             title="Garments temporarily disabled/hidden from customer storefront"
           >
@@ -274,10 +274,10 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
           <button
             onClick={() => { setFilterTab('low_stock'); setCurrentPage(1); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-none text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filterTab === 'low_stock'
-                ? 'bg-amber-700 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-amber-700 text-white shadow-none'
+                : 'bg-white text-[#5A5A5A] hover:bg-[#F4F4F4] border border-[#E5E5E5]'
             }`}
           >
             <AlertTriangle size={13} className={filterTab === 'low_stock' ? 'text-white' : 'text-amber-500'} />
@@ -286,10 +286,10 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
           <button
             onClick={() => { setFilterTab('out_of_stock'); setCurrentPage(1); }}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-none text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filterTab === 'out_of_stock'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-rose-600 text-white shadow-none'
+                : 'bg-white text-[#5A5A5A] hover:bg-[#F4F4F4] border border-[#E5E5E5]'
             }`}
           >
             <XCircle size={13} className={filterTab === 'out_of_stock' ? 'text-white' : 'text-rose-500'} />
@@ -301,23 +301,23 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={onOpenFolderUpload}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-800 bg-amber-100/90 hover:bg-amber-200/90 border border-amber-300 rounded-xl transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#FA9819]/20 hover:bg-[#FA9819]/35 border border-[#FA9819]/70 rounded-none transition-colors cursor-pointer"
             title="Upload product folders with 5 photos each and auto-generate descriptions & specs"
           >
-            <FolderUp size={13} className="text-amber-700" />
+            <FolderUp size={13} className="text-[#FD4900]" />
             <span>Folder Upload (5 Photos)</span>
           </button>
           <button
             onClick={onOpenExcelImport}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 rounded-xl transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#F4F4F4] hover:bg-black hover:text-white border border-[#E5E5E5] rounded-none transition-colors cursor-pointer"
             title="Import products from Excel sheet"
           >
-            <FileSpreadsheet size={13} className="text-emerald-400" />
+            <FileSpreadsheet size={13} className="text-[#FD4900]" />
             <span>Import Excel</span>
           </button>
           <button
             onClick={exportCSV}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#5A5A5A] bg-white hover:bg-[#F4F4F4] hover:text-black border border-[#E5E5E5] rounded-none transition-colors cursor-pointer"
             title="Download CSV Catalog Sheet"
           >
             <Download size={13} />
@@ -325,7 +325,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
           </button>
           <button
             onClick={onOpenAddProduct}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-110 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#FD4900] hover:bg-black text-white text-xs font-bold rounded-none transition-colors cursor-pointer"
           >
             <Plus size={14} />
             <span>Add Style</span>
@@ -334,42 +334,42 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
       </div>
 
       {/* Secondary Filter & Bulk Controls */}
-      <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white p-3.5 rounded-none border border-[#E5E5E5] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-none">
         
         {/* Search & Category Filter */}
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative w-full sm:w-60">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8E8E8E]" />
             <input
               type="text"
               placeholder="Search style, SKU, fabric..."
               value={searchLocal}
               onChange={(e) => { setSearchLocal(e.target.value); setCurrentPage(1); }}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-800"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F4F4F4] border border-[#E5E5E5] rounded-none focus:outline-none focus:border-slate-800"
             />
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl text-xs font-medium">
+          <div className="flex items-center gap-1 bg-[#F4F4F4] p-0.5 rounded-none text-xs font-medium">
             <button
               onClick={() => { setCategoryFilter('all'); setSubcategoryFilter('all'); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                categoryFilter === 'all' ? 'bg-white text-slate-900 font-semibold shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              className={`px-2.5 py-1 rounded-none transition-colors cursor-pointer ${
+                categoryFilter === 'all' ? 'bg-white text-black font-semibold shadow-none' : 'text-[#5A5A5A] hover:text-black'
               }`}
             >
               All ({countAll})
             </button>
             <button
               onClick={() => { setCategoryFilter('boys'); setSubcategoryFilter('all'); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                categoryFilter === 'boys' ? 'bg-white text-blue-900 font-semibold shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              className={`px-2.5 py-1 rounded-none transition-colors cursor-pointer ${
+                categoryFilter === 'boys' ? 'bg-white text-blue-900 font-semibold shadow-none' : 'text-[#5A5A5A] hover:text-black'
               }`}
             >
               Boys ({countBoys})
             </button>
             <button
               onClick={() => { setCategoryFilter('girls'); setSubcategoryFilter('all'); setCurrentPage(1); }}
-              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                categoryFilter === 'girls' ? 'bg-white text-rose-900 font-semibold shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              className={`px-2.5 py-1 rounded-none transition-colors cursor-pointer ${
+                categoryFilter === 'girls' ? 'bg-white text-rose-900 font-semibold shadow-none' : 'text-[#5A5A5A] hover:text-black'
               }`}
             >
               Girls ({countGirls})
@@ -377,12 +377,12 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
           </div>
 
           {/* Subcategory / Section Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-600">
-            <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Section:</span>
+          <div className="flex items-center gap-1.5 text-xs text-[#5A5A5A]">
+            <span className="text-[11px] font-semibold text-[#5A5A5A] whitespace-nowrap">Section:</span>
             <select
               value={subcategoryFilter}
               onChange={(e) => { setSubcategoryFilter(e.target.value); setCurrentPage(1); }}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-800 font-medium text-xs focus:outline-none focus:border-slate-800 cursor-pointer"
+              className="bg-[#F4F4F4] border border-[#E5E5E5] rounded-none px-2.5 py-1 text-black font-medium text-xs focus:outline-none focus:border-slate-800 cursor-pointer"
             >
               {SUBCATEGORIES_BY_GENDER[categoryFilter].map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -396,13 +396,13 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
         {/* Sort Selector & Results Count & Bulk Quick Actions */}
         <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 text-xs">
           {selectedIds.length > 0 && (
-            <div className="flex items-center gap-2 bg-indigo-50/70 border border-indigo-200/80 rounded-xl px-3 py-1.5 shadow-xs">
-              <span className="text-indigo-800 font-semibold whitespace-nowrap">
+            <div className="flex items-center gap-2 bg-[#F4F4F4] border border-[#E5E5E5]/80 rounded-none px-3 py-1.5 shadow-none">
+              <span className="text-black font-semibold whitespace-nowrap">
                 {selectedIds.length} styles selected:
               </span>
               <button
                 onClick={() => handleBulkStatusChange('disabled')}
-                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-none font-bold text-[11px] flex items-center gap-1 shadow-none transition-colors cursor-pointer"
                 title="Temporarily hide selected products from customer storefront"
               >
                 <EyeOff size={12} />
@@ -410,7 +410,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
               </button>
               <button
                 onClick={() => handleBulkStatusChange('active')}
-                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-none font-bold text-[11px] flex items-center gap-1 shadow-none transition-colors cursor-pointer"
                 title="Enable and show selected products in customer storefront"
               >
                 <Eye size={12} />
@@ -419,12 +419,12 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 text-slate-500">
+          <div className="flex items-center gap-1.5 text-[#5A5A5A]">
             <span className="whitespace-nowrap">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-800 font-medium focus:outline-none cursor-pointer"
+              className="bg-[#F4F4F4] border border-[#E5E5E5] rounded-none px-2.5 py-1 text-black font-medium focus:outline-none cursor-pointer"
             >
               <option value="sold-desc">Units Sold (High to Low)</option>
               <option value="stock-asc">Stock Level (Lowest First)</option>
@@ -437,17 +437,17 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
       </div>
 
       {/* Main SaaS Data Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-none border border-[#E5E5E5] shadow-none overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#F4F4F4] border-b border-[#E5E5E5] text-[#5A5A5A] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="py-3.5 px-4 w-10">
                   <input
                     type="checkbox"
                     checked={selectedIds.length === paginatedProducts.length && paginatedProducts.length > 0}
                     onChange={toggleSelectAll}
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    className="rounded border-[#E5E5E5] text-[#FD4900] focus:ring-black cursor-pointer"
                   />
                 </th>
                 <th className="py-3.5 px-3">Garment Style</th>
@@ -461,12 +461,12 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E5E5E5]">
               {paginatedProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400">
-                    <p className="font-semibold text-slate-700 text-sm">No styles match current filter criteria</p>
-                    <p className="text-xs text-slate-500 mt-1">Try resetting search keywords or category filters.</p>
+                  <td colSpan={10} className="py-12 text-center text-[#8E8E8E]">
+                    <p className="font-semibold text-[#5A5A5A] text-sm">No styles match current filter criteria</p>
+                    <p className="text-xs text-[#5A5A5A] mt-1">Try resetting search keywords or category filters.</p>
                   </td>
                 </tr>
               ) : (
@@ -479,8 +479,8 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                   return (
                     <tr
                       key={item.id}
-                      className={`hover:bg-slate-50/80 transition-colors ${
-                        isSelected ? 'bg-indigo-50/20' : ''
+                      className={`hover:bg-[#F4F4F4] transition-colors ${
+                        isSelected ? 'bg-[#F4F4F4]' : ''
                       }`}
                     >
                       {/* Checkbox */}
@@ -489,7 +489,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectOne(item.id)}
-                          className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                          className="rounded border-[#E5E5E5] text-[#FD4900] focus:ring-black cursor-pointer"
                         />
                       </td>
 
@@ -503,13 +503,13 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                           <img
                             src={item.image}
                             alt={item.title}
-                            className="w-10 h-13 object-cover object-top rounded-lg border border-slate-200 shrink-0 group-hover:scale-105 transition-transform"
+                            className="w-10 h-13 object-cover object-top rounded-none border border-[#E5E5E5] shrink-0 group-hover:scale-105 transition-transform"
                           />
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate" title={item.title}>
+                            <p className="font-semibold text-black group-hover:text-[#FD4900] transition-colors truncate" title={item.title}>
                               {item.title}
                             </p>
-                            <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-medium">
+                            <span className="text-[10px] bg-[#F4F4F4] text-[#5A5A5A] px-1.5 py-0.2 rounded font-medium">
                               {item.tag}
                             </span>
                           </div>
@@ -517,9 +517,9 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                       </td>
 
                       {/* SKU & Batch */}
-                      <td className="py-3.5 px-3 font-mono text-slate-600">
-                        <span className="font-bold text-slate-800">{item.sku}</span>
-                        <p className="text-[10px] text-slate-400">{item.batchNumber}</p>
+                      <td className="py-3.5 px-3 font-mono text-[#5A5A5A]">
+                        <span className="font-bold text-black">{item.sku}</span>
+                        <p className="text-[10px] text-[#8E8E8E]">{item.batchNumber}</p>
                       </td>
 
                       {/* Category & Section */}
@@ -532,7 +532,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                           }`}>
                             {item.genderLabel}
                           </span>
-                          <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded capitalize">
+                          <span className="text-[10px] font-medium text-[#5A5A5A] bg-[#F4F4F4] px-1.5 py-0.5 rounded capitalize">
                             {item.subcategory || getProductSubcategory(item)}
                           </span>
                         </div>
@@ -540,8 +540,8 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
 
                       {/* Fabric & GSM */}
                       <td className="py-3.5 px-3 max-w-[180px]">
-                        <p className="text-slate-800 truncate font-medium">{item.fabric}</p>
-                        <span className="text-[10px] text-indigo-700 bg-indigo-50 font-mono px-1.5 py-0.5 rounded font-semibold">
+                        <p className="text-black truncate font-medium">{item.fabric}</p>
+                        <span className="text-[10px] text-[#FD4900] bg-[#F4F4F4] font-mono px-1.5 py-0.5 rounded font-semibold">
                           {item.gsm} GSM
                         </span>
                       </td>
@@ -557,7 +557,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                                 type="number"
                                 value={tempStockValue}
                                 onChange={(e) => setTempStockValue(Number(e.target.value))}
-                                className="w-16 px-1.5 py-0.5 text-xs border border-indigo-500 rounded font-mono font-bold text-center"
+                                className="w-16 px-1.5 py-0.5 text-xs border border-black rounded font-mono font-bold text-center"
                                 autoFocus
                               />
                               <button
@@ -576,7 +576,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                                   ? 'bg-rose-100 text-rose-800 hover:ring-2 hover:ring-rose-400'
                                   : isLow
                                   ? 'bg-amber-100 text-amber-800 hover:ring-2 hover:ring-amber-400'
-                                  : 'bg-emerald-100 text-emerald-800 hover:ring-2 hover:ring-emerald-400'
+                                  : 'bg-[#F4F4F4] text-emerald-800 hover:ring-2 hover:ring-emerald-400'
                               }`}
                               title="Click to inline-edit stock"
                             >
@@ -588,7 +588,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                           {/* Size Matrix Trigger */}
                           <button
                             onClick={() => onOpenSizeMatrix(item)}
-                            className="text-[10px] text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 font-medium hover:underline"
+                            className="text-[10px] text-[#FD4900] hover:text-black flex items-center gap-0.5 font-medium hover:underline"
                           >
                             <Layers size={10} />
                             <span>Size Matrix</span>
@@ -599,16 +599,16 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                       {/* Cost / Selling / Margin */}
                       <td className="py-3.5 px-3 font-mono">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="font-bold text-slate-900">₹{item.price}</span>
-                          <span className="text-[10px] text-slate-400">/ ₹{item.costPrice}</span>
+                          <span className="font-bold text-black">₹{item.price}</span>
+                          <span className="text-[10px] text-[#8E8E8E]">/ ₹{item.costPrice}</span>
                         </div>
-                        <span className="text-[10px] text-emerald-700 font-bold">
+                        <span className="text-[10px] text-black font-bold">
                           {marginPercent}% Margin
                         </span>
                       </td>
 
                       {/* Units Sold */}
-                      <td className="py-3.5 px-3 text-right font-mono font-bold text-slate-800">
+                      <td className="py-3.5 px-3 text-right font-mono font-bold text-black">
                         {item.unitsSold}
                       </td>
 
@@ -620,10 +620,10 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                           return (
                             <button
                               onClick={() => toggleProductStatus(item)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shadow-xs cursor-pointer border ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shadow-none cursor-pointer border ${
                                 isActive
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300'
-                                  : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300'
+                                  ? 'bg-[#F4F4F4] text-black border-emerald-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300'
+                                  : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-[#F4F4F4] hover:text-black hover:border-emerald-300'
                               }`}
                               title={
                                 isActive
@@ -633,7 +633,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                             >
                               <span
                                 className={`w-2 h-2 rounded-full ${
-                                  isActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                                  isActive ? 'bg-black ' : 'bg-[#FA9819]'
                                 }`}
                               />
                               <span>{isActive ? 'Active (Live)' : 'Disabled (Hidden)'}</span>
@@ -647,10 +647,10 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => toggleProductStatus(item)}
-                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            className={`p-1.5 rounded-none transition-colors cursor-pointer ${
                               item.status === 'disabled' || item.status === 'draft'
-                                ? 'text-amber-700 bg-amber-100 hover:bg-emerald-100 hover:text-emerald-700'
-                                : 'text-slate-500 hover:text-amber-700 hover:bg-amber-50'
+                                ? 'text-amber-700 bg-amber-100 hover:bg-[#F4F4F4] hover:text-black'
+                                : 'text-[#5A5A5A] hover:text-amber-700 hover:bg-amber-50'
                             }`}
                             title={
                               item.status === 'disabled' || item.status === 'draft'
@@ -661,26 +661,26 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                             {item.status === 'disabled' || item.status === 'draft' ? (
                               <EyeOff size={14} className="text-amber-600" />
                             ) : (
-                              <Eye size={14} className="text-emerald-600" />
+                              <Eye size={14} className="text-black" />
                             )}
                           </button>
                           <button
                             onClick={() => onOpenProductDetail?.(item)}
-                            className="p-1.5 text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-black hover:text-black bg-[#F4F4F4] hover:bg-[#F4F4F4] rounded-none transition-colors cursor-pointer"
                             title="Inspect Sales Dates, Returns & Net Profit"
                           >
                             <TrendingUp size={14} />
                           </button>
                           <button
                             onClick={() => onOpenEditProduct(item)}
-                            className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                            className="p-1.5 text-[#5A5A5A] hover:text-[#FD4900] rounded-none hover:bg-[#F4F4F4] transition-colors cursor-pointer"
                             title="Edit Style Details"
                           >
                             <Edit3 size={14} />
                           </button>
                           <button
                             onClick={() => handleDuplicateProduct(item)}
-                            className="p-1.5 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors"
+                            className="p-1.5 text-[#5A5A5A] hover:text-black rounded-none hover:bg-[#F4F4F4] transition-colors"
                             title="Duplicate Style"
                           >
                             <Copy size={14} />
@@ -691,7 +691,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
                                 onDeleteProduct(item.id);
                               }
                             }}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                            className="p-1.5 text-[#8E8E8E] hover:text-rose-600 rounded-none hover:bg-rose-50 transition-colors"
                             title="Delete"
                           >
                             <Trash2 size={14} />
@@ -707,18 +707,18 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
         </div>
 
         {/* Pagination Bar */}
-        <div className="p-3.5 bg-slate-50/70 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+        <div className="p-3.5 bg-[#F4F4F4] border-t border-[#E5E5E5] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5A5A5A]">
           <div>
-            Showing <strong className="text-slate-900">{Math.min(filteredProducts.length, (currentPage - 1) * itemsPerPage + 1)}</strong> to{' '}
-            <strong className="text-slate-900">{Math.min(filteredProducts.length, currentPage * itemsPerPage)}</strong> of{' '}
-            <strong className="text-slate-900">{filteredProducts.length}</strong> styles
+            Showing <strong className="text-black">{Math.min(filteredProducts.length, (currentPage - 1) * itemsPerPage + 1)}</strong> to{' '}
+            <strong className="text-black">{Math.min(filteredProducts.length, currentPage * itemsPerPage)}</strong> of{' '}
+            <strong className="text-black">{filteredProducts.length}</strong> styles
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-none border border-[#E5E5E5] bg-white hover:bg-[#F4F4F4] disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft size={14} />
             </button>
@@ -728,7 +728,7 @@ export const ProductsCatalogTab: React.FC<ProductsCatalogTabProps> = ({
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-none border border-[#E5E5E5] bg-white hover:bg-[#F4F4F4] disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronRight size={14} />
             </button>

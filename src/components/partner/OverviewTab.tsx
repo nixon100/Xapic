@@ -78,9 +78,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       
       {/* Tiruppur Hub Urgent Dispatch Alert Banner */}
       {pendingOrders.length > 0 && (
-        <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-200 rounded-none p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-none">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-none bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
               <Truck size={20} />
             </div>
             <div>
@@ -88,7 +88,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <span className="font-bold text-xs uppercase tracking-wider text-amber-900">
                   Daily Dispatch Window Active
                 </span>
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-500 " />
               </div>
               <p className="text-xs text-amber-800 mt-0.5">
                 <strong>{pendingOrders.length} orders</strong> ready for BlueDart Express Air cutoff (Tiruppur Hub pickup at 3:00 PM).
@@ -97,7 +97,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
           <button
             onClick={() => onNavigateTab('orders')}
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl transition-all shadow-xs self-start sm:self-auto flex items-center gap-1.5"
+            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-none transition-all shadow-none self-start sm:self-auto flex items-center gap-1.5"
           >
             <span>View Dispatch Queue</span>
             <ChevronRight size={14} />
@@ -109,21 +109,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* KPI 1: Gross Sales */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 transition-all">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
+        <div className="bg-white p-5 rounded-none border border-[#E5E5E5] shadow-none hover:border-[#E5E5E5] transition-all">
+          <div className="flex items-center justify-between text-[#5A5A5A] mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Gross Revenue</span>
-            <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-none bg-[#F4F4F4] text-[#FD4900] flex items-center justify-center">
               <IndianRupee size={15} />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-2xl font-bold font-mono text-slate-900 tracking-tight">₹18,42,500</p>
+              <p className="text-2xl font-bold font-mono text-black tracking-tight">₹18,42,500</p>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center text-xs font-bold text-emerald-600">
+                <span className="inline-flex items-center text-xs font-bold text-black">
                   <TrendingUp size={13} className="mr-0.5" /> +14.2%
                 </span>
-                <span className="text-[11px] text-slate-400">vs last month</span>
+                <span className="text-[11px] text-[#8E8E8E]">vs last month</span>
               </div>
             </div>
             <div>
@@ -133,21 +133,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         {/* KPI 2: Net Volume / Units Sold */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 transition-all">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
+        <div className="bg-white p-5 rounded-none border border-[#E5E5E5] shadow-none hover:border-[#E5E5E5] transition-all">
+          <div className="flex items-center justify-between text-[#5A5A5A] mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Units Dispatched</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-none bg-[#F4F4F4] text-black flex items-center justify-center">
               <ShoppingBag size={15} />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-2xl font-bold font-mono text-slate-900 tracking-tight">2,840 <span className="text-xs font-normal text-slate-500">pcs</span></p>
+              <p className="text-2xl font-bold font-mono text-black tracking-tight">2,840 <span className="text-xs font-normal text-[#5A5A5A]">pcs</span></p>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center text-xs font-bold text-emerald-600">
+                <span className="inline-flex items-center text-xs font-bold text-black">
                   <TrendingUp size={13} className="mr-0.5" /> +8.6%
                 </span>
-                <span className="text-[11px] text-slate-400">vs last month</span>
+                <span className="text-[11px] text-[#8E8E8E]">vs last month</span>
               </div>
             </div>
             <div>
@@ -157,21 +157,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         {/* KPI 3: Average Order Value */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 transition-all">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
+        <div className="bg-white p-5 rounded-none border border-[#E5E5E5] shadow-none hover:border-[#E5E5E5] transition-all">
+          <div className="flex items-center justify-between text-[#5A5A5A] mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Average Basket (AOV)</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-none bg-blue-50 text-blue-600 flex items-center justify-center">
               <ArrowUpRight size={15} />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-2xl font-bold font-mono text-slate-900 tracking-tight">₹1,480</p>
+              <p className="text-2xl font-bold font-mono text-black tracking-tight">₹1,480</p>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center text-xs font-bold text-emerald-600">
+                <span className="inline-flex items-center text-xs font-bold text-black">
                   <TrendingUp size={13} className="mr-0.5" /> +3.1%
                 </span>
-                <span className="text-[11px] text-slate-400">healthy basket</span>
+                <span className="text-[11px] text-[#8E8E8E]">healthy basket</span>
               </div>
             </div>
             <div>
@@ -181,21 +181,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         {/* KPI 4: Return Rate */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 transition-all">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
+        <div className="bg-white p-5 rounded-none border border-[#E5E5E5] shadow-none hover:border-[#E5E5E5] transition-all">
+          <div className="flex items-center justify-between text-[#5A5A5A] mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Return Rate</span>
-            <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-none bg-rose-50 text-rose-600 flex items-center justify-center">
               <RotateCcw size={15} />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-2xl font-bold font-mono text-slate-900 tracking-tight">2.4%</p>
+              <p className="text-2xl font-bold font-mono text-black tracking-tight">2.4%</p>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className="inline-flex items-center text-xs font-bold text-emerald-600">
+                <span className="inline-flex items-center text-xs font-bold text-black">
                   <TrendingDown size={13} className="mr-0.5" /> -0.8%
                 </span>
-                <span className="text-[11px] text-slate-400">low sizing defects</span>
+                <span className="text-[11px] text-[#8E8E8E]">low sizing defects</span>
               </div>
             </div>
             <div>
@@ -210,38 +210,38 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* 70% Width: Interactive Area Chart */}
-        <div className="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div className="lg:col-span-8 bg-white p-6 rounded-none border border-[#E5E5E5] shadow-none">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-900 text-sm">Revenue & Shipment Velocity</h3>
-                <span className="text-[10px] bg-slate-100 text-slate-600 font-mono px-2 py-0.5 rounded-full font-semibold">
+                <h3 className="font-bold text-black text-sm">Revenue & Shipment Velocity</h3>
+                <span className="text-[10px] bg-[#F4F4F4] text-[#5A5A5A] font-mono px-2 py-0.5 rounded-full font-semibold">
                   30-Day Window
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#5A5A5A] mt-0.5">
                 Daily order volume comparing current production period vs previous month
               </p>
             </div>
 
             {/* Toggle metric */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto text-xs font-semibold">
+            <div className="flex items-center bg-[#F4F4F4] p-1 rounded-none self-start sm:self-auto text-xs font-semibold">
               <button
                 onClick={() => setChartMetric('revenue')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`px-3 py-1.5 rounded-none transition-all ${
                   chartMetric === 'revenue'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-black shadow-none'
+                    : 'text-[#5A5A5A] hover:text-black'
                 }`}
               >
                 Revenue (₹)
               </button>
               <button
                 onClick={() => setChartMetric('orders')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`px-3 py-1.5 rounded-none transition-all ${
                   chartMetric === 'orders'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-black shadow-none'
+                    : 'text-[#5A5A5A] hover:text-black'
                 }`}
               >
                 Order Volume (#)
@@ -349,15 +349,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             {/* Hover Tooltip display */}
             {hoveredPoint !== null && (
               <div
-                className="absolute top-2 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg shadow-lg pointer-events-none flex items-center gap-3 z-10"
+                className="absolute top-2 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-3 py-1.5 rounded-none shadow-none pointer-events-none flex items-center gap-3 z-10"
               >
                 <span className="font-semibold text-slate-300">{dailyRevenueTrend[hoveredPoint].date}</span>
-                <span className="font-mono text-indigo-400 font-bold">
+                <span className="font-mono text-[#FA9819] font-bold">
                   {chartMetric === 'revenue'
                     ? `₹${dailyRevenueTrend[hoveredPoint].revenue.toLocaleString('en-IN')}`
                     : `${dailyRevenueTrend[hoveredPoint].orders} orders`}
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-[#8E8E8E]">
                   Last period: {chartMetric === 'revenue' ? `₹${dailyRevenueTrend[hoveredPoint].lastPeriod.toLocaleString('en-IN')}` : '~'}
                 </span>
               </div>
@@ -365,7 +365,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
 
           {/* Chart X-Axis Labels */}
-          <div className="flex justify-between text-[11px] text-slate-400 pt-3 border-t border-slate-100 font-mono">
+          <div className="flex justify-between text-[11px] text-[#8E8E8E] pt-3 border-t border-[#E5E5E5] font-mono">
             <span>Aug 25</span>
             <span>Sep 01</span>
             <span>Sep 08</span>
@@ -374,9 +374,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
 
           {/* Chart Legend */}
-          <div className="flex items-center justify-end gap-5 pt-3 text-xs text-slate-600">
+          <div className="flex items-center justify-end gap-5 pt-3 text-xs text-[#5A5A5A]">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-indigo-600" />
+              <span className="w-3 h-3 rounded-full bg-black" />
               <span>Current Cycle (Autumn 2026)</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -390,9 +390,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="lg:col-span-4 space-y-6">
           
           {/* Segment Share: Boys vs Girls */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
-            <h3 className="font-bold text-slate-900 text-sm mb-1">Category Revenue Share</h3>
-            <p className="text-xs text-slate-500 mb-4">Distribution across kids collections</p>
+          <div className="bg-white p-5 rounded-none border border-[#E5E5E5] shadow-none">
+            <h3 className="font-bold text-black text-sm mb-1">Category Revenue Share</h3>
+            <p className="text-xs text-[#5A5A5A] mb-4">Distribution across kids collections</p>
 
             <div className="flex items-center gap-5">
               {/* Simple Donut SVG */}
@@ -424,8 +424,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[10px] font-bold text-slate-800">TOTAL</span>
-                  <span className="text-[9px] text-slate-400 font-mono">30 SKUs</span>
+                  <span className="text-[10px] font-bold text-black">TOTAL</span>
+                  <span className="text-[9px] text-[#8E8E8E] font-mono">30 SKUs</span>
                 </div>
               </div>
 
@@ -433,30 +433,30 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <div className="flex-1 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
-                    <span className="text-slate-700 font-medium">Boys Wear</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-black" />
+                    <span className="text-[#5A5A5A] font-medium">Boys Wear</span>
                   </div>
-                  <span className="font-mono font-bold text-slate-900">52% (₹9.58L)</span>
+                  <span className="font-mono font-bold text-black">52% (₹9.58L)</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-pink-500" />
-                    <span className="text-slate-700 font-medium">Girls Wear</span>
+                    <span className="text-[#5A5A5A] font-medium">Girls Wear</span>
                   </div>
-                  <span className="font-mono font-bold text-slate-900">48% (₹8.84L)</span>
+                  <span className="font-mono font-bold text-black">48% (₹8.84L)</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Size Demand Histogram */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+          <div className="bg-white p-5 rounded-none border border-[#E5E5E5] shadow-none">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">Size Demand Curve</h3>
-                <p className="text-[11px] text-slate-500">Fastest moving sizes in Tiruppur batches</p>
+                <h3 className="font-bold text-black text-sm">Size Demand Curve</h3>
+                <p className="text-[11px] text-[#5A5A5A]">Fastest moving sizes in Tiruppur batches</p>
               </div>
-              <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold">
+              <span className="text-[10px] text-black bg-[#F4F4F4] px-2 py-0.5 rounded font-bold">
                 4-5Y Peak
               </span>
             </div>
@@ -465,13 +465,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {sizeDemandStats.map((item) => (
                 <div key={item.size} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-bold text-slate-800 font-mono">{item.size}</span>
-                    <span className="text-slate-500 font-mono">{item.units} pcs ({item.percentage}%)</span>
+                    <span className="font-bold text-black font-mono">{item.size}</span>
+                    <span className="text-[#5A5A5A] font-mono">{item.units} pcs ({item.percentage}%)</span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[#F4F4F4] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        item.size === '4-5Y' ? 'bg-indigo-600' : 'bg-slate-700'
+                        item.size === '4-5Y' ? 'bg-black' : 'bg-slate-700'
                       }`}
                       style={{ width: `${item.percentage * 2.2}%` }}
                     />
@@ -489,44 +489,44 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left: Top 5 Best Sellers */}
-        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div className="lg:col-span-7 bg-white p-6 rounded-none border border-[#E5E5E5] shadow-none">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-slate-900 text-sm">Top 5 Best-Selling Garments</h3>
-              <p className="text-xs text-slate-500">Highest velocity apparel across this sales cycle</p>
+              <h3 className="font-bold text-black text-sm">Top 5 Best-Selling Garments</h3>
+              <p className="text-xs text-[#5A5A5A]">Highest velocity apparel across this sales cycle</p>
             </div>
             <button
               onClick={() => onNavigateTab('products')}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+              className="text-xs font-semibold text-[#FD4900] hover:text-black flex items-center gap-1"
             >
               <span>View All 30 Styles</span>
               <ChevronRight size={13} />
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#E5E5E5]">
             {topSellingGarments.map((g, index) => {
               const matchedProduct = products.find(p => p.id === g.id);
               return (
                 <div key={g.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-mono text-xs font-bold text-slate-400 w-4">
+                    <span className="font-mono text-xs font-bold text-[#8E8E8E] w-4">
                       #{index + 1}
                     </span>
                     <img
                       src={g.image}
                       alt={g.title}
-                      className="w-11 h-14 object-cover object-top rounded-lg border border-slate-200 shrink-0"
+                      className="w-11 h-14 object-cover object-top rounded-none border border-[#E5E5E5] shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">{g.title}</p>
-                      <p className="text-[11px] text-slate-500 font-mono mt-0.5">{g.sku} &bull; {g.fabric}</p>
+                      <p className="text-xs font-bold text-black truncate">{g.title}</p>
+                      <p className="text-[11px] text-[#5A5A5A] font-mono mt-0.5">{g.sku} &bull; {g.fabric}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded font-medium">
+                        <span className="text-[10px] bg-[#F4F4F4] text-[#5A5A5A] px-1.5 py-0.2 rounded font-medium">
                           {g.category}
                         </span>
                         <span className={`text-[10px] font-semibold ${
-                          g.stockLeft < 20 ? 'text-amber-600' : 'text-emerald-700'
+                          g.stockLeft < 20 ? 'text-amber-600' : 'text-black'
                         }`}>
                           {g.stockLeft} pcs in hub
                         </span>
@@ -535,16 +535,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="font-mono text-xs font-bold text-slate-900">
+                    <p className="font-mono text-xs font-bold text-black">
                       {g.unitsSold} sold
                     </p>
-                    <p className="text-[11px] font-mono text-emerald-700 font-medium mt-0.5">
+                    <p className="text-[11px] font-mono text-black font-medium mt-0.5">
                       ₹{g.revenue.toLocaleString('en-IN')}
                     </p>
                     {matchedProduct && (
                       <button
                         onClick={() => onOpenSizeMatrix(matchedProduct)}
-                        className="text-[10px] text-indigo-600 hover:underline mt-1 block"
+                        className="text-[10px] text-[#FD4900] hover:underline mt-1 block"
                       >
                         Size Matrix
                       </button>
@@ -557,15 +557,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         {/* Right: Recent Orders Stream */}
-        <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div className="lg:col-span-5 bg-white p-6 rounded-none border border-[#E5E5E5] shadow-none">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-slate-900 text-sm">Parent Orders Stream</h3>
-              <p className="text-xs text-slate-500">Direct bookings awaiting delivery</p>
+              <h3 className="font-bold text-black text-sm">Parent Orders Stream</h3>
+              <p className="text-xs text-[#5A5A5A]">Direct bookings awaiting delivery</p>
             </div>
             <button
               onClick={() => onNavigateTab('orders')}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+              className="text-xs font-semibold text-[#FD4900] hover:text-black flex items-center gap-1"
             >
               <span>Manage (12)</span>
               <ChevronRight size={13} />
@@ -576,34 +576,34 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             {orders.slice(0, 4).map((order) => (
               <div
                 key={order.id}
-                className="p-3.5 bg-slate-50/70 hover:bg-slate-50 rounded-xl border border-slate-200/70 transition-all flex items-center justify-between gap-3"
+                className="p-3.5 bg-[#F4F4F4] hover:bg-[#F4F4F4] rounded-none border border-[#E5E5E5] transition-all flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs font-bold text-slate-900">{order.id}</span>
+                    <span className="font-mono text-xs font-bold text-black">{order.id}</span>
                     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                       order.status === 'pending'
                         ? 'bg-amber-100 text-amber-800'
                         : order.status === 'in_transit'
                         ? 'bg-blue-100 text-blue-800'
-                        : 'bg-emerald-100 text-emerald-800'
+                        : 'bg-[#F4F4F4] text-emerald-800'
                     }`}>
                       {order.status === 'pending' ? 'Pending Packing' : order.status === 'in_transit' ? 'In-Transit' : 'Delivered'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-700 font-medium truncate">{order.customerName}</p>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-xs text-[#5A5A5A] font-medium truncate">{order.customerName}</p>
+                  <p className="text-[11px] text-[#5A5A5A] truncate">
                     {order.city}, {order.state} &bull; {order.items.length} garments
                   </p>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <p className="font-mono text-xs font-bold text-slate-900">₹{order.totalAmount}</p>
+                  <p className="font-mono text-xs font-bold text-black">₹{order.totalAmount}</p>
                   <button
                     onClick={() => onOpenShippingLabel(order)}
-                    className="mt-1.5 px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[10px] font-semibold rounded-lg shadow-2xs transition-colors flex items-center gap-1"
+                    className="mt-1.5 px-2.5 py-1 bg-white hover:bg-[#F4F4F4] border border-[#E5E5E5] text-black text-[10px] font-semibold rounded-none shadow-none transition-colors flex items-center gap-1"
                   >
-                    <FileText size={11} className="text-slate-500" />
+                    <FileText size={11} className="text-[#5A5A5A]" />
                     <span>Label</span>
                   </button>
                 </div>
@@ -611,10 +611,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             ))}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+          <div className="mt-4 pt-3 border-t border-[#E5E5E5] text-center">
             <button
               onClick={() => onNavigateTab('orders')}
-              className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition-colors"
+              className="w-full py-2 bg-[#F4F4F4] hover:bg-slate-200 text-black text-xs font-semibold rounded-none transition-colors"
             >
               Open Full Shipping Management &rarr;
             </button>

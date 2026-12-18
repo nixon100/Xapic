@@ -5,6 +5,7 @@ import { fetchProducts, createOrder, registerClubMember, clearAuthToken } from '
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
 import { XapicProductModal } from './components/XapicProductModal';
 import { XapicOffersBanners } from './components/XapicOffersBanners';
+import { XapicAtelierLookbook } from './components/XapicAtelierLookbook';
 import { XapicBagCheckoutPage } from './components/XapicBagCheckoutPage';
 import { XapicClubModal } from './components/XapicClubModal';
 import { XapicPincodeModal } from './components/XapicPincodeModal';
@@ -20,6 +21,9 @@ import {
   User,
   LogOut,
   ArrowRight,
+  ArrowUp,
+  ShoppingBag,
+  Star,
 } from 'lucide-react';
 
 export default function App() {
@@ -45,7 +49,7 @@ export default function App() {
   const [activeSize, setActiveSize] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentSort, setCurrentSort] = useState<SortOption>('featured');
-  const [gridColumns, setGridColumns] = useState<3 | 4>(4);
+  const [gridColumns, setGridColumns] = useState<3 | 4>(3);
 
   // Cart & Wishlist
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -66,6 +70,9 @@ export default function App() {
     }
   });
 
+  // Track any failed image URLs cleanly so fallback editorial cards render
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
   // Coupons
   const [couponCode, setCouponCode] = useState<string>('');
   const [discountRate, setDiscountRate] = useState<number>(0);
@@ -77,8 +84,9 @@ export default function App() {
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showAnnouncement, setShowAnnouncement] = useState(true);
 
-  // XAPIC Location & Club Membership States
+  // Location & Club Membership States
   const [isClubModalOpen, setIsClubModalOpen] = useState(false);
   const [isPincodeModalOpen, setIsPincodeModalOpen] = useState(false);
   const [userLocation, setUserLocation] = useState({ city: 'Chennai', pincode: '600001' });
@@ -89,7 +97,7 @@ export default function App() {
     setCouponCode('DWL40');
     setDiscountRate(0.15);
     registerClubMember(currentUser?.phoneNumber || '+919876543210', currentUser?.name || 'Club VIP');
-    showToast('XAPIC Club VIP activated — 15% savings applied.');
+    showToast('XAPIC Club privilege activated — 15% savings applied.');
   };
 
   // Customer Details for Checkout
@@ -102,7 +110,7 @@ export default function App() {
     pincode: '641018',
   });
 
-  // User Authentication State (OTP based - No passwords)
+  // User Authentication State
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
     try {
       const saved = localStorage.getItem('xapic_auth_user');
@@ -116,7 +124,6 @@ export default function App() {
   const [authInitialAdminHint, setAuthInitialAdminHint] = useState(false);
   const [isAdminRestrictedOpen, setIsAdminRestrictedOpen] = useState(false);
 
-  // Sync Auth User to LocalStorage
   useEffect(() => {
     try {
       if (currentUser) {
@@ -154,7 +161,7 @@ export default function App() {
 
     if (redirectAdmin || user.role === 'admin') {
       setAppMode('partner');
-      showToast('Welcome, Admin. Accessing XAPIC Operations Hub.');
+      showToast('Welcome, Admin. Opening XAPIC Studio Operations.');
     } else {
       setAppMode('store');
       showToast(`Signed in as @${user.username}.`);
@@ -181,7 +188,6 @@ export default function App() {
     }, 3000);
   };
 
-  // Sync to LocalStorage
   useEffect(() => {
     try {
       localStorage.setItem('xapic_editorial_cart', JSON.stringify(cart));
@@ -198,7 +204,6 @@ export default function App() {
     }
   }, [wishlist]);
 
-  // Lock body scroll when any modal or mobile menu is open
   useEffect(() => {
     if (isMobileMenuOpen || Boolean(quickViewProduct)) {
       document.body.style.overflow = 'hidden';
@@ -315,7 +320,7 @@ export default function App() {
   const toggleWishlist = (productId: string) => {
     setWishlist((prev) => {
       if (prev.includes(productId)) {
-        showToast('Removed from saved archive');
+        showToast('Removed from saved pieces');
         return prev.filter((id) => id !== productId);
       } else {
         showToast('Saved to wishlist');
@@ -324,7 +329,6 @@ export default function App() {
     });
   };
 
-  // Quick View
   const openQuickView = (product: Product) => {
     setQuickViewProduct(product);
   };
@@ -428,7 +432,7 @@ export default function App() {
     setIsProcessingPayment(true);
     setTimeout(() => {
       setIsProcessingPayment(false);
-      const mockId = '#XAP-' + Math.floor(10000 + Math.random() * 90000);
+      const mockId = 'XAP-' + Math.floor(10000 + Math.random() * 90000);
       const newOrder: PlacedOrder = {
         orderId: mockId,
         items: [...cart],
@@ -455,7 +459,7 @@ export default function App() {
 
   const downloadMockInvoice = () => {
     if (!confirmedOrder) return;
-    showToast(`Generating receipt for ${confirmedOrder.orderId}...`);
+    showToast(`Preparing receipt for ${confirmedOrder.orderId}...`);
     setTimeout(() => {
       showToast('Receipt ready.');
       window.print();
@@ -516,125 +520,256 @@ export default function App() {
     }
   };
 
+  const scrollToTarget = (id: string) => {
+    if (storeView !== 'home') {
+      setStoreView('home');
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const sidebarLinks = [
+    {
+      num: '01',
+      label: 'Collection',
+      onClick: () => {
+        setActiveCategory('all');
+        setActiveSubcategory('all');
+        scrollToCatalog();
+      },
+      isActive: activeCategory === 'all' && activeSubcategory === 'all' && storeView === 'home',
+    },
+    {
+      num: '02',
+      label: 'Boys Wear',
+      onClick: () => {
+        setActiveCategory('boys');
+        setActiveSubcategory('all');
+        scrollToCatalog();
+      },
+      isActive: activeCategory === 'boys' && storeView === 'home',
+    },
+    {
+      num: '03',
+      label: 'Girls Wear',
+      onClick: () => {
+        setActiveCategory('girls');
+        setActiveSubcategory('all');
+        scrollToCatalog();
+      },
+      isActive: activeCategory === 'girls' && storeView === 'home',
+    },
+    {
+      num: '04',
+      label: 'Color Palette',
+      onClick: () => scrollToTarget('colorPaletteSection'),
+      isActive: false,
+    },
+    {
+      num: '05',
+      label: 'Launch Film',
+      onClick: () => scrollToTarget('launchFilmSection'),
+      isActive: false,
+    },
+    {
+      num: '06',
+      label: 'Tiruppur Atelier',
+      onClick: () => scrollToTarget('craftSection'),
+      isActive: false,
+    },
+  ];
+
   const recommendedProducts = activeProducts.filter(
     (p) => !cart.some((c) => c.id === p.id)
   );
 
   return (
-    <div className="bg-white text-[#0A0A0A] font-sans antialiased selection:bg-[#A80008] selection:text-white flex flex-col min-h-screen">
+    <div className="bg-white text-black font-sans antialiased selection:bg-[#FD4900] selection:text-white flex flex-col min-h-screen">
       {/* =====================================================================
-          1. ARCHITECTURAL 3-ZONE STICKY HEADER
+          0. SLIM DISMISSIBLE TOP ANNOUNCEMENT BAR (NON-STICKY)
           ===================================================================== */}
-      <header className="sticky top-0 z-40 h-15 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
-        <div className="max-w-[1440px] mx-auto h-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
-          {/* Zone 1: Brand Wordmark (+ Mobile Trigger) */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-1.5 -ml-1.5 text-[#0A0A0A] hover:text-[#A80008] transition-colors cursor-pointer"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            <button
-              onClick={() => {
-                setStoreView('home');
-                setActiveCategory('all');
-                setActiveSubcategory('all');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="font-display text-2xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#0A0A0A] uppercase whitespace-nowrap shrink-0 cursor-pointer select-none"
-            >
-              XAPIC
-            </button>
+      {showAnnouncement && storeView === 'home' && (
+        <div className="w-full bg-black text-white text-[11px] sm:text-xs font-medium py-2 px-4 relative border-b border-white/15">
+          <div className="max-w-[1440px] mx-auto flex items-center justify-center gap-3 text-center pr-6">
+            <span>
+              Extra <strong className="font-semibold text-[#FA9819]">15% Off</strong> with Code{' '}
+              <button
+                type="button"
+                onClick={() => setIsClubModalOpen(true)}
+                className="underline underline-offset-2 font-semibold text-white hover:text-[#FA9819] cursor-pointer"
+              >
+                DWL40
+              </button>{' '}
+              <span className="hidden sm:inline text-white/75">
+                · Free Pan-India Express Above ₹999
+              </span>
+            </span>
           </div>
-
-          {/* Zone 2: Minimal Single-Line Navigation (Desktop) */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-8 text-[11px] font-mono uppercase tracking-[0.16em]"
+          <button
+            type="button"
+            onClick={() => setShowAnnouncement(false)}
+            aria-label="Dismiss announcement"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/70 hover:text-white cursor-pointer"
           >
-            <button
-              onClick={() => {
-                setActiveCategory('all');
-                setActiveSubcategory('all');
-                scrollToCatalog();
-              }}
-              className="whitespace-nowrap shrink-0 text-[#0A0A0A] hover:text-[#A80008] transition-colors cursor-pointer"
-            >
-              New Arrivals
-            </button>
-            <button
-              onClick={() => {
-                setActiveCategory('all');
-                setActiveSubcategory('all');
-                scrollToCatalog();
-              }}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeCategory === 'all' && activeSubcategory === 'all'
-                  ? 'text-[#A80008] font-medium'
-                  : 'text-[#0A0A0A] hover:text-[#A80008]'
-              }`}
-            >
-              Collection ({String(activeProducts.length).padStart(2, '0')})
-            </button>
-            <button
-              onClick={() => {
-                setActiveCategory('boys');
-                setActiveSubcategory('all');
-                scrollToCatalog();
-              }}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeCategory === 'boys'
-                  ? 'text-[#A80008] font-medium'
-                  : 'text-[#0A0A0A] hover:text-[#A80008]'
-              }`}
-            >
-              Boys
-            </button>
-            <button
-              onClick={() => {
-                setActiveCategory('girls');
-                setActiveSubcategory('all');
-                scrollToCatalog();
-              }}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeCategory === 'girls'
-                  ? 'text-[#A80008] font-medium'
-                  : 'text-[#0A0A0A] hover:text-[#A80008]'
-              }`}
-            >
-              Girls
-            </button>
-            <button
-              onClick={handleAccessAdminPortal}
-              className="whitespace-nowrap shrink-0 text-[#737373] hover:text-[#0A0A0A] transition-colors cursor-pointer"
-            >
-              Admin
-            </button>
-          </nav>
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
-          {/* Zone 3: Single Primary Bag CTA */}
+      {/* =====================================================================
+          1A. MOBILE STICKY TOP HEADER (< 768px — Matches PDF Mobile Bar)
+          ===================================================================== */}
+      <header className="md:hidden sticky top-0 z-40 h-14 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5] px-5 flex items-center justify-between gap-4">
+        <button
+          onClick={() => {
+            setStoreView('home');
+            setActiveCategory('all');
+            setActiveSubcategory('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="inline-flex items-center gap-2 editorial-wordmark text-xl text-black cursor-pointer select-none"
+        >
+          <svg
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+            className="w-5 h-5 text-black"
+          >
+            <path
+              d="M21 9H10.5C7.462 9 5 11.462 5 14.5C5 17.538 7.462 20 10.5 20H19M17 5L21 9L17 13"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="square"
+            />
+          </svg>
+          <span>XAPIC</span>
+        </button>
+
+        <div className="flex items-center gap-4">
           <button
             onClick={openBagPage}
-            className={`whitespace-nowrap shrink-0 px-4 py-2 transition-colors text-[11px] font-mono uppercase tracking-[0.16em] cursor-pointer ${
-              storeView === 'bag' || storeView === 'checkout'
-                ? 'bg-[#A80008] text-white'
-                : 'bg-[#0A0A0A] text-white hover:bg-[#A80008]'
-            }`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:text-[#FD4900] transition-colors cursor-pointer"
             aria-label="Open shopping bag"
           >
-            Bag ({String(cartItemCount).padStart(2, '0')})
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span className="tabular-nums">Bag ({cartItemCount})</span>
+          </button>
+
+          <button
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="text-xs font-medium text-black hover:text-[#FD4900] transition-colors cursor-pointer"
+            aria-label="Open navigation menu"
+          >
+            Menu
           </button>
         </div>
       </header>
 
       {/* =====================================================================
-          2. MOBILE NAVIGATION DRAWER
+          1A-TABLET. TABLET 2-ROW HORIZONTAL HEADER (768px–1023px — Matches PDF Page 3)
+          ===================================================================== */}
+      <header className="hidden md:block lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
+        <div className="px-6 h-13 flex items-center justify-between border-b border-[#E5E5E5]">
+          <button
+            onClick={() => {
+              setStoreView('home');
+              setActiveCategory('all');
+              setActiveSubcategory('all');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="inline-flex items-center gap-2 editorial-wordmark text-xl text-black cursor-pointer select-none"
+          >
+            <svg
+              viewBox="0 0 28 28"
+              fill="none"
+              aria-hidden="true"
+              className="w-5 h-5 text-black"
+            >
+              <path
+                d="M21 9H10.5C7.462 9 5 11.462 5 14.5C5 17.538 7.462 20 10.5 20H19M17 5L21 9L17 13"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="square"
+              />
+            </svg>
+            <span>XAPIC</span>
+          </button>
+
+          <div className="flex items-center gap-6 text-xs text-[#5A5A5A]">
+            <button
+              onClick={() => setIsClubModalOpen(true)}
+              className="hover:text-black transition-colors cursor-pointer"
+            >
+              Club <span className="text-[#FD4900] font-semibold">15%</span>
+            </button>
+            <button
+              onClick={() => setIsPincodeModalOpen(true)}
+              className="hover:text-black transition-colors cursor-pointer"
+            >
+              {userLocation.pincode}
+            </button>
+            <button
+              onClick={openBagPage}
+              className="text-black font-semibold hover:text-[#FD4900] transition-colors cursor-pointer tabular-nums"
+            >
+              Bag ({cartItemCount})
+            </button>
+            {currentUser?.isLoggedIn ? (
+              <button
+                onClick={handleLogout}
+                className="text-black hover:text-[#FD4900] transition-colors cursor-pointer"
+              >
+                @{currentUser.username}
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setAuthInitialAdminHint(false);
+                  setIsAuthModalOpen(true);
+                }}
+                className="hover:text-black transition-colors cursor-pointer"
+              >
+                Account
+              </button>
+            )}
+            <button
+              onClick={handleAccessAdminPortal}
+              className="text-black font-semibold hover:text-[#FD4900] transition-colors cursor-pointer"
+            >
+              Studio Admin
+            </button>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Tablet Horizontal Navigation"
+          className="px-6 py-2.5 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar"
+        >
+          {sidebarLinks.map((nav) => (
+            <button
+              key={nav.num}
+              onClick={nav.onClick}
+              className={`text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                nav.isActive ? 'text-black font-semibold' : 'text-[#5A5A5A] hover:text-black'
+              }`}
+            >
+              <span>{nav.label}</span>
+              <sup className="text-[9px] font-semibold text-[#FD4900] ml-0.5 tabular-nums">
+                {nav.num}
+              </sup>
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {/* =====================================================================
+          1B. MOBILE FULL-SCREEN SLIDE DRAWER (Numbered Swiss Navigation)
           ===================================================================== */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${
+        className={`fixed inset-0 z-50 md:hidden transition-opacity duration-300 ${
           isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -643,63 +778,52 @@ export default function App() {
           onClick={() => setIsMobileMenuOpen(false)}
         />
         <div
-          className={`fixed inset-y-0 left-0 w-[85vw] max-w-xs bg-white text-[#0A0A0A] border-r border-[#E5E5E5] flex flex-col justify-between transform transition-transform duration-300 ease-out ${
-            isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed inset-y-0 right-0 w-[85vw] max-w-xs bg-white text-black border-l border-[#E5E5E5] flex flex-col justify-between transform transition-transform duration-300 ease-out ${
+            isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           <div>
-            <div className="h-15 px-5 border-b border-[#E5E5E5] flex items-center justify-between">
-              <span className="font-display text-2xl font-bold tracking-[-0.03em] uppercase">
-                XAPIC
-              </span>
+            <div className="h-14 px-6 border-b border-[#E5E5E5] flex items-center justify-between">
+              <span className="editorial-wordmark text-lg text-black">XAPIC</span>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 text-[#0A0A0A] hover:text-[#A80008] cursor-pointer"
+                className="text-xs font-medium text-[#5A5A5A] hover:text-black cursor-pointer"
                 aria-label="Close menu"
               >
-                <X className="w-5 h-5" />
+                Close
               </button>
             </div>
 
-            <div className="px-5 py-6 space-y-1 border-b border-[#E5E5E5]">
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#737373] mb-3">
-                Index
-              </p>
-              {[
-                { label: 'New Arrivals', cat: 'all' as const },
-                { label: `Full Collection (${activeProducts.length})`, cat: 'all' as const },
-                { label: 'Boys Archive', cat: 'boys' as const },
-                { label: 'Girls Archive', cat: 'girls' as const },
-              ].map((nav) => (
+            <div className="px-6 py-6 space-y-3 border-b border-[#E5E5E5]">
+              {sidebarLinks.map((nav) => (
                 <button
-                  key={nav.label}
+                  key={nav.num}
                   onClick={() => {
-                    setActiveCategory(nav.cat);
-                    setActiveSubcategory('all');
                     setIsMobileMenuOpen(false);
-                    scrollToCatalog();
+                    nav.onClick();
                   }}
-                  className="w-full py-2.5 text-left editorial-display text-3xl text-[#0A0A0A] hover:text-[#A80008] transition-colors flex items-center justify-between cursor-pointer"
+                  className="w-full py-1.5 text-left text-lg font-medium text-black hover:text-[#FD4900] transition-colors flex items-baseline gap-1.5 cursor-pointer"
                 >
                   <span>{nav.label}</span>
-                  <ArrowRight className="w-4 h-4 text-[#737373]" />
+                  <sup className="text-[11px] font-semibold text-[#FD4900] tabular-nums">
+                    {nav.num}
+                  </sup>
                 </button>
               ))}
             </div>
 
-            <div className="px-5 py-5 space-y-3 text-xs font-mono uppercase tracking-[0.12em]">
+            <div className="px-6 py-5 space-y-3 text-xs text-[#5A5A5A]">
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsPincodeModalOpen(true);
                 }}
-                className="w-full py-2 flex items-center justify-between text-[#0A0A0A] hover:text-[#A80008] cursor-pointer"
+                className="w-full py-1.5 flex items-center justify-between hover:text-black cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5" />
+                <span>
                   {userLocation.city} ({userLocation.pincode})
                 </span>
-                <span className="text-[#737373]">Change</span>
+                <span className="underline">Change</span>
               </button>
 
               <button
@@ -707,10 +831,12 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   setIsClubModalOpen(true);
                 }}
-                className="w-full py-2 flex items-center justify-between text-[#0A0A0A] hover:text-[#A80008] cursor-pointer"
+                className="w-full py-1.5 flex items-center justify-between hover:text-black cursor-pointer"
               >
-                <span>XAPIC Club VIP</span>
-                <span className="text-[#A80008]">{isClubMember ? 'ACTIVE' : '15% OFF'}</span>
+                <span>XAPIC Club</span>
+                <span className="text-[#FD4900] font-semibold">
+                  {isClubMember ? 'Active' : '15% Off'}
+                </span>
               </button>
 
               <button
@@ -718,29 +844,26 @@ export default function App() {
                   setIsMobileMenuOpen(false);
                   showToast(`You have ${wishlist.length} saved pieces in your wishlist.`);
                 }}
-                className="w-full py-2 flex items-center justify-between text-[#0A0A0A] hover:text-[#A80008] cursor-pointer"
+                className="w-full py-1.5 flex items-center justify-between hover:text-black cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <Heart className="w-3.5 h-3.5" />
-                  Wishlist
-                </span>
-                <span>({String(wishlist.length).padStart(2, '0')})</span>
+                <span>Saved Wishlist</span>
+                <span className="tabular-nums">({wishlist.length})</span>
               </button>
             </div>
           </div>
 
-          <div className="p-5 border-t border-[#E5E5E5] space-y-3">
+          <div className="p-6 border-t border-[#E5E5E5] space-y-3 text-xs">
             {currentUser?.isLoggedIn ? (
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#0A0A0A]">@{currentUser.username}</span>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-black">@{currentUser.username}</span>
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
                     handleLogout();
                   }}
-                  className="text-[#A80008] uppercase tracking-wider underline cursor-pointer"
+                  className="text-[#FD4900] font-semibold underline cursor-pointer"
                 >
-                  Logout
+                  Sign Out
                 </button>
               </div>
             ) : (
@@ -750,7 +873,7 @@ export default function App() {
                   setAuthInitialAdminHint(false);
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full py-3 border border-[#0A0A0A] text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white text-[11px] font-mono uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                className="w-full py-3 border border-black text-black hover:bg-black hover:text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
               >
                 Sign In / Register
               </button>
@@ -761,519 +884,715 @@ export default function App() {
                 setIsMobileMenuOpen(false);
                 handleAccessAdminPortal();
               }}
-              className="w-full py-3 bg-[#0A0A0A] text-white hover:bg-[#A80008] text-[11px] font-mono uppercase tracking-[0.16em] transition-colors cursor-pointer"
+              className="w-full py-3 bg-black text-white hover:bg-[#FD4900] text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
             >
-              Admin Portal
+              Studio Admin
             </button>
           </div>
         </div>
       </div>
 
       {/* =====================================================================
-          3 & 4. FULL-PAGE STOREFRONT OR FULL-PAGE BAG / CHECKOUT
+          2. SWISS EDITORIAL DESKTOP SIDEBAR RAIL + MAIN CONTENT COLUMN
           ===================================================================== */}
-      {storeView === 'bag' || storeView === 'checkout' ? (
-        <XapicBagCheckoutPage
-          mode={storeView}
-          cart={cart}
-          subtotal={subtotal}
-          discountAmount={discountAmount}
-          discountRate={discountRate}
-          couponCode={couponCode}
-          couponInput={couponInput}
-          shippingFee={shippingFee}
-          finalTotal={finalTotal}
-          shippingProgressPct={shippingProgressPct}
-          checkoutStep={checkoutStep}
-          shippingAddress={shippingAddress}
-          paymentMethod={paymentMethod}
-          isProcessingPayment={isProcessingPayment}
-          confirmedOrder={confirmedOrder}
-          recommendedProducts={recommendedProducts}
-          onBackToShop={() => {
-            setStoreView('home');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onGoToBag={openBagPage}
-          onProceedToCheckout={openCheckout}
-          onChangeQuantity={changeQuantity}
-          onRemoveCartItem={removeCartItem}
-          onCouponInputChange={setCouponInput}
-          onApplyCoupon={applyCoupon}
-          onRemoveCoupon={removeCoupon}
-          onSetCheckoutStep={setCheckoutStep}
-          onUpdateShippingAddress={setShippingAddress}
-          onSetPaymentMethod={setPaymentMethod}
-          onProcessPayment={processSimulatedPayment}
-          onDownloadInvoice={downloadMockInvoice}
-          onOpenProduct={openQuickView}
-        />
-      ) : (
-        <>
-          <XapicOffersBanners
-            onSelectCategory={(cat) => {
-              setActiveCategory(cat);
-              setActiveSubcategory('all');
-            }}
-            onSelectSubcategory={(sub) => setActiveSubcategory(sub)}
-            onSelectSize={(size) => setActiveSize(size)}
-            onFilterTag={filterByTag}
-            onOpenProductModal={openQuickView}
-            featuredProduct={featuredLookbookProduct}
-            onShowToast={showToast}
-            onOpenClubModal={() => setIsClubModalOpen(true)}
-          />
-
-          <main
-            id="catalogSection"
-            className="w-full bg-white border-t border-[#E5E5E5] flex-1"
-          >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
-          {/* Quiet Utility Bar (Location, Club, Wishlist, Account) */}
-          <div className="pb-6 mb-8 border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-[#525252]">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="flex-1 flex flex-col lg:flex-row">
+        {/* Desktop Fixed Left Sidebar Rail */}
+        <aside className="hidden lg:flex lg:w-[225px] xl:w-[245px] shrink-0 border-r border-[#E5E5E5] bg-white sticky top-0 h-screen flex-col justify-between z-30">
+          <div>
+            {/* Sidebar Brand Header Cell */}
+            <div className="px-6 py-5 border-b border-[#E5E5E5]">
               <button
-                onClick={() => setIsPincodeModalOpen(true)}
-                className="inline-flex items-center gap-1.5 hover:text-[#0A0A0A] transition-colors cursor-pointer"
+                onClick={() => {
+                  setStoreView('home');
+                  setActiveCategory('all');
+                  setActiveSubcategory('all');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-2 editorial-wordmark text-xl text-black hover:text-[#FD4900] transition-colors cursor-pointer select-none"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#A80008]" />
-                <span>
-                  Deliver to {userLocation.city} ({userLocation.pincode})
+                <svg
+                  viewBox="0 0 28 28"
+                  fill="none"
+                  aria-hidden="true"
+                  className="w-5 h-5"
+                >
+                  <path
+                    d="M21 9H10.5C7.462 9 5 11.462 5 14.5C5 17.538 7.462 20 10.5 20H19M17 5L21 9L17 13"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="square"
+                  />
+                </svg>
+                <span>XAPIC</span>
+              </button>
+            </div>
+
+            {/* Numbered Navigation Links */}
+            <nav aria-label="Primary Sidebar Navigation" className="px-6 py-6 space-y-2.5 border-b border-[#E5E5E5]">
+              {sidebarLinks.map((item) => (
+                <button
+                  key={item.num}
+                  onClick={item.onClick}
+                  className={`block w-full text-left py-1 text-[14px] font-medium transition-colors cursor-pointer ${
+                    item.isActive ? 'text-black font-semibold' : 'text-[#5A5A5A] hover:text-black'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <sup className="text-[10px] font-semibold text-[#FD4900] ml-0.5 tabular-nums">
+                    {item.num}
+                  </sup>
+                </button>
+              ))}
+            </nav>
+
+            {/* Quick Sidebar Store Utilities */}
+            <div className="px-6 py-5 space-y-2.5 text-xs text-[#5A5A5A]">
+              <button
+                onClick={openBagPage}
+                className="w-full py-1 flex items-center justify-between text-black font-semibold hover:text-[#FD4900] transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  Shopping Bag
                 </span>
+                <span className="text-[#FD4900] tabular-nums">({cartItemCount})</span>
               </button>
 
               <button
                 onClick={() => setIsClubModalOpen(true)}
-                className="hover:text-[#A80008] transition-colors cursor-pointer"
+                className="w-full py-1 flex items-center justify-between hover:text-black transition-colors cursor-pointer"
               >
-                {isClubMember ? 'Club VIP Active — 15% Applied' : 'Club VIP — Unlock 15% Off'}
+                <span>Club 15% Off</span>
+                <span className="text-[11px] font-semibold text-[#FD4900]">
+                  {isClubMember ? 'Active' : 'DWL40'}
+                </span>
               </button>
 
               <button
-                onClick={() =>
-                  showToast(
-                    wishlist.length > 0
-                      ? `You have ${wishlist.length} saved pieces in your wishlist.`
-                      : 'Tap the heart icon on any garment to save it.'
-                  )
-                }
-                className="inline-flex items-center gap-1.5 hover:text-[#0A0A0A] transition-colors cursor-pointer"
+                onClick={() => setIsPincodeModalOpen(true)}
+                className="w-full py-1 flex items-center justify-between hover:text-black transition-colors cursor-pointer"
               >
-                <Heart
-                  className={`w-3.5 h-3.5 ${
-                    wishlist.length > 0 ? 'fill-[#A80008] text-[#A80008]' : ''
-                  }`}
-                />
-                <span>Saved ({String(wishlist.length).padStart(2, '0')})</span>
+                <span className="truncate">{userLocation.city}</span>
+                <span className="text-[11px] tabular-nums">{userLocation.pincode}</span>
               </button>
             </div>
+          </div>
 
-            <div className="flex items-center gap-5">
-              {currentUser?.isLoggedIn ? (
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-[#0A0A0A]">
-                    <User className="w-3.5 h-3.5" />@{currentUser.username}
-                  </span>
-                  <button
-                    onClick={handleLogout}
-                    className="inline-flex items-center gap-1 text-[#A80008] hover:underline cursor-pointer"
-                  >
-                    <LogOut className="w-3 h-3" />
-                    Logout
-                  </button>
-                </div>
-              ) : (
+          {/* Sidebar Bottom Actions */}
+          <div className="px-6 py-5 border-t border-[#E5E5E5] space-y-2.5 text-xs text-[#5A5A5A]">
+            {currentUser?.isLoggedIn ? (
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-black truncate">@{currentUser.username}</span>
                 <button
-                  onClick={() => {
-                    setAuthInitialAdminHint(false);
-                    setIsAuthModalOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 text-[#0A0A0A] hover:text-[#A80008] transition-colors cursor-pointer"
+                  onClick={handleLogout}
+                  className="text-[#FD4900] hover:underline cursor-pointer shrink-0 ml-2"
                 >
-                  <User className="w-3.5 h-3.5" />
-                  <span>Account / Sign In</span>
+                  Sign Out
                 </button>
-              )}
-            </div>
-          </div>
-
-          {/* Catalog Title + Search, Grid Scale & Sort */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-            <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#737373] mb-2">
-                Tiruppur Studio Index &mdash; 2026
-              </p>
-              <div className="flex flex-wrap items-baseline gap-4">
-                <h2 className="editorial-display text-5xl sm:text-6xl lg:text-7xl text-[#0A0A0A]">
-                  {activeCategory === 'boys'
-                    ? 'BOYS ARCHIVE'
-                    : activeCategory === 'girls'
-                    ? 'GIRLS ARCHIVE'
-                    : 'COLLECTION'}
-                </h2>
-                <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#737373]">
-                  {String(filteredProducts.length).padStart(2, '0')} Pieces
-                </span>
               </div>
-            </div>
-
-            {/* Minimal Search + Grid Scale + Sort */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
-              <div className="relative flex-1 sm:w-68 border-b border-[#0A0A0A] pb-1.5">
-                <Search className="w-4 h-4 text-[#737373] absolute left-0 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="Search silhouettes, cotton, shorts..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-6 pr-6 py-1 text-xs bg-transparent text-[#0A0A0A] placeholder-[#999999] focus:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#0A0A0A] cursor-pointer"
-                    aria-label="Clear search"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Desktop Grid Scale Switcher (3-Col Runway vs 4-Col Index) */}
-                <div className="hidden lg:inline-flex border border-[#E5E5E5]">
-                  <button
-                    onClick={() => setGridColumns(3)}
-                    className={`px-3 py-2 text-[10px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                      gridColumns === 3
-                        ? 'bg-[#0A0A0A] text-white'
-                        : 'bg-white text-[#737373] hover:text-[#0A0A0A]'
-                    }`}
-                    title="3-Column Editorial View"
-                  >
-                    03
-                  </button>
-                  <button
-                    onClick={() => setGridColumns(4)}
-                    className={`px-3 py-2 text-[10px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                      gridColumns === 4
-                        ? 'bg-[#0A0A0A] text-white'
-                        : 'bg-white text-[#737373] hover:text-[#0A0A0A]'
-                    }`}
-                    title="4-Column Index View"
-                  >
-                    04
-                  </button>
-                </div>
-
-                <select
-                  value={currentSort}
-                  onChange={(e) => setCurrentSort(e.target.value as SortOption)}
-                  aria-label="Sort products"
-                  className="flex-1 sm:flex-none border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white px-3.5 py-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A] cursor-pointer"
-                >
-                  <option value="featured">Sort: Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="rating">Top Rated</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Architectural Filter Bar: Gender + Subcategory + Size */}
-          <div className="space-y-4 pb-8 mb-10 border-b border-[#E5E5E5]">
-            {/* Row 1: Primary Gender Segments + Size Rail */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="inline-flex border border-[#0A0A0A]">
-                {(['all', 'boys', 'girls'] as const).map((cat) => {
-                  const isActive = activeCategory === cat;
-                  const count =
-                    cat === 'all'
-                      ? activeProducts.length
-                      : activeProducts.filter((p) => p.category === cat).length;
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => {
-                        setActiveCategory(cat);
-                        setActiveSubcategory('all');
-                      }}
-                      className={`px-4 sm:px-6 py-2.5 text-[11px] font-mono uppercase tracking-[0.16em] transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[#0A0A0A] text-white'
-                          : 'bg-white text-[#0A0A0A] hover:bg-[#F5F5F5]'
-                      }`}
-                    >
-                      {cat === 'all' ? 'All' : cat} ({String(count).padStart(2, '0')})
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Size Selector */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#737373] mr-2">
-                  Size
-                </span>
-                {['', '2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y'].map((sz) => {
-                  const isActive = activeSize === sz;
-                  return (
-                    <button
-                      key={sz || 'all'}
-                      onClick={() => setActiveSize(sz)}
-                      className={`px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]'
-                          : 'bg-white text-[#525252] border-[#E5E5E5] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
-                      }`}
-                    >
-                      {sz || 'All'}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Row 2: Subcategory Index Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
-                {SUBCATEGORIES_BY_GENDER[activeCategory].map((sub) => {
-                  const isActive = activeSubcategory === sub.id;
-                  const subCount = activeProducts.filter((p) => {
-                    const catOk = activeCategory === 'all' || p.category === activeCategory;
-                    const subOk = sub.id === 'all' || getProductSubcategory(p) === sub.id;
-                    return catOk && subOk;
-                  }).length;
-
-                  if (sub.id !== 'all' && subCount === 0) return null;
-
-                  return (
-                    <button
-                      key={sub.id}
-                      onClick={() => setActiveSubcategory(sub.id)}
-                      className={`px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
-                        isActive
-                          ? 'border-[#A80008] bg-[#A80008] text-white'
-                          : 'border-[#E5E5E5] bg-white text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
-                      }`}
-                    >
-                      {sub.shortLabel || sub.label} ({String(subCount).padStart(2, '0')})
-                    </button>
-                  );
-                })}
-              </div>
-
-              {hasActiveFilters && (
-                <button
-                  onClick={resetAllFilters}
-                  className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#A80008] hover:underline cursor-pointer"
-                >
-                  Reset Filters
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Product Grid */}
-          {filteredProducts.length === 0 ? (
-            <div className="py-24 text-center border border-[#E5E5E5] bg-[#FAFAFA] px-6">
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#737373] mb-3">
-                No Results Found
-              </p>
-              <h3 className="editorial-display text-4xl sm:text-5xl text-[#0A0A0A] mb-3">
-                NO GARMENTS MATCH THIS FILTER
-              </h3>
-              <p className="text-sm text-[#525252] max-w-md mx-auto mb-8">
-                Try clearing your size, category, or search term to explore the full Tiruppur
-                cotton collection.
-              </p>
+            ) : (
               <button
-                onClick={resetAllFilters}
-                className="px-7 py-3 bg-[#0A0A0A] text-white hover:bg-[#A80008] text-[11px] font-mono uppercase tracking-[0.18em] transition-colors cursor-pointer"
+                onClick={() => {
+                  setAuthInitialAdminHint(false);
+                  setIsAuthModalOpen(true);
+                }}
+                className="block w-full text-left hover:text-black transition-colors cursor-pointer"
               >
-                View All Styles
+                Account / Sign In
               </button>
-            </div>
-          ) : (
-            <div
-              className={`grid grid-cols-2 md:grid-cols-3 ${
-                gridColumns === 3 ? 'lg:grid-cols-3 gap-x-6 lg:gap-x-8' : 'lg:grid-cols-4 gap-x-4 sm:gap-x-6'
-              } gap-y-12 sm:gap-y-16`}
+            )}
+
+            <button
+              onClick={handleAccessAdminPortal}
+              className="block w-full text-left font-semibold text-black hover:text-[#FD4900] transition-colors cursor-pointer"
             >
-              {filteredProducts.map((item, idx) => {
-                const discountPercent =
-                  item.originalPrice > item.price
-                    ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
-                    : 0;
-                const isWishlisted = wishlist.includes(item.id);
-                const secondaryImage =
-                  item.images && item.images.length > 1 && item.images[1] !== item.image
-                    ? item.images[1]
-                    : null;
-                const photoCount = item.images?.length || 1;
-                const indexNumber = String(idx + 1).padStart(2, '0');
+              Studio Admin →
+            </button>
+          </div>
+        </aside>
 
-                return (
-                  <article
-                    key={item.id}
-                    onClick={() => openQuickView(item)}
-                    className="group flex flex-col text-left cursor-pointer"
-                  >
-                    {/* Sharp 3:4 Luxury Studio Gallery Frame */}
-                    <div className="relative aspect-[3/4] bg-[#F5F5F5] overflow-hidden border border-[#EDEDED] group-hover:border-[#0A0A0A] transition-colors duration-300">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        className={`w-full h-full object-cover object-top transition-all duration-700 ease-out ${
-                          secondaryImage
-                            ? 'group-hover:opacity-0 group-hover:scale-103'
-                            : 'group-hover:scale-105'
-                        }`}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.opacity = '0';
-                        }}
-                      />
+        {/* Main Scrolling Content Canvas */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {storeView === 'bag' || storeView === 'checkout' ? (
+            <XapicBagCheckoutPage
+              mode={storeView}
+              cart={cart}
+              subtotal={subtotal}
+              discountAmount={discountAmount}
+              discountRate={discountRate}
+              couponCode={couponCode}
+              couponInput={couponInput}
+              shippingFee={shippingFee}
+              finalTotal={finalTotal}
+              shippingProgressPct={shippingProgressPct}
+              checkoutStep={checkoutStep}
+              shippingAddress={shippingAddress}
+              paymentMethod={paymentMethod}
+              isProcessingPayment={isProcessingPayment}
+              confirmedOrder={confirmedOrder}
+              recommendedProducts={recommendedProducts}
+              onBackToShop={() => {
+                setStoreView('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onGoToBag={openBagPage}
+              onProceedToCheckout={openCheckout}
+              onChangeQuantity={changeQuantity}
+              onRemoveCartItem={removeCartItem}
+              onCouponInputChange={setCouponInput}
+              onApplyCoupon={applyCoupon}
+              onRemoveCoupon={removeCoupon}
+              onSetCheckoutStep={setCheckoutStep}
+              onUpdateShippingAddress={setShippingAddress}
+              onSetPaymentMethod={setPaymentMethod}
+              onProcessPayment={processSimulatedPayment}
+              onDownloadInvoice={downloadMockInvoice}
+              onOpenProduct={openQuickView}
+            />
+          ) : (
+            <>
+              {/* HERO GRADIENT BANNER + INTRO + CONTENTS */}
+              <XapicOffersBanners
+                onSelectCategory={(cat) => {
+                  setActiveCategory(cat);
+                  setActiveSubcategory('all');
+                }}
+                onSelectSubcategory={(sub) => setActiveSubcategory(sub)}
+                onSelectSize={(size) => setActiveSize(size)}
+                onFilterTag={filterByTag}
+                onOpenProductModal={openQuickView}
+                featuredProduct={featuredLookbookProduct}
+                onShowToast={showToast}
+                onOpenClubModal={() => setIsClubModalOpen(true)}
+              />
 
-                      {secondaryImage && (
-                        <img
-                          src={secondaryImage}
-                          alt={`${item.title} alternate studio view`}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      )}
-
-                      {/* Top-Left Editorial Mark (Crimson Discount or Study Number) */}
-                      <div className="absolute top-3 left-3 flex flex-col items-start gap-1">
-                        {discountPercent >= 15 ? (
-                          <span className="bg-[#A80008] text-white text-[10px] font-mono uppercase tracking-[0.16em] px-2 py-0.5">
-                            -{discountPercent}%
-                          </span>
-                        ) : (
-                          <span className="bg-white/90 text-[#0A0A0A] text-[10px] font-mono uppercase tracking-[0.16em] px-2 py-0.5 border border-[#E5E5E5]">
-                            NO. {indexNumber}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Top-Right Wishlist Button */}
+              {/* CHAPTER 01 · COLLECTION & SHOPPABLE PRODUCT GRID */}
+              <main id="catalogSection" className="w-full bg-white flex-1">
+                <div className="px-6 sm:px-10 lg:px-14 py-12 sm:py-16">
+                  {/* Quiet Utility Row */}
+                  <div className="pb-5 mb-8 border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5A5A5A]">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleWishlist(item.id);
-                        }}
-                        className="absolute top-3 right-3 w-8 h-8 bg-white/92 hover:bg-white border border-[#E5E5E5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}
-                        aria-label="Toggle wishlist"
+                        onClick={() => setIsPincodeModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 hover:text-black transition-colors cursor-pointer"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-[#FD4900]" />
+                        <span>
+                          Dispatch to <strong className="font-semibold text-black">{userLocation.city}</strong> ({userLocation.pincode})
+                        </span>
+                      </button>
+
+                      <span aria-hidden="true" className="text-[#D4D4D4] hidden sm:inline">/</span>
+
+                      <button
+                        onClick={() => setIsClubModalOpen(true)}
+                        className="hover:text-black font-medium transition-colors cursor-pointer"
+                      >
+                        {isClubMember ? 'Privilege Active — 15% Applied' : 'Club Pass — 15% Off (DWL40)'}
+                      </button>
+
+                      <span aria-hidden="true" className="text-[#D4D4D4] hidden sm:inline">/</span>
+
+                      <button
+                        onClick={() =>
+                          showToast(
+                            wishlist.length > 0
+                              ? `You have ${wishlist.length} saved pieces in your wishlist.`
+                              : 'Tap the heart icon on any garment to save it.'
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 hover:text-black transition-colors cursor-pointer"
                       >
                         <Heart
                           className={`w-3.5 h-3.5 ${
-                            isWishlisted ? 'fill-[#A80008] text-[#A80008]' : 'text-[#0A0A0A]'
+                            wishlist.length > 0 ? 'fill-[#FD4900] text-[#FD4900]' : ''
                           }`}
                         />
+                        <span className="tabular-nums">Saved ({wishlist.length})</span>
                       </button>
+                    </div>
 
-                      {/* Multi-Photo Editorial Counter (Reveals on Hover) */}
-                      {photoCount > 1 && (
-                        <span className="hidden sm:inline-block absolute bottom-12 right-3 bg-[#0A0A0A]/80 text-white text-[9px] font-mono uppercase tracking-[0.16em] px-2 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          {String(photoCount).padStart(2, '0')} Views
-                        </span>
-                      )}
-
-                      {/* Hover Quick-Add Size Drawer (1-Click Size Add on Desktop) */}
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="hidden sm:block absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out bg-white/96 backdrop-blur-sm border-t border-[#0A0A0A] p-2.5"
-                      >
-                        <div className="flex items-center justify-between mb-1.5 px-0.5">
-                          <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-[#737373]">
-                            Quick Add
+                    <div className="flex items-center gap-4">
+                      {currentUser?.isLoggedIn ? (
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex items-center gap-1.5 text-black font-semibold">
+                            <User className="w-3.5 h-3.5 text-[#FD4900]" />
+                            @{currentUser.username}
                           </span>
                           <button
-                            onClick={() => openQuickView(item)}
-                            className="text-[9px] font-mono uppercase tracking-[0.16em] text-[#0A0A0A] hover:text-[#A80008] cursor-pointer"
+                            onClick={handleLogout}
+                            className="inline-flex items-center gap-1 text-[#FD4900] hover:text-black transition-colors cursor-pointer"
                           >
-                            Inspect +
+                            <LogOut className="w-3 h-3" />
+                            <span>Sign Out</span>
                           </button>
                         </div>
-                        <div className="flex flex-wrap gap-1">
-                          {item.sizes.slice(0, 5).map((sz) => (
-                            <button
-                              key={sz}
-                              onClick={() => quickAddToCart(item.id, sz, item.colors?.[0]?.name)}
-                              className="flex-1 min-w-[40px] py-1 text-[10px] font-mono uppercase border border-[#E5E5E5] bg-white text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white hover:border-[#0A0A0A] transition-colors cursor-pointer"
-                              title={`Add size ${sz} to bag`}
-                            >
-                              {sz}
-                            </button>
-                          ))}
-                        </div>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setAuthInitialAdminHint(false);
+                            setIsAuthModalOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-black hover:text-[#FD4900] font-semibold transition-colors cursor-pointer"
+                        >
+                          <User className="w-3.5 h-3.5" />
+                          <span>Sign In</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Chapter 01 Title + Search, Grid Scale & Sort */}
+                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+                    <div className="flex items-baseline gap-3">
+                      <span className="text-2xl sm:text-3xl font-medium text-[#FD4900] tabular-nums">
+                        01
+                      </span>
+                      <div>
+                        <h2 className="editorial-display text-3xl sm:text-4xl lg:text-[2.75rem] text-black">
+                          {activeCategory === 'boys'
+                            ? 'Boys Collection'
+                            : activeCategory === 'girls'
+                            ? 'Girls Collection'
+                            : 'Collection'}
+                        </h2>
+                        <p className="text-xs text-[#5A5A5A] mt-1 tabular-nums">
+                          {filteredProducts.length} {filteredProducts.length === 1 ? 'Silhouette' : 'Silhouettes'} · 220 GSM Combed Cotton
+                        </p>
                       </div>
                     </div>
 
-                    {/* Clean Unboxed Editorial Metadata */}
-                    <div className="pt-3.5 flex flex-col gap-1.5">
-                      {/* Line 1: Index + Category / Subcategory + Size Range */}
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.12em] text-[#737373]">
-                        <span className="truncate">
-                          {indexNumber} / {item.category} · {getProductSubcategory(item)}
-                        </span>
-                        <span className="shrink-0">
-                          {item.sizes[0]}—{item.sizes[item.sizes.length - 1]}
-                        </span>
-                      </div>
-
-                      {/* Line 2: Garment Name */}
-                      <h3
-                        className="text-[13px] sm:text-[14px] font-medium text-[#0A0A0A] leading-snug line-clamp-1 group-hover:text-[#A80008] transition-colors"
-                        title={item.title}
-                      >
-                        {item.title}
-                      </h3>
-
-                      {/* Line 3: Pricing + Color Swatches */}
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-mono text-sm font-medium text-[#0A0A0A]">
-                            ₹{item.price}
-                          </span>
-                          {item.originalPrice > item.price && (
-                            <span className="font-mono text-xs text-[#999999] line-through">
-                              ₹{item.originalPrice}
-                            </span>
-                          )}
-                        </div>
-
-                        {item.colors && item.colors.length > 0 && (
-                          <div className="flex items-center gap-1" aria-label="Available colors">
-                            {item.colors.slice(0, 4).map((c) => (
-                              <span
-                                key={c.name}
-                                title={c.name}
-                                className="w-2.5 h-2.5 border border-[#D4D4D4] inline-block"
-                                style={{ backgroundColor: c.hex }}
-                              />
-                            ))}
-                          </div>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                      <div className="relative flex-1 sm:w-64">
+                        <Search className="w-4 h-4 text-[#5A5A5A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          placeholder="Search tees, shorts, bracers..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="w-full pl-10 pr-8 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] text-xs text-black placeholder-[#5A5A5A] focus:outline-none focus:border-black transition-colors"
+                        />
+                        {searchQuery && (
+                          <button
+                            onClick={() => setSearchQuery('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A5A5A] hover:text-black cursor-pointer"
+                            aria-label="Clear search"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
                         )}
                       </div>
+
+                      <div className="flex items-center gap-2">
+                        <div className="hidden lg:inline-flex border border-[#E5E5E5] bg-[#F4F4F4]">
+                          <button
+                            onClick={() => setGridColumns(3)}
+                            className={`px-3 py-2 text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                              gridColumns === 3
+                                ? 'bg-black text-white'
+                                : 'text-[#5A5A5A] hover:text-black'
+                            }`}
+                          >
+                            3 Col
+                          </button>
+                          <button
+                            onClick={() => setGridColumns(4)}
+                            className={`px-3 py-2 text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                              gridColumns === 4
+                                ? 'bg-black text-white'
+                                : 'text-[#5A5A5A] hover:text-black'
+                            }`}
+                          >
+                            4 Col
+                          </button>
+                        </div>
+
+                        <select
+                          value={currentSort}
+                          onChange={(e) => setCurrentSort(e.target.value as SortOption)}
+                          aria-label="Sort products"
+                          className="flex-1 sm:flex-none border border-[#E5E5E5] hover:border-black bg-[#F4F4F4] px-4 py-2.5 text-xs font-semibold text-black focus:outline-none focus:border-black cursor-pointer"
+                        >
+                          <option value="featured">Sort: Featured</option>
+                          <option value="price-asc">Price: Low to High</option>
+                          <option value="price-desc">Price: High to Low</option>
+                          <option value="rating">Top Rated</option>
+                        </select>
+                      </div>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                  </div>
+
+                  {/* Minimalist Swiss Filter Matrix */}
+                  <div className="space-y-4 pb-8 mb-10 border-b border-[#E5E5E5]">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="inline-flex border border-[#E5E5E5] bg-[#F4F4F4]">
+                        {(['all', 'boys', 'girls'] as const).map((cat) => {
+                          const isActive = activeCategory === cat;
+                          const count =
+                            cat === 'all'
+                              ? activeProducts.length
+                              : activeProducts.filter((p) => p.category === cat).length;
+                          return (
+                            <button
+                              key={cat}
+                              onClick={() => {
+                                setActiveCategory(cat);
+                                setActiveSubcategory('all');
+                              }}
+                              className={`px-5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                                isActive
+                                  ? 'bg-black text-white'
+                                  : 'text-[#5A5A5A] hover:text-black'
+                              }`}
+                            >
+                              {cat === 'all' ? 'All' : cat === 'boys' ? 'Boys' : 'Girls'} ({count})
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-semibold text-[#5A5A5A] mr-2">Size</span>
+                        {['', '2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y'].map((sz) => {
+                          const isActive = activeSize === sz;
+                          return (
+                            <button
+                              key={sz || 'all'}
+                              onClick={() => setActiveSize(sz)}
+                              className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer tabular-nums ${
+                                isActive
+                                  ? 'bg-black text-white border-black'
+                                  : 'bg-white text-[#5A5A5A] border-[#E5E5E5] hover:border-black hover:text-black'
+                              }`}
+                            >
+                              {sz || 'All'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {SUBCATEGORIES_BY_GENDER[activeCategory].map((sub) => {
+                          const isActive = activeSubcategory === sub.id;
+                          const subCount = activeProducts.filter((p) => {
+                            const catOk = activeCategory === 'all' || p.category === activeCategory;
+                            const subOk = sub.id === 'all' || getProductSubcategory(p) === sub.id;
+                            return catOk && subOk;
+                          }).length;
+
+                          if (sub.id !== 'all' && subCount === 0) return null;
+
+                          return (
+                            <button
+                              key={sub.id}
+                              onClick={() => setActiveSubcategory(sub.id)}
+                              className={`px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer tabular-nums ${
+                                isActive
+                                  ? 'border-[#FD4900] bg-[#FD4900] text-white'
+                                  : 'border-[#E5E5E5] bg-white text-[#5A5A5A] hover:border-black hover:text-black'
+                              }`}
+                            >
+                              {sub.shortLabel || sub.label} ({subCount})
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {hasActiveFilters && (
+                        <button
+                          onClick={resetAllFilters}
+                          className="text-xs font-semibold text-[#FD4900] hover:text-black underline underline-offset-4 cursor-pointer"
+                        >
+                          Reset Filters
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Architectural 3:4 Product Grid */}
+                  {filteredProducts.length === 0 ? (
+                    <div className="py-20 text-center border border-[#E5E5E5] bg-[#F4F4F4] px-6">
+                      <p className="text-xs uppercase tracking-[0.18em] text-[#FD4900] mb-3 font-semibold">
+                        No Matching Styles
+                      </p>
+                      <h3 className="editorial-display text-3xl sm:text-4xl text-black mb-3">
+                        Refine Your Selection
+                      </h3>
+                      <p className="text-sm text-[#5A5A5A] max-w-md mx-auto mb-8">
+                        Clear active filters to browse the complete Tiruppur 220 GSM collection.
+                      </p>
+                      <button
+                        onClick={resetAllFilters}
+                        className="px-7 py-3 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                      >
+                        View All Styles
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      className={`grid grid-cols-2 md:grid-cols-3 ${
+                        gridColumns === 3
+                          ? 'lg:grid-cols-3 gap-x-6 lg:gap-x-8'
+                          : 'lg:grid-cols-4 gap-x-4 sm:gap-x-6'
+                      } gap-y-10 sm:gap-y-12`}
+                    >
+                      {filteredProducts.map((item) => {
+                        const discountPercent =
+                          item.originalPrice > item.price
+                            ? Math.round(
+                                ((item.originalPrice - item.price) / item.originalPrice) * 100
+                              )
+                            : 0;
+                        const isWishlisted = wishlist.includes(item.id);
+                        const secondaryImage =
+                          item.images && item.images.length > 1 && item.images[1] !== item.image
+                            ? item.images[1]
+                            : null;
+                        const primaryFailed = Boolean(failedImages[item.id]);
+
+                        return (
+                          <article
+                            key={item.id}
+                            onClick={() => openQuickView(item)}
+                            className="group flex flex-col text-left cursor-pointer transition-transform duration-200 hover:-translate-y-0.5"
+                          >
+                            <div className="relative aspect-[3/4] bg-[#F4F4F4] overflow-hidden border border-[#E5E5E5] group-hover:border-black transition-colors duration-300">
+                              {primaryFailed ? (
+                                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F4F4F4]">
+                                  <span className="editorial-wordmark text-xl text-black">
+                                    XAPIC
+                                  </span>
+                                  <p className="text-xs font-semibold text-[#5A5A5A] mt-2 line-clamp-2">
+                                    {item.title}
+                                  </p>
+                                </div>
+                              ) : (
+                                <img
+                                  src={item.image}
+                                  alt={item.title}
+                                  referrerPolicy="no-referrer"
+                                  loading="lazy"
+                                  className={`w-full h-full object-cover object-top transition-all duration-700 ease-out ${
+                                    secondaryImage
+                                      ? 'group-hover:opacity-0 group-hover:scale-103'
+                                      : 'group-hover:scale-105'
+                                  }`}
+                                  onError={() =>
+                                    setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                                  }
+                                />
+                              )}
+
+                              {secondaryImage && !primaryFailed && (
+                                <img
+                                  src={secondaryImage}
+                                  alt={`${item.title} alternate view`}
+                                  referrerPolicy="no-referrer"
+                                  loading="lazy"
+                                  className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).style.display = 'none';
+                                  }}
+                                />
+                              )}
+
+                              {discountPercent >= 15 && (
+                                <span className="absolute top-3 left-3 px-2.5 py-1 bg-black text-white text-[10px] font-semibold tracking-[0.08em] tabular-nums">
+                                  {discountPercent}% OFF
+                                </span>
+                              )}
+
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleWishlist(item.id);
+                                }}
+                                className="absolute top-3 right-3 w-8 h-8 bg-white/95 hover:bg-white border border-[#E5E5E5] flex items-center justify-center transition-colors cursor-pointer"
+                                title={isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}
+                                aria-label="Toggle wishlist"
+                              >
+                                <Heart
+                                  className={`w-3.5 h-3.5 ${
+                                    isWishlisted ? 'fill-[#FD4900] text-[#FD4900]' : 'text-black'
+                                  }`}
+                                />
+                              </button>
+
+                              {/* Quick-Add Drawer on Hover */}
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="hidden sm:block absolute inset-x-2.5 bottom-2.5 translate-y-[120%] group-hover:translate-y-0 transition-transform duration-300 ease-out bg-white border border-[#E5E5E5] p-2.5 shadow-sm"
+                              >
+                                <div className="flex items-center justify-between mb-1.5 px-0.5">
+                                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5A5A5A]">
+                                    Quick Add
+                                  </span>
+                                  <button
+                                    onClick={() => openQuickView(item)}
+                                    className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FD4900] hover:text-black cursor-pointer"
+                                  >
+                                    Details
+                                  </button>
+                                </div>
+                                <div className="flex flex-wrap gap-1">
+                                  {item.sizes.slice(0, 5).map((sz) => (
+                                    <button
+                                      key={sz}
+                                      onClick={() =>
+                                        quickAddToCart(item.id, sz, item.colors?.[0]?.name)
+                                      }
+                                      className="flex-1 min-w-[40px] py-1 text-[11px] font-semibold border border-[#E5E5E5] bg-[#F4F4F4] text-black hover:bg-black hover:text-white hover:border-black transition-colors cursor-pointer tabular-nums"
+                                      title={`Add size ${sz} to bag`}
+                                    >
+                                      {sz}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="pt-3 flex flex-col gap-1">
+                              <div className="flex items-center justify-between gap-2 text-[11px] text-[#5A5A5A]">
+                                <span className="truncate font-semibold uppercase tracking-[0.06em]">
+                                  XAPIC · {getProductSubcategory(item)}
+                                </span>
+                                <span className="shrink-0 inline-flex items-center gap-0.5 font-semibold text-black tabular-nums">
+                                  <Star className="w-3 h-3 fill-[#FA9819] text-[#FA9819]" />
+                                  {item.rating}
+                                </span>
+                              </div>
+
+                              <h3
+                                className="text-[14px] sm:text-[15px] font-semibold text-black leading-snug line-clamp-1 group-hover:text-[#FD4900] transition-colors"
+                                title={item.title}
+                              >
+                                {item.title}
+                              </h3>
+
+                              <div className="flex items-center justify-between gap-2 pt-0.5">
+                                <div className="flex items-baseline gap-2 tabular-nums">
+                                  <span className="text-sm sm:text-[15px] font-semibold text-black">
+                                    ₹{item.price}
+                                  </span>
+                                  {item.originalPrice > item.price && (
+                                    <span className="text-xs text-[#8E8E8E] line-through">
+                                      ₹{item.originalPrice}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {item.colors && item.colors.length > 0 && (
+                                  <div className="flex items-center gap-1" aria-label="Available colors">
+                                    {item.colors.slice(0, 4).map((c) => (
+                                      <span
+                                        key={c.name}
+                                        title={c.name}
+                                        className="w-2.5 h-2.5 rounded-full border border-[#D4D4D4] inline-block"
+                                        style={{ backgroundColor: c.hex }}
+                                      />
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </main>
+
+              {/* CHAPTERS 02–05: PROMISE, COLOR PALETTE, INFINITE ZOOM FILM, ATELIER */}
+              <XapicAtelierLookbook
+                onOpenClubModal={() => setIsClubModalOpen(true)}
+                onExploreCollection={scrollToCatalog}
+                isClubMember={isClubMember}
+              />
+            </>
           )}
+
+          {/* =====================================================================
+              SWISS MINIMALIST FOOTER (Matches Redo Reference Organism)
+              ===================================================================== */}
+          <footer className="w-full bg-white text-black border-t border-[#E5E5E5]">
+            <div className="px-6 sm:px-10 lg:px-14 py-12 sm:py-16 space-y-10">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-10 border-b border-[#E5E5E5]">
+                <div className="inline-flex items-center gap-3 editorial-wordmark text-4xl sm:text-5xl text-black">
+                  <svg
+                    viewBox="0 0 36 36"
+                    fill="none"
+                    aria-hidden="true"
+                    className="w-8 h-8 sm:w-10 sm:h-10 text-black"
+                  >
+                    <path
+                      d="M27 12H13C9.686 12 7 14.686 7 18C7 21.314 9.686 24 13 24H25M22 7L27 12L22 17"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                  <span>XAPIC</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-medium text-black">
+                  <button
+                    onClick={() => setIsClubModalOpen(true)}
+                    className="hover:text-[#FD4900] transition-colors cursor-pointer"
+                  >
+                    Club 15% Off
+                  </button>
+                  <button
+                    onClick={() => setIsPincodeModalOpen(true)}
+                    className="hover:text-[#FD4900] transition-colors cursor-pointer"
+                  >
+                    Delivery PIN ({userLocation.pincode})
+                  </button>
+                  <button
+                    onClick={openBagPage}
+                    className="hover:text-[#FD4900] transition-colors cursor-pointer"
+                  >
+                    Bag ({cartItemCount})
+                  </button>
+                  <button
+                    onClick={handleAccessAdminPortal}
+                    className="hover:text-[#FD4900] transition-colors cursor-pointer"
+                  >
+                    Studio Admin
+                  </button>
+                  <button
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    className="inline-flex items-center gap-1 hover:text-[#FD4900] transition-colors cursor-pointer"
+                  >
+                    <span>Back to top</span>
+                    <ArrowUp className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px] text-[#5A5A5A]">
+                <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                  <span>&copy; {new Date().getFullYear()} XAPIC</span>
+                  <span>Kangeyam Road, Tiruppur 641604</span>
+                  <a
+                    href="mailto:support@xapickids.com"
+                    className="hover:text-black transition-colors"
+                  >
+                    support@xapickids.com
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-5">
+                  <span>UPI · Cards · RuPay · COD</span>
+                  <span>All Rights Reserved</span>
+                </div>
+              </div>
+            </div>
+          </footer>
         </div>
-      </main>
-        </>
-      )}
+      </div>
 
       {/* =====================================================================
           6. PRODUCT, CLUB, PINCODE & AUTH MODALS
@@ -1328,231 +1647,21 @@ export default function App() {
       />
 
       {/* =====================================================================
-          8. TOAST NOTIFICATION
+          7. CRISP EDITORIAL TOAST NOTIFICATION
           ===================================================================== */}
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
           <div
-            className={`bg-[#0A0A0A] text-white px-5 py-3.5 border-l-4 shadow-xl flex items-center gap-3 text-xs font-mono tracking-wide ${
-              toast.isSuccess ? 'border-l-white' : 'border-l-[#A80008]'
+            className={`px-5 py-3 shadow-xl border flex items-center gap-2.5 text-xs font-semibold ${
+              toast.isSuccess
+                ? 'bg-black text-white border-black'
+                : 'bg-[#FFF5F2] text-[#FD4900] border-[#FD4900]'
             }`}
           >
             <span>{toast.message}</span>
           </div>
         </div>
       )}
-
-      {/* =====================================================================
-          9. SWISS EDITORIAL FOOTER
-          ===================================================================== */}
-      <footer className="w-full bg-white border-t border-[#0A0A0A] text-[#0A0A0A]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-18 pb-10">
-          {/* Masthead + 4-Column Index */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-[#E5E5E5]">
-            <div className="lg:col-span-4 space-y-4">
-              <div className="editorial-display text-6xl sm:text-7xl text-[#0A0A0A]">XAPIC</div>
-              <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xs">
-                Modern combed-cotton essentials tailored directly at our Tiruppur looms. Built for
-                clarity, comfort, and daily movement.
-              </p>
-            </div>
-
-            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 text-xs">
-              <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#737373] mb-4">
-                  01 / Collections
-                </p>
-                <ul className="space-y-2.5 text-[#0A0A0A]">
-                  <li>
-                    <button
-                      onClick={() => {
-                        setActiveCategory('all');
-                        setActiveSubcategory('all');
-                        scrollToCatalog();
-                      }}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      All Styles
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => {
-                        setActiveCategory('boys');
-                        setActiveSubcategory('all');
-                        scrollToCatalog();
-                      }}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Boys Archive
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => {
-                        setActiveCategory('girls');
-                        setActiveSubcategory('all');
-                        scrollToCatalog();
-                      }}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Girls Archive
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => {
-                        setActiveCategory('girls');
-                        setActiveSubcategory('shorts');
-                        scrollToCatalog();
-                      }}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Cotton Shorts
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => {
-                        setActiveCategory('girls');
-                        setActiveSubcategory('sportswear');
-                        scrollToCatalog();
-                      }}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Sport Bracers
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#737373] mb-4">
-                  02 / Client Care
-                </p>
-                <ul className="space-y-2.5 text-[#0A0A0A]">
-                  <li>
-                    <button
-                      onClick={() => setIsPincodeModalOpen(true)}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Delivery Pincode
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => setIsClubModalOpen(true)}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Club VIP Access
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => showToast('Order dispatch tracking enabled.')}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Track Order
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => filterByTag('Cotton')}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      220 GSM Fabric Guide
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#737373] mb-4">
-                  03 / Atelier
-                </p>
-                <ul className="space-y-2.5 text-[#525252]">
-                  <li>Kangeyam Road</li>
-                  <li>Tiruppur — 641 604</li>
-                  <li>Tamil Nadu, India</li>
-                  <li>100% Skin-Safe Cotton</li>
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#737373] mb-4">
-                  04 / Account
-                </p>
-                <ul className="space-y-2.5 text-[#0A0A0A]">
-                  <li>
-                    <button
-                      onClick={() => {
-                        setAuthInitialAdminHint(false);
-                        setIsAuthModalOpen(true);
-                      }}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      {currentUser?.isLoggedIn ? `@${currentUser.username}` : 'Sign In / OTP'}
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={openBagPage}
-                      className="hover:text-[#A80008] transition-colors cursor-pointer"
-                    >
-                      Shopping Bag ({cartItemCount})
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={handleAccessAdminPortal}
-                      className="text-[#A80008] font-medium hover:underline cursor-pointer"
-                    >
-                      Admin Portal
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-mono uppercase tracking-[0.16em] text-[#737373]">
-            <span>&copy; 2026 XAPIC APPAREL &mdash; TIRUPPUR, INDIA</span>
-            <div className="flex items-center gap-6">
-              <a
-                href="#instagram"
-                onClick={(e) => {
-                  e.preventDefault();
-                  showToast('Instagram: @xapickids');
-                }}
-                className="hover:text-[#0A0A0A] transition-colors"
-              >
-                IG
-              </a>
-              <a
-                href="#facebook"
-                onClick={(e) => {
-                  e.preventDefault();
-                  showToast('Facebook: Xapic Apparel');
-                }}
-                className="hover:text-[#0A0A0A] transition-colors"
-              >
-                FB
-              </a>
-              <a
-                href="#youtube"
-                onClick={(e) => {
-                  e.preventDefault();
-                  showToast('YouTube: Xapic Studio');
-                }}
-                className="hover:text-[#0A0A0A] transition-colors"
-              >
-                YT
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
