@@ -441,25 +441,25 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-white border border-[#E5E5E5] rounded-none shadow-none flex flex-col max-h-[92vh] overflow-hidden text-black font-sans">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111111]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
+      <div className="relative w-full max-w-4xl bg-white border border-[#dcdcdc] rounded-none shadow-none flex flex-col max-h-[92vh] overflow-hidden text-[#111111] font-sans">
         
         {/* MODAL HEADER */}
-        <div className="px-6 py-4.5 bg-[#F4F4F4] border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-4.5 bg-[#f5f5f5] border-b border-[#dcdcdc] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-none bg-[#F4F4F4] border border-[#E5E5E5] flex items-center justify-center text-black shadow-inner">
+            <div className="w-10 h-10 rounded-none bg-[#f5f5f5] border border-[#dcdcdc] flex items-center justify-center text-[#111111] shadow-inner">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-display font-bold text-black tracking-wide">
+                <h2 className="text-lg font-display font-bold text-[#111111] tracking-wide">
                   Bulk Import Products via Excel
                 </h2>
-                <span className="text-[10px] font-mono uppercase bg-[#FA9819]/15 text-[#FD4900] px-2 py-0.5 rounded-full border border-[#FD4900]">
+                <span className="text-[10px] font-mono uppercase bg-[#000e8a]/15 text-[#000e8a] px-2 py-0.5 rounded-full border border-[#000e8a]">
                   MongoDB Cloud Sync
                 </span>
               </div>
-              <p className="text-xs text-[#5A5A5A]">
+              <p className="text-xs text-[#5e5e5e]">
                 Upload `.xlsx`, `.xls`, or `.csv` catalog files to import multiple products in 1-click
               </p>
             </div>
@@ -470,17 +470,17 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-bold bg-[#F4F4F4] hover:bg-[#E9ECEF] text-black border border-[#E5E5E5] shadow-none transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-bold bg-[#f5f5f5] hover:bg-[#ececec] text-[#111111] border border-[#dcdcdc] shadow-none transition-all cursor-pointer"
               title="Download pre-formatted Excel template"
             >
-              <Download className="w-3.5 h-3.5 text-cyan-300" />
+              <Download className="w-3.5 h-3.5 text-[#000e8a]" />
               <span>Download Excel Template</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-none bg-[#F4F4F4] hover:bg-[#E9ECEF] text-[#5A5A5A] hover:text-black flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-none bg-[#f5f5f5] hover:bg-[#ececec] text-[#5e5e5e] hover:text-[#111111] flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -499,8 +499,8 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               onClick={() => fileInputRef.current?.click()}
               className={`p-8 sm:p-12 border-2 border-dashed rounded-none text-center cursor-pointer transition-all flex flex-col items-center justify-center space-y-3 ${
                 isDragging
-                  ? 'border-[#FD4900] bg-[#FA9819]/15 scale-[1.01]'
-                  : 'border-[#E5E5E5] bg-[#F4F4F4] hover:border-[#FD4900] hover:bg-[#F4F4F4]'
+                  ? 'border-[#000e8a] bg-[#000e8a]/15 scale-[1.01]'
+                  : 'border-[#dcdcdc] bg-[#f5f5f5] hover:border-[#000e8a] hover:bg-[#f5f5f5]'
               }`}
             >
               <input
@@ -515,32 +515,32 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                 }}
               />
 
-              <div className="w-16 h-16 rounded-none bg-[#FA9819]/15 border border-[#FD4900] flex items-center justify-center text-[#FD4900] shadow-none">
+              <div className="w-16 h-16 rounded-none bg-[#000e8a]/15 border border-[#000e8a] flex items-center justify-center text-[#000e8a] shadow-none">
                 <Upload className="w-8 h-8" />
               </div>
 
               <div>
-                <h3 className="text-base font-bold text-black">
-                  Drop your Excel spreadsheet here, or <span className="text-[#FD4900] underline underline-offset-4">browse files</span>
+                <h3 className="text-base font-bold text-[#111111]">
+                  Drop your Excel spreadsheet here, or <span className="text-[#000e8a] underline underline-offset-4">browse files</span>
                 </h3>
-                <p className="text-xs text-[#5A5A5A] mt-1">
+                <p className="text-xs text-[#5e5e5e] mt-1">
                   Supports Microsoft Excel (.xlsx, .xls) and CSV (.csv) files
                 </p>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#5A5A5A]">
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#5e5e5e]">
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-black" />
+                  <Check className="w-3.5 h-3.5 text-[#111111]" />
                   Auto-maps Title, SKU, Price & Stock
                 </span>
-                <span className="text-[#8E8E8E]">&bull;</span>
+                <span className="text-[#8a8a8a]">&bull;</span>
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-black" />
+                  <Check className="w-3.5 h-3.5 text-[#111111]" />
                   Applies Tiruppur Quality Specs
                 </span>
-                <span className="text-[#8E8E8E]">&bull;</span>
+                <span className="text-[#8a8a8a]">&bull;</span>
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-black" />
+                  <Check className="w-3.5 h-3.5 text-[#111111]" />
                   Direct MongoDB Cloud Upsert
                 </span>
               </div>
@@ -549,15 +549,15 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
 
           {/* PARSE ERROR BANNER */}
           {parseError && (
-            <div className="p-4 bg-[#FD4900]/10 border border-[#FD4900] rounded-none text-[#FD4900] text-xs flex items-center justify-between gap-3">
+            <div className="p-4 bg-[#000e8a]/10 border border-[#000e8a] rounded-none text-[#000e8a] text-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-[#FD4900] shrink-0" />
+                <AlertCircle className="w-4 h-4 text-[#000e8a] shrink-0" />
                 <span>{parseError}</span>
               </div>
               <button
                 type="button"
                 onClick={() => { setParseError(null); setFile(null); setParsedProducts([]); }}
-                className="text-black underline font-semibold cursor-pointer"
+                className="text-[#111111] underline font-semibold cursor-pointer"
               >
                 Try Again
               </button>
@@ -566,8 +566,8 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
 
           {/* IMPORT STATUS TOAST */}
           {importStatus && (
-            <div className="p-4 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs flex items-center gap-2 animate-in fade-in">
-              <Database className="w-4 h-4 text-black shrink-0 " />
+            <div className="p-4 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-xs flex items-center gap-2 animate-in fade-in">
+              <Database className="w-4 h-4 text-[#111111] shrink-0 " />
               <span className="font-semibold">{importStatus}</span>
             </div>
           )}
@@ -577,17 +577,17 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
             <div className="space-y-4">
               
               {/* File Info Strip */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-none bg-[#F4F4F4] border border-[#E5E5E5] flex items-center justify-center text-black">
+                  <div className="w-9 h-9 rounded-none bg-[#f5f5f5] border border-[#dcdcdc] flex items-center justify-center text-[#111111]">
                     <FileSpreadsheet className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-black flex items-center gap-2">
+                    <div className="text-xs font-bold text-[#111111] flex items-center gap-2">
                       <span>{file.name}</span>
-                      <span className="text-[10px] font-mono text-[#5A5A5A]">({Math.round(file.size / 1024)} KB)</span>
+                      <span className="text-[10px] font-mono text-[#5e5e5e]">({Math.round(file.size / 1024)} KB)</span>
                     </div>
-                    <p className="text-[11px] text-black font-medium">
+                    <p className="text-[11px] text-[#111111] font-medium">
                       ✓ {parsedProducts.length} products parsed and ready to save to database
                     </p>
                   </div>
@@ -597,7 +597,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => { setFile(null); setParsedProducts([]); }}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-none bg-[#F4F4F4] hover:bg-[#FD4900]/10 hover:text-[#FD4900] text-[#5A5A5A] text-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-none bg-[#f5f5f5] hover:bg-[#000e8a]/10 hover:text-[#000e8a] text-[#5e5e5e] text-xs transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Choose Different File</span>
@@ -606,48 +606,48 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               </div>
 
               {/* Products Preview List */}
-              <div className="bg-[#F4F4F4] rounded-none border border-[#E5E5E5] overflow-hidden">
-                <div className="px-4 py-3 bg-[#04171C] border-b border-[#E5E5E5] flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+              <div className="bg-white rounded-none border border-[#dcdcdc] overflow-hidden">
+                <div className="px-4 py-3 bg-[#111111] border-b border-[#111111] flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-white">
                     Parsed Products Preview ({parsedProducts.length})
                   </span>
-                  <span className="text-[11px] text-[#5A5A5A]">
+                  <span className="text-[11px] text-[#dcdcdc]">
                     Review specifications before committing to MongoDB
                   </span>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-white/5">
+                <div className="max-h-72 overflow-y-auto divide-y divide-[#dcdcdc]">
                   {parsedProducts.map((p, idx) => (
-                    <div key={idx} className="p-3.5 hover:bg-[#F4F4F4] transition-colors flex items-center gap-3 text-xs">
-                      <div className="w-12 h-14 rounded-none overflow-hidden bg-black/40 border border-[#E5E5E5] shrink-0">
+                    <div key={idx} className="p-3.5 hover:bg-[#f0f1f3] transition-colors flex items-center gap-3 text-xs">
+                      <div className="w-12 h-14 rounded-none overflow-hidden bg-[#f0f1f3] border border-[#dcdcdc] shrink-0">
                         <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
                       </div>
 
                       <div className="flex-1 min-w-0 space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono font-bold text-cyan-300 uppercase">{p.sku}</span>
-                          <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold uppercase ${
-                            p.category === 'boys' ? 'bg-[#FA9819]/15 text-[#FD4900]' : 'bg-[#FD4900]/10 text-[#FD4900]'
+                          <span className="text-[10px] font-mono font-bold text-[#000e8a] uppercase">{p.sku}</span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-none font-bold uppercase border ${
+                            p.category === 'boys' ? 'bg-[#111111] text-white border-[#111111]' : 'bg-[#f0f1f3] text-[#111111] border-[#dcdcdc]'
                           }`}>
                             {p.genderLabel}
                           </span>
                           {p.subcategory && (
-                            <span className="text-[10px] px-2 py-0.2 rounded-full font-medium bg-cyan-500/20 text-cyan-300 capitalize border border-cyan-500/30">
+                            <span className="text-[10px] px-2 py-0.5 rounded-none font-medium bg-[#f0f1f3] text-[#111111] capitalize border border-[#dcdcdc]">
                               {p.subcategory}
                             </span>
                           )}
-                          <span className="text-[10px] text-[#8E8E8E]">&bull;</span>
-                          <span className="text-[10px] text-black">{p.tag}</span>
+                          <span className="text-[10px] text-[#8a8a8a]">&bull;</span>
+                          <span className="text-[10px] text-[#5e5e5e]">{p.tag}</span>
                         </div>
-                        <div className="font-bold text-black truncate text-sm">{p.title}</div>
-                        <div className="text-[11px] text-[#5A5A5A] truncate">
+                        <div className="font-bold text-[#111111] truncate text-sm">{p.title}</div>
+                        <div className="text-[11px] text-[#5e5e5e] truncate">
                           Fabric: {p.fabric} ({p.gsm} GSM) &bull; Sizes: {p.sizes.join(', ')} &bull; Stock: {p.stockTotal} pcs
                         </div>
                       </div>
 
                       <div className="text-right shrink-0 font-mono">
-                        <div className="text-sm font-bold text-[#FD4900]">₹{p.price}</div>
-                        <div className="text-[11px] text-[#8E8E8E] line-through">₹{p.originalPrice}</div>
+                        <div className="text-sm font-bold text-[#000e8a]">₹{p.price}</div>
+                        <div className="text-[11px] text-[#8a8a8a] line-through">₹{p.originalPrice}</div>
                       </div>
                     </div>
                   ))}
@@ -660,11 +660,11 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         </div>
 
         {/* MODAL FOOTER */}
-        <div className="px-6 py-4 bg-[#F4F4F4] border-t border-[#E5E5E5] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-4 bg-[#f5f5f5] border-t border-[#dcdcdc] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-none text-xs font-bold text-[#5A5A5A] hover:text-black hover:bg-[#F4F4F4] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-none text-xs font-bold text-[#5e5e5e] hover:text-[#111111] hover:bg-[#f5f5f5] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -674,7 +674,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               type="button"
               disabled={isProcessing}
               onClick={handleSaveToMongoDB}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-none text-xs font-bold bg-[#FD4900] hover:brightness-110 text-white font-display uppercase tracking-wider shadow-none  transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-none text-xs font-bold bg-[#000e8a] hover:brightness-110 text-white font-display uppercase tracking-wider shadow-none  transition-all cursor-pointer disabled:opacity-50"
             >
               {isProcessing ? (
                 <>

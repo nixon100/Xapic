@@ -87,7 +87,7 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
 
       if (aura) {
         const auraScale = 0.75 + entryProgress * 0.25 + p * 0.85;
-        const auraOpacity = 0.3 + Math.sin(p * Math.PI) * 0.55;
+        const auraOpacity = 0.28 + Math.sin(p * Math.PI) * 0.5;
         aura.style.transform = `scale(${auraScale.toFixed(4)}) translateZ(0)`;
         aura.style.opacity = auraOpacity.toFixed(4);
       }
@@ -132,23 +132,23 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
   }, []);
 
   return (
-    <div id="launchFilmSection" className="w-full bg-black border-t border-b border-[#E5E5E5]">
+    <div id="launchFilmSection" className="w-full bg-[#0d0d0d] border-y border-[#dcdcdc]">
       <div
         aria-hidden="true"
-        className="w-full h-16 sm:h-20 bg-gradient-to-b from-white via-[#1A1A1A] to-black"
+        className="w-full h-16 sm:h-20 bg-gradient-to-b from-[#f5f5f5] via-[#1f1f1f] to-[#0d0d0d]"
       />
 
-      <div ref={runwayRef} className="relative w-full h-[275vh] bg-black">
-        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-black flex items-center justify-center">
-          {/* Sky-Blue / Amber / Vermilion Cosmic Aura */}
+      <div ref={runwayRef} className="relative w-full h-[275vh] bg-[#0d0d0d]">
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#0d0d0d] flex items-center justify-center">
+          {/* Monochrome + Cobalt Optical Aura */}
           <div
             ref={auraRef}
             aria-hidden="true"
             className="absolute w-[75vmin] h-[75vmin] rounded-full pointer-events-none will-change-transform"
             style={{
               background:
-                'radial-gradient(circle, rgba(250,152,25,0.34) 0%, rgba(253,73,0,0.22) 42%, rgba(206,230,243,0.14) 68%, rgba(0,0,0,0) 78%)',
-              filter: 'blur(38px)',
+                'radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(0,14,138,0.34) 44%, rgba(20,20,20,0.08) 70%, rgba(0,0,0,0) 80%)',
+              filter: 'blur(42px)',
             }}
           />
 
@@ -167,12 +167,12 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
                 style={{
                   border:
                     index % 2 === 0
-                      ? '1px solid rgba(253, 73, 0, 0.36)'
-                      : '1px solid rgba(206, 230, 243, 0.32)',
+                      ? '1px solid rgba(255, 255, 255, 0.30)'
+                      : '1px solid rgba(0, 14, 138, 0.55)',
                   boxShadow:
                     index % 2 === 0
-                      ? '0 0 40px rgba(253, 73, 0, 0.14), inset 0 0 24px rgba(250, 152, 25, 0.1)'
-                      : '0 0 40px rgba(206, 230, 243, 0.14), inset 0 0 24px rgba(75, 119, 168, 0.1)',
+                      ? '0 0 36px rgba(255, 255, 255, 0.12)'
+                      : '0 0 40px rgba(0, 14, 138, 0.25)',
                 }}
               />
             ))}
@@ -185,7 +185,7 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
           >
             <video
               ref={videoRef}
-              className="w-full h-full object-contain bg-black"
+              className="w-full h-full object-contain bg-[#0d0d0d]"
               autoPlay
               muted
               loop
@@ -207,22 +207,24 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
             ref={revealRef}
             className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 will-change-transform opacity-0 pointer-events-none"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#FA9819] mb-3">
-              04 · Official Launch Film
+            <p className="xiv-grotesk text-[11px] font-semibold uppercase tracking-[0.26em] text-[#b4beff] mb-3">
+              Official Launch Film
             </p>
-            <h3 className="editorial-display text-4xl sm:text-6xl lg:text-7xl text-white max-w-3xl">
-              Crafted Beyond Seasons.
+            <h3 className="font-black uppercase tracking-[-0.035em] leading-[0.95] text-4xl sm:text-6xl lg:text-7xl text-white max-w-3xl">
+              Crafted Beyond
+              <br />
+              Seasons.
             </h3>
-            <p className="editorial-serif mt-4 text-base sm:text-xl text-[#D2E5F7] max-w-xl leading-relaxed">
-              Live preview open now — pure 220 GSM Tiruppur combed cotton ahead of the official
-              full collection release.
+            <p className="xiv-grotesk mt-5 text-sm sm:text-base text-[#dcdcdc] max-w-lg leading-relaxed">
+              Live preview open now — pure 220 GSM Tiruppur combed cotton ahead of the full
+              collection release.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
               <button
                 type="button"
                 onClick={onOpenClubModal}
-                className="inline-flex items-center gap-2 bg-[#FD4900] hover:bg-[#FA9819] text-white px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 bg-[#000e8a] hover:bg-white hover:text-[#111111] text-white px-7 py-3.5 xiv-grotesk text-xs font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>{isClubMember ? 'Club Privilege Active' : 'Unlock 15% Launch Pass'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -231,7 +233,7 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
               <button
                 type="button"
                 onClick={onExploreCollection}
-                className="inline-flex items-center gap-2 bg-white text-black hover:bg-[#CEE6F3] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 bg-[#d9d9d9] hover:bg-white text-[#111111] px-7 py-3.5 xiv-grotesk text-xs font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Back to Collection</span>
               </button>
@@ -243,7 +245,7 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
             aria-hidden="true"
             className="absolute bottom-7 inset-x-0 z-20 flex flex-col items-center gap-1.5 text-white/75 pointer-events-none"
           >
-            <span className="text-[10px] font-semibold uppercase tracking-[0.26em]">
+            <span className="xiv-grotesk text-[10px] font-semibold uppercase tracking-[0.26em]">
               Scroll to Zoom Inside
             </span>
             <ChevronDown className="w-4 h-4 opacity-75" />
@@ -253,7 +255,7 @@ export const XapicLaunchFilmShowcase: React.FC<XapicLaunchFilmShowcaseProps> = (
 
       <div
         aria-hidden="true"
-        className="w-full h-16 sm:h-20 bg-gradient-to-b from-black via-[#1A1A1A] to-white"
+        className="w-full h-16 sm:h-20 bg-gradient-to-b from-[#0d0d0d] via-[#1f1f1f] to-[#f5f5f5]"
       />
     </div>
   );

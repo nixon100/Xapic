@@ -454,25 +454,25 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-white border border-[#E5E5E5] rounded-none shadow-none flex flex-col max-h-[92vh] overflow-hidden text-black font-sans">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111111]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
+      <div className="relative w-full max-w-4xl bg-white border border-[#dcdcdc] rounded-none shadow-none flex flex-col max-h-[92vh] overflow-hidden text-[#111111] font-sans">
         
         {/* MODAL HEADER */}
-        <div className="px-6 py-4.5 bg-[#F4F4F4] border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-4.5 bg-[#f5f5f5] border-b border-[#dcdcdc] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-none bg-[#FA9819]/15 border border-[#FD4900] flex items-center justify-center text-[#FD4900] shadow-inner">
+            <div className="w-10 h-10 rounded-none bg-[#000e8a]/15 border border-[#000e8a] flex items-center justify-center text-[#000e8a] shadow-inner">
               <Factory className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-display font-bold text-black tracking-wide">
+                <h2 className="text-lg font-display font-bold text-[#111111] tracking-wide">
                   {productToEdit ? 'Edit Style Specifications' : 'Add New Tiruppur Style'}
                 </h2>
-                <span className="text-[10px] font-mono uppercase bg-[#F4F4F4] text-black px-2 py-0.5 rounded-full border border-[#E5E5E5]">
+                <span className="text-[10px] font-mono uppercase bg-[#f5f5f5] text-[#111111] px-2 py-0.5 rounded-full border border-[#dcdcdc]">
                   Direct Looms
                 </span>
               </div>
-              <p className="text-xs text-[#5A5A5A]">
+              <p className="text-xs text-[#5e5e5e]">
                 {productToEdit ? `Style Code: ${productToEdit.sku || productToEdit.id}` : 'Complete multi-spec product builder for XAPIC catalog'}
               </p>
             </div>
@@ -483,17 +483,17 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <button
               type="button"
               onClick={handleApplyTiruppurPresets}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:brightness-110 shadow-none shadow-amber-500/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-[#111111] hover:brightness-110 shadow-none shadow-amber-500/20 transition-all cursor-pointer"
               title="Auto-fill standard Tiruppur mill specifications"
             >
-              <Sparkles className="w-3.5 h-3.5 fill-[#FD4900]" />
+              <Sparkles className="w-3.5 h-3.5 fill-[#000e8a]" />
               <span>⚡ Fill Tiruppur Mill Presets</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-none bg-[#F4F4F4] hover:bg-[#E9ECEF] text-[#5A5A5A] hover:text-black flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-none bg-[#f5f5f5] hover:bg-[#ececec] text-[#5e5e5e] hover:text-[#111111] flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -502,14 +502,14 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
 
         {/* PRESET TOAST NOTIFICATION */}
         {presetToast && (
-          <div className="px-6 py-2.5 bg-[#FA9819]/15 border-b border-[#FD4900] text-[#FD4900] text-xs font-medium flex items-center gap-2 animate-in slide-in-from-top-1 duration-200">
-            <CheckCircle2 className="w-4 h-4 text-[#FD4900] shrink-0" />
+          <div className="px-6 py-2.5 bg-[#000e8a]/15 border-b border-[#000e8a] text-[#000e8a] text-xs font-medium flex items-center gap-2 animate-in slide-in-from-top-1 duration-200">
+            <CheckCircle2 className="w-4 h-4 text-[#000e8a] shrink-0" />
             <span>{presetToast}</span>
           </div>
         )}
 
         {/* STEP PROGRESS INDICATOR */}
-        <div className="px-6 py-3 bg-[#06272F] border-b border-[#E5E5E5] shrink-0 overflow-x-auto">
+        <div className="px-6 py-3 bg-[#06272F] border-b border-[#dcdcdc] shrink-0 overflow-x-auto">
           <div className="flex items-center justify-between min-w-[560px] gap-2">
             {stepsList.map((step) => {
               const isActive = currentStep === step.num;
@@ -521,24 +521,24 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   onClick={() => setCurrentStep(step.num)}
                   className={`flex items-center gap-2.5 px-3 py-1.5 rounded-none text-left transition-all cursor-pointer ${
                     isActive 
-                      ? 'bg-[#FA9819]/15 border border-[#FD4900] text-[#FD4900]' 
+                      ? 'bg-[#000e8a]/15 border border-[#000e8a] text-[#000e8a]' 
                       : isPast 
-                      ? 'text-black hover:bg-[#F4F4F4]' 
-                      : 'text-[#8E8E8E] hover:text-[#5A5A5A] hover:bg-[#F4F4F4]'
+                      ? 'text-[#111111] hover:bg-[#f5f5f5]' 
+                      : 'text-[#8a8a8a] hover:text-[#5e5e5e] hover:bg-[#f5f5f5]'
                   }`}
                 >
                   <div className={`w-6 h-6 rounded-none text-xs font-bold flex items-center justify-center shrink-0 ${
                     isActive
-                      ? 'bg-black text-white'
+                      ? 'bg-[#111111] text-white'
                       : isPast
-                      ? 'bg-black text-white'
-                      : 'bg-[#F4F4F4] text-[#5A5A5A]'
+                      ? 'bg-[#111111] text-white'
+                      : 'bg-[#f5f5f5] text-[#5e5e5e]'
                   }`}>
                     {isPast ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : step.num}
                   </div>
                   <div className="leading-tight">
                     <div className="text-xs font-bold whitespace-nowrap">{step.title}</div>
-                    <div className="text-[10px] text-[#5A5A5A] hidden sm:block whitespace-nowrap">{step.desc}</div>
+                    <div className="text-[10px] text-[#5e5e5e] hidden sm:block whitespace-nowrap">{step.desc}</div>
                   </div>
                 </button>
               );
@@ -554,37 +554,37 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <div className="space-y-6 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-black flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-[#FD4900]" />
+                  <h3 className="text-base font-bold text-[#111111] flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-[#000e8a]" />
                     <span>Basic Style Info & Commercial Pricing</span>
                   </h3>
-                  <p className="text-xs text-[#5A5A5A]">Core identity, gender category, tags, pricing and inventory matrix.</p>
+                  <p className="text-xs text-[#5e5e5e]">Core identity, gender category, tags, pricing and inventory matrix.</p>
                 </div>
-                <span className="text-xs font-mono text-[#FD4900]">Step 1 of 5</span>
+                <span className="text-xs font-mono text-[#000e8a]">Step 1 of 5</span>
               </div>
 
               {/* Title & Brand */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-8">
-                  <label className="block text-xs font-semibold text-black mb-1">Product Title *</label>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">Product Title *</label>
                   <input
                     type="text"
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Pure Organic Cotton Chino Shorts"
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-sm placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-sm placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
 
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-semibold text-black mb-1">Brand Name</label>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">Brand Name</label>
                   <input
                     type="text"
                     value={brand}
                     onChange={(e) => setBrand(e.target.value)}
                     placeholder="XAPIC Kids Tiruppur"
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-sm placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-sm placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
               </div>
@@ -592,15 +592,15 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
               {/* Category, SKU, Tag & Status */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-semibold text-black mb-1">Gender Collection *</label>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">Gender Collection *</label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setCategory('boys')}
                       className={`py-2 px-3 rounded-none text-xs font-bold border transition-all cursor-pointer ${
                         category === 'boys'
-                          ? 'bg-[#FA9819]/15 border-[#FD4900] text-[#FD4900]'
-                          : 'bg-[#F4F4F4] border-[#E5E5E5] text-[#5A5A5A] hover:border-[#E5E5E5]'
+                          ? 'bg-[#000e8a]/15 border-[#000e8a] text-[#000e8a]'
+                          : 'bg-[#f5f5f5] border-[#dcdcdc] text-[#5e5e5e] hover:border-[#dcdcdc]'
                       }`}
                     >
                       Boys
@@ -610,8 +610,8 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                       onClick={() => setCategory('girls')}
                       className={`py-2 px-3 rounded-none text-xs font-bold border transition-all cursor-pointer ${
                         category === 'girls'
-                          ? 'bg-[#FD4900]/10 border-[#FD4900] text-[#FD4900]'
-                          : 'bg-[#F4F4F4] border-[#E5E5E5] text-[#5A5A5A] hover:border-[#E5E5E5]'
+                          ? 'bg-[#000e8a]/10 border-[#000e8a] text-[#000e8a]'
+                          : 'bg-[#f5f5f5] border-[#dcdcdc] text-[#5e5e5e] hover:border-[#dcdcdc]'
                       }`}
                     >
                       Girls
@@ -620,49 +620,49 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-xs font-semibold text-black mb-1">Style SKU Code *</label>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">Style SKU Code *</label>
                   <input
                     type="text"
                     required
                     value={sku}
                     onChange={(e) => setSku(e.target.value)}
                     placeholder="e.g. XAP-B2-2026"
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-sm font-mono placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-sm font-mono placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-black mb-1">Badge Tag</label>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">Badge Tag</label>
                   <input
                     type="text"
                     value={tag}
                     onChange={(e) => setTag(e.target.value)}
                     placeholder="100% Organic"
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-sm placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-sm placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="block text-xs font-semibold text-black mb-1 flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-[#111111] mb-1 flex items-center justify-between">
                     <span>Storefront Status *</span>
                     {status === 'disabled' ? (
-                      <span className="text-[10px] text-[#FD4900] font-bold">Hidden</span>
+                      <span className="text-[10px] text-[#000e8a] font-bold">Hidden</span>
                     ) : (
-                      <span className="text-[10px] text-black font-bold">Live</span>
+                      <span className="text-[10px] text-[#111111] font-bold">Live</span>
                     )}
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as ProductStatus)}
-                    className="w-full px-3 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs font-semibold focus:outline-hidden focus:border-[#FD4900] cursor-pointer"
+                    className="w-full px-3 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-xs font-semibold focus:outline-hidden focus:border-[#000e8a] cursor-pointer"
                   >
-                    <option value="active" className="bg-[#F4F4F4] text-black">
+                    <option value="active" className="bg-[#f5f5f5] text-[#111111]">
                       🟢 Active (Live in Store)
                     </option>
-                    <option value="disabled" className="bg-[#F4F4F4] text-[#FD4900]">
+                    <option value="disabled" className="bg-[#f5f5f5] text-[#000e8a]">
                       ⏸️ Disabled (Hidden from Store)
                     </option>
-                    <option value="draft" className="bg-[#F4F4F4] text-blue-400">
+                    <option value="draft" className="bg-[#f5f5f5] text-blue-400">
                       📝 Draft (Internal Review)
                     </option>
                   </select>
@@ -670,14 +670,14 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
               </div>
 
               {/* Garment Subcategory / Section Selection */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-2.5">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-black flex items-center gap-2">
-                    <Layers className="w-3.5 h-3.5 text-[#FD4900]" />
+                  <label className="text-xs font-semibold text-[#111111] flex items-center gap-2">
+                    <Layers className="w-3.5 h-3.5 text-[#000e8a]" />
                     <span>Garment Section / Subcategory *</span>
                   </label>
-                  <span className="text-[11px] text-[#5A5A5A]">
-                    Active Section: <strong className="text-[#FD4900] capitalize">{subcategory}</strong>
+                  <span className="text-[11px] text-[#5e5e5e]">
+                    Active Section: <strong className="text-[#000e8a] capitalize">{subcategory}</strong>
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -692,11 +692,11 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                           onClick={() => setSubcategory(sub.id)}
                           className={`px-3 py-1.5 rounded-none text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                             isSelected
-                              ? 'bg-[#FA9819]/15 border-[#FD4900] text-[#FD4900] shadow-none'
-                              : 'bg-[#031C22] border-[#E5E5E5] text-[#5A5A5A] hover:text-black hover:border-[#E5E5E5]'
+                              ? 'bg-[#000e8a]/15 border-[#000e8a] text-[#000e8a] shadow-none'
+                              : 'bg-[#f0f1f3] border-[#dcdcdc] text-[#5e5e5e] hover:text-[#111111] hover:border-[#dcdcdc]'
                           }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-400' : 'bg-[#E5E5E5]'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-400' : 'bg-[#dcdcdc]'}`} />
                           <span>{sub.label}</span>
                         </button>
                       );
@@ -705,73 +705,73 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
               </div>
 
               {/* Pricing Cards */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#000e8a]">
                   Pricing & Margins (INR ₹)
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Direct Looms Price (₹) *</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Direct Looms Price (₹) *</label>
                     <input
                       type="number"
                       required
                       min={100}
                       value={price}
                       onChange={(e) => setPrice(Number(e.target.value))}
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] rounded-none text-[#FD4900] font-mono font-bold text-base focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#dcdcdc] rounded-none text-[#000e8a] font-mono font-bold text-base focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Original MRP Price (₹) *</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Original MRP Price (₹) *</label>
                     <input
                       type="number"
                       required
                       min={100}
                       value={originalPrice}
                       onChange={(e) => setOriginalPrice(Number(e.target.value))}
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] rounded-none text-black font-mono text-base focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#dcdcdc] rounded-none text-[#111111] font-mono text-base focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Factory Cost Price (₹)</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Factory Cost Price (₹)</label>
                     <input
                       type="number"
                       min={0}
                       value={costPrice}
                       onChange={(e) => setCostPrice(Number(e.target.value))}
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] rounded-none text-cyan-300 font-mono text-base focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#dcdcdc] rounded-none text-[#000e8a] font-mono text-base focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
                 </div>
-                <div className="text-[11px] text-[#5A5A5A] flex items-center justify-between pt-1">
-                  <span>Customer Discount: <strong className="text-black">{originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0}% OFF</strong></span>
-                  <span>Gross Margin: <strong className="text-black">₹{Math.max(0, price - costPrice)} per piece</strong></span>
+                <div className="text-[11px] text-[#5e5e5e] flex items-center justify-between pt-1">
+                  <span>Customer Discount: <strong className="text-[#111111]">{originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0}% OFF</strong></span>
+                  <span>Gross Margin: <strong className="text-[#111111]">₹{Math.max(0, price - costPrice)} per piece</strong></span>
                 </div>
               </div>
 
               {/* Primary Image & Multi-Image Gallery */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-6">
-                  <label className="block text-xs font-semibold text-black mb-1">Primary Cover Photo URL *</label>
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">Primary Cover Photo URL *</label>
                   <input
                     type="url"
                     required
                     value={image}
                     onChange={(e) => setImage(e.target.value)}
                     placeholder="https://images.unsplash.com/..."
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs font-mono placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-xs font-mono placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                   {image && (
-                    <div className="mt-2 w-20 h-24 rounded-none overflow-hidden border border-[#E5E5E5] bg-black/40">
+                    <div className="mt-2 w-20 h-24 rounded-none overflow-hidden border border-[#dcdcdc] bg-[#111111]/40">
                       <img src={image} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
                 </div>
 
                 <div className="sm:col-span-6">
-                  <label className="block text-xs font-semibold text-black mb-1">
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">
                     Additional Gallery Photos (One URL per line)
                   </label>
                   <textarea
@@ -779,15 +779,15 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                     value={galleryImagesText}
                     onChange={(e) => setGalleryImagesText(e.target.value)}
                     placeholder="https://images.unsplash.com/photo-2...&#10;https://images.unsplash.com/photo-3..."
-                    className="w-full px-3.5 py-2 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs font-mono placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-xs font-mono placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
               </div>
 
               {/* Color Swatches */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-3">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FD4900] flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#000e8a] flex items-center gap-1.5">
                     <Palette className="w-4 h-4" />
                     <span>Color Variations ({colors.length})</span>
                   </span>
@@ -797,14 +797,14 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   {colors.map((c, i) => (
                     <div 
                       key={i} 
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-none bg-white border border-[#E5E5E5] text-xs text-black"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-none bg-white border border-[#dcdcdc] text-xs text-[#111111]"
                     >
-                      <span className="w-3.5 h-3.5 rounded-full border border-[#E5E5E5] shadow-none" style={{ backgroundColor: c.hex }} />
+                      <span className="w-3.5 h-3.5 rounded-full border border-[#dcdcdc] shadow-none" style={{ backgroundColor: c.hex }} />
                       <span>{c.name}</span>
                       <button 
                         type="button" 
                         onClick={() => removeColor(i)} 
-                        className="text-[#8E8E8E] hover:text-[#FD4900] cursor-pointer"
+                        className="text-[#8a8a8a] hover:text-[#000e8a] cursor-pointer"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -812,24 +812,24 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2 pt-2 border-t border-[#E5E5E5]">
+                <div className="flex items-center gap-2 pt-2 border-t border-[#dcdcdc]">
                   <input
                     type="color"
                     value={newColorHex}
                     onChange={(e) => setNewColorHex(e.target.value)}
-                    className="w-9 h-9 rounded-none bg-transparent border border-[#E5E5E5] cursor-pointer p-0.5"
+                    className="w-9 h-9 rounded-none bg-transparent border border-[#dcdcdc] cursor-pointer p-0.5"
                   />
                   <input
                     type="text"
                     value={newColorName}
                     onChange={(e) => setNewColorName(e.target.value)}
                     placeholder="Color Name (e.g. Sage Green)"
-                    className="px-3 py-1.5 bg-white border border-[#E5E5E5] rounded-none text-xs text-black placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900] flex-1"
+                    className="px-3 py-1.5 bg-white border border-[#dcdcdc] rounded-none text-xs text-[#111111] placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a] flex-1"
                   />
                   <button
                     type="button"
                     onClick={addColor}
-                    className="px-3 py-1.5 bg-[#F4F4F4] hover:bg-[#E9ECEF] text-black rounded-none text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 bg-[#f5f5f5] hover:bg-[#ececec] text-[#111111] rounded-none text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Color</span>
@@ -838,13 +838,13 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
               </div>
 
               {/* Sizes and Stock Matrix */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-3">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#000e8a]">
                     Sizes & Factory Stock Matrix
                   </span>
-                  <span className="text-xs text-[#5A5A5A]">
-                    Total Units: <strong className="text-black font-mono">{selectedSizes.reduce((sum, s) => sum + (sizeStock[s] || 0), 0)}</strong>
+                  <span className="text-xs text-[#5e5e5e]">
+                    Total Units: <strong className="text-[#111111] font-mono">{selectedSizes.reduce((sum, s) => sum + (sizeStock[s] || 0), 0)}</strong>
                   </span>
                 </div>
 
@@ -858,8 +858,8 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                         onClick={() => toggleSize(s)}
                         className={`px-3 py-1.5 rounded-none text-xs font-bold border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#FD4900] border-[#FD4900] text-white shadow-none'
-                            : 'bg-white border-[#E5E5E5] text-[#5A5A5A] hover:text-black'
+                            ? 'bg-[#000e8a] border-[#000e8a] text-white shadow-none'
+                            : 'bg-white border-[#dcdcdc] text-[#5e5e5e] hover:text-[#111111]'
                         }`}
                       >
                         {s}
@@ -871,14 +871,14 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                 {selectedSizes.length > 0 && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2">
                     {selectedSizes.map((s) => (
-                      <div key={s} className="bg-white p-2.5 rounded-none border border-[#E5E5E5]">
-                        <div className="text-xs font-bold text-[#FD4900] mb-1">{s} Units</div>
+                      <div key={s} className="bg-white p-2.5 rounded-none border border-[#dcdcdc]">
+                        <div className="text-xs font-bold text-[#000e8a] mb-1">{s} Units</div>
                         <input
                           type="number"
                           min={0}
                           value={sizeStock[s] || 0}
                           onChange={(e) => updateStockForSize(s, Number(e.target.value))}
-                          className="w-full px-2 py-1 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black font-mono text-xs focus:outline-hidden focus:border-[#FD4900]"
+                          className="w-full px-2 py-1 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] font-mono text-xs focus:outline-hidden focus:border-[#000e8a]"
                         />
                       </div>
                     ))}
@@ -893,27 +893,27 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <div className="space-y-6 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-black flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#FD4900]" />
+                  <h3 className="text-base font-bold text-[#111111] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#000e8a]" />
                     <span>Garment Highlights & Story Narrative</span>
                   </h3>
-                  <p className="text-xs text-[#5A5A5A]">
+                  <p className="text-xs text-[#5e5e5e]">
                     Configures the key bullet points shown directly above the product description in the customer app.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FD4900]">Step 2 of 5</span>
+                <span className="text-xs font-mono text-[#000e8a]">Step 2 of 5</span>
               </div>
 
               {/* Highlights List */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-3">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#000e8a]">
                     Bullet Highlights ({highlights.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setHighlights([...TIRUPPUR_PRESETS.highlights])}
-                    className="text-[11px] text-cyan-300 hover:underline cursor-pointer"
+                    className="text-[11px] text-[#000e8a] hover:underline cursor-pointer"
                   >
                     Reset to Tiruppur Standards
                   </button>
@@ -921,7 +921,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
 
                 <div className="space-y-2">
                   {highlights.map((h, idx) => (
-                    <div key={idx} className="flex items-center gap-2 p-2.5 bg-white rounded-none border border-[#E5E5E5]">
+                    <div key={idx} className="flex items-center gap-2 p-2.5 bg-white rounded-none border border-[#dcdcdc]">
                       <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
                       <input
                         type="text"
@@ -930,12 +930,12 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                           const val = e.target.value;
                           setHighlights(prev => prev.map((item, i) => i === idx ? val : item));
                         }}
-                        className="flex-1 bg-transparent text-xs text-black focus:outline-hidden font-medium"
+                        className="flex-1 bg-transparent text-xs text-[#111111] focus:outline-hidden font-medium"
                       />
                       <button
                         type="button"
                         onClick={() => removeHighlight(idx)}
-                        className="text-[#8E8E8E] hover:text-[#FD4900] cursor-pointer p-1"
+                        className="text-[#8a8a8a] hover:text-[#000e8a] cursor-pointer p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -944,13 +944,13 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                 </div>
 
                 {/* Add new highlight */}
-                <div className="flex items-center gap-2 pt-2 border-t border-[#E5E5E5]">
+                <div className="flex items-center gap-2 pt-2 border-t border-[#dcdcdc]">
                   <input
                     type="text"
                     value={newHighlightInput}
                     onChange={(e) => setNewHighlightInput(e.target.value)}
                     placeholder="e.g. Hypoallergenic: Tested zero-itch seams and printed heat-seal wash tags"
-                    className="flex-1 px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-xs text-black placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="flex-1 px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-xs text-[#111111] placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -961,7 +961,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   <button
                     type="button"
                     onClick={addHighlight}
-                    className="px-3.5 py-2 bg-[#FA9819]/15 hover:bg-[#FA9819]/15 text-[#FD4900] border border-[#FD4900] rounded-none text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                    className="px-3.5 py-2 bg-[#000e8a]/15 hover:bg-[#000e8a]/15 text-[#000e8a] border border-[#000e8a] rounded-none text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Highlight</span>
@@ -972,7 +972,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
               {/* Short & Long Description */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-black mb-1">
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">
                     Short Description (Storefront cards & preview)
                   </label>
                   <input
@@ -980,12 +980,12 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="e.g. Precision tailored at Tiruppur mills with certified combed organic yarn."
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-xs placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-black mb-1">
+                  <label className="block text-xs font-semibold text-[#111111] mb-1">
                     Detailed Product Story (Long Description for Product Modal)
                   </label>
                   <textarea
@@ -993,7 +993,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                     value={longDescription}
                     onChange={(e) => setLongDescription(e.target.value)}
                     placeholder="Full product story detailing yarn origins, softness testing, and Tiruppur craft..."
-                    className="w-full px-3.5 py-2.5 bg-[#F4F4F4] border border-[#E5E5E5] rounded-none text-black text-xs leading-relaxed placeholder:text-[#8E8E8E] focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-[#f5f5f5] border border-[#dcdcdc] rounded-none text-[#111111] text-xs leading-relaxed placeholder:text-[#8a8a8a] focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
               </div>
@@ -1005,149 +1005,149 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <div className="space-y-6 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-black flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#FD4900]" />
+                  <h3 className="text-base font-bold text-[#111111] flex items-center gap-2">
+                    <Package className="w-4 h-4 text-[#000e8a]" />
                     <span>In The Box & General Specifications</span>
                   </h3>
-                  <p className="text-xs text-[#5A5A5A]">
+                  <p className="text-xs text-[#5e5e5e]">
                     Matches the exact specifications displayed under the General Details table in the product page.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FD4900]">Step 3 of 5</span>
+                <span className="text-xs font-mono text-[#000e8a]">Step 3 of 5</span>
               </div>
 
               {/* In The Box Box */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#000e8a]">
                   In The Box Specifications
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-8">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Sales Package</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Sales Package</label>
                     <input
                       type="text"
                       value={salesPackage}
                       onChange={(e) => setSalesPackage(e.target.value)}
                       placeholder="e.g. 1 N Organic Cotton Chino Shorts"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div className="sm:col-span-4">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Pack of</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Pack of</label>
                     <input
                       type="text"
                       value={packOf}
                       onChange={(e) => setPackOf(e.target.value)}
                       placeholder="e.g. 1"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
                 </div>
               </div>
 
               {/* General Details Box */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#000e8a]">
                   General Product Details
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Ideal For</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Ideal For</label>
                     <input
                       type="text"
                       value={idealFor}
                       onChange={(e) => setIdealFor(e.target.value)}
                       placeholder="Boys / Unisex Kids"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Fit Type</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Fit Type</label>
                     <input
                       type="text"
                       value={fit}
                       onChange={(e) => setFit(e.target.value)}
                       placeholder="Regular / Comfort Fit"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Fabric Category</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Fabric Category</label>
                     <input
                       type="text"
                       value={fabric}
                       onChange={(e) => setFabric(e.target.value)}
                       placeholder="100% Combed Cotton"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Neck / Collar</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Neck / Collar</label>
                     <input
                       type="text"
                       value={neck}
                       onChange={(e) => setNeck(e.target.value)}
                       placeholder="Round Neck / Ribbed Collar"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Sleeve Type</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Sleeve Type</label>
                     <input
                       type="text"
                       value={sleeve}
                       onChange={(e) => setSleeve(e.target.value)}
                       placeholder="Full Sleeve / Comfort Hem"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Closure</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Closure</label>
                     <input
                       type="text"
                       value={closure}
                       onChange={(e) => setClosure(e.target.value)}
                       placeholder="Slip-on / Elastic"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Pattern</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Pattern</label>
                     <input
                       type="text"
                       value={pattern}
                       onChange={(e) => setPattern(e.target.value)}
                       placeholder="Bestseller / Solid"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Suitable For</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Suitable For</label>
                     <input
                       type="text"
                       value={suitableFor}
                       onChange={(e) => setSuitableFor(e.target.value)}
                       placeholder="Western Wear, Daily Casual, Festive"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-xs text-[#5A5A5A] mb-1">Reversible</label>
+                      <label className="block text-xs text-[#5e5e5e] mb-1">Reversible</label>
                       <select
                         value={reversible}
                         onChange={(e) => setReversible(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                        className="w-full px-2.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                       >
                         <option value="No">No</option>
                         <option value="Yes">Yes</option>
@@ -1155,11 +1155,11 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs text-[#5A5A5A] mb-1">Hooded</label>
+                      <label className="block text-xs text-[#5e5e5e] mb-1">Hooded</label>
                       <select
                         value={hooded}
                         onChange={(e) => setHooded(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                        className="w-full px-2.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                       >
                         <option value="No">No</option>
                         <option value="Yes">Yes</option>
@@ -1176,32 +1176,32 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <div className="space-y-6 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-black flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#FD4900]" />
+                  <h3 className="text-base font-bold text-[#111111] flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-[#000e8a]" />
                     <span>Fabric & Care Information</span>
                   </h3>
-                  <p className="text-xs text-[#5A5A5A]">
+                  <p className="text-xs text-[#5e5e5e]">
                     Knitwear GSM, yarn purity, anti-shrink pre-wash treatment, and laundering guidelines.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FD4900]">Step 4 of 5</span>
+                <span className="text-xs font-mono text-[#000e8a]">Step 4 of 5</span>
               </div>
 
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-4">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-8">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Fabric Composition</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Fabric Composition</label>
                     <input
                       type="text"
                       value={fabricComposition}
                       onChange={(e) => setFabricComposition(e.target.value)}
                       placeholder="Pure Combed Long-Staple Cotton"
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div className="sm:col-span-4">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Fabric Weight / GSM</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Fabric Weight / GSM</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -1213,38 +1213,38 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                           setGsm(val);
                           setFabricWeight(`${val} GSM Heavyweight Durable Knit`);
                         }}
-                        className="w-24 px-3 py-2 bg-white border border-[#E5E5E5] rounded-none text-black font-mono text-xs focus:outline-hidden focus:border-[#FD4900]"
+                        className="w-24 px-3 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] font-mono text-xs focus:outline-hidden focus:border-[#000e8a]"
                       />
                       <input
                         type="text"
                         value={fabricWeight}
                         onChange={(e) => setFabricWeight(e.target.value)}
                         placeholder="220 GSM Heavyweight Durable Knit"
-                        className="flex-1 px-3 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                        className="flex-1 px-3 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[#5A5A5A] mb-1">Pre-Wash Condition & Treatment</label>
+                  <label className="block text-xs text-[#5e5e5e] mb-1">Pre-Wash Condition & Treatment</label>
                   <input
                     type="text"
                     value={preWashCondition}
                     onChange={(e) => setPreWashCondition(e.target.value)}
                     placeholder="Enzyme Bio-Washed (Anti-Shrink Guarantee)"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[#5A5A5A] mb-1">Fabric Care Instructions</label>
+                  <label className="block text-xs text-[#5e5e5e] mb-1">Fabric Care Instructions</label>
                   <textarea
                     rows={3}
                     value={fabricCare}
                     onChange={(e) => setFabricCare(e.target.value)}
                     placeholder="Machine wash at 30°C, Wash inside out with mild detergent, Do not bleach, Warm iron on reverse"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] rounded-none text-black text-xs leading-relaxed focus:outline-hidden focus:border-[#FD4900]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs leading-relaxed focus:outline-hidden focus:border-[#000e8a]"
                   />
                 </div>
               </div>
@@ -1256,95 +1256,95 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <div className="space-y-6 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-black flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-black" />
+                  <h3 className="text-base font-bold text-[#111111] flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#111111]" />
                     <span>Manufacturing, Compliance & Live Preview</span>
                   </h3>
-                  <p className="text-xs text-[#5A5A5A]">
+                  <p className="text-xs text-[#5e5e5e]">
                     Mandatory Indian Legal Metrology compliance details and live customer card verification.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#FD4900]">Step 5 of 5</span>
+                <span className="text-xs font-mono text-[#000e8a]">Step 5 of 5</span>
               </div>
 
               {/* Compliance Details */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#E5E5E5] space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#FD4900]">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#dcdcdc] space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#000e8a]">
                   Legal Metrology & Origin Compliance
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Country of Origin</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Country of Origin</label>
                     <input
                       type="text"
                       value={countryOfOrigin}
                       onChange={(e) => setCountryOfOrigin(e.target.value)}
                       placeholder="India"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Net Quantity</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Net Quantity</label>
                     <input
                       type="text"
                       value={netQuantity}
                       onChange={(e) => setNetQuantity(e.target.value)}
                       placeholder="1 Piece"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Manufacturer Name & Full Address</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Manufacturer Name & Full Address</label>
                     <textarea
                       rows={2}
                       value={manufacturer}
                       onChange={(e) => setManufacturer(e.target.value)}
                       placeholder="XAPIC Apparels Private Limited, Unit #4, Avinashi Road, Tiruppur, Tamil Nadu - 641603"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Packer & Logistics Facility</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Packer & Logistics Facility</label>
                     <input
                       type="text"
                       value={packer}
                       onChange={(e) => setPacker(e.target.value)}
                       placeholder="XAPIC Logistics Center, Tiruppur SME Cluster Hub #XP-882"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs text-[#5A5A5A] mb-1">Customer Care Contact</label>
+                    <label className="block text-xs text-[#5e5e5e] mb-1">Customer Care Contact</label>
                     <input
                       type="text"
                       value={customerCare}
                       onChange={(e) => setCustomerCare(e.target.value)}
                       placeholder="support@xapickids.com | +91 98421 88200"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E5E5E5] rounded-none text-black text-xs focus:outline-hidden focus:border-[#FD4900]"
+                      className="w-full px-3.5 py-2 bg-white border border-[#dcdcdc] rounded-none text-[#111111] text-xs focus:outline-hidden focus:border-[#000e8a]"
                     />
                   </div>
                 </div>
               </div>
 
               {/* LIVE SUMMARY CARD PREVIEW */}
-              <div className="p-4 bg-[#F4F4F4] rounded-none border border-[#FD4900] space-y-3">
+              <div className="p-4 bg-[#f5f5f5] rounded-none border border-[#000e8a] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FD4900] flex items-center gap-1.5">
-                    <Crown className="w-4 h-4 text-[#FD4900]" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#000e8a] flex items-center gap-1.5">
+                    <Crown className="w-4 h-4 text-[#000e8a]" />
                     <span>Live Verification Preview</span>
                   </span>
-                  <span className="text-[10px] text-black font-bold bg-[#F4F4F4] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] text-[#111111] font-bold bg-[#f5f5f5] px-2 py-0.5 rounded-full">
                     Ready to Publish
                   </span>
                 </div>
 
-                <div className="flex items-start gap-4 p-3 bg-white rounded-none border border-[#E5E5E5]">
-                  <div className="w-20 h-24 rounded-none overflow-hidden bg-black/40 shrink-0 border border-[#E5E5E5]">
+                <div className="flex items-start gap-4 p-3 bg-white rounded-none border border-[#dcdcdc]">
+                  <div className="w-20 h-24 rounded-none overflow-hidden bg-[#111111]/40 shrink-0 border border-[#dcdcdc]">
                     <img 
                       src={image || 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?q=80&w=700&auto=format&fit=crop'} 
                       alt="Thumbnail" 
@@ -1353,19 +1353,19 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   </div>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-bold text-[#FD4900] tracking-wider">{brand}</span>
-                      <span className="text-[#8E8E8E]">&bull;</span>
-                      <span className="text-[10px] text-black font-bold">{tag}</span>
+                      <span className="text-[10px] uppercase font-bold text-[#000e8a] tracking-wider">{brand}</span>
+                      <span className="text-[#8a8a8a]">&bull;</span>
+                      <span className="text-[10px] text-[#111111] font-bold">{tag}</span>
                     </div>
-                    <div className="text-sm font-bold text-black leading-tight">{title || 'Untitled Style'}</div>
+                    <div className="text-sm font-bold text-[#111111] leading-tight">{title || 'Untitled Style'}</div>
                     <div className="flex items-baseline gap-2 pt-1 font-mono">
-                      <span className="text-base font-bold text-[#FD4900]">₹{price}</span>
-                      <span className="text-xs text-[#8E8E8E] line-through">₹{originalPrice}</span>
-                      <span className="text-xs text-[#FD4900] font-bold">
+                      <span className="text-base font-bold text-[#000e8a]">₹{price}</span>
+                      <span className="text-xs text-[#8a8a8a] line-through">₹{originalPrice}</span>
+                      <span className="text-xs text-[#000e8a] font-bold">
                         ({originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0}% Off)
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#5A5A5A] pt-0.5">
+                    <div className="text-[11px] text-[#5e5e5e] pt-0.5">
                       Sizes: {selectedSizes.join(', ')} &bull; {colors.length} Colors &bull; Fabric: {fabricComposition || fabric}
                     </div>
                   </div>
@@ -1376,11 +1376,11 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
         </div>
 
         {/* MODAL FOOTER CONTROLS */}
-        <div className="px-6 py-4 bg-[#F4F4F4] border-t border-[#E5E5E5] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-4 bg-[#f5f5f5] border-t border-[#dcdcdc] flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-none text-xs font-bold text-[#5A5A5A] hover:text-black hover:bg-[#F4F4F4] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-none text-xs font-bold text-[#5e5e5e] hover:text-[#111111] hover:bg-[#f5f5f5] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -1390,7 +1390,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
               <button
                 type="button"
                 onClick={() => setCurrentStep(prev => prev - 1)}
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-none text-xs font-bold bg-[#F4F4F4] hover:bg-[#E9ECEF] text-black transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-none text-xs font-bold bg-[#f5f5f5] hover:bg-[#ececec] text-[#111111] transition-all cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Previous</span>
@@ -1407,7 +1407,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
                   }
                   setCurrentStep(prev => prev + 1);
                 }}
-                className="inline-flex items-center gap-1 px-5 py-2 rounded-none text-xs font-bold bg-black hover:bg-[#FD4900] text-white shadow-none  transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-5 py-2 rounded-none text-xs font-bold bg-[#111111] hover:bg-[#000e8a] text-white shadow-none  transition-all cursor-pointer"
               >
                 <span>Next Step</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1418,7 +1418,7 @@ export const AddEditProductModal: React.FC<AddEditProductModalProps> = ({
             <button
               type="button"
               onClick={() => handleSubmit()}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-none text-xs font-bold bg-[#FD4900] hover:brightness-110 text-white shadow-none  transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-none text-xs font-bold bg-[#000e8a] hover:brightness-110 text-white shadow-none  transition-all cursor-pointer"
             >
               <Check className="w-4 h-4 stroke-[3]" />
               <span>{productToEdit ? 'Save Changes' : 'Publish Product'}</span>

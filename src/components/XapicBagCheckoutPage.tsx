@@ -1,21 +1,13 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { CartItem, PlacedOrder, Product, ShippingAddress } from '../types';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Download,
-  Minus,
-  Plus,
-  ShieldCheck,
-  Trash2,
-  Truck,
-  RotateCcw,
-} from 'lucide-react';
+import { Check, Download, Heart, ArrowRight } from 'lucide-react';
 
 interface XapicBagCheckoutPageProps {
   mode: 'bag' | 'checkout';
+  initialBagTab?: 'bag' | 'favourites';
   cart: CartItem[];
+  favouriteProducts?: Product[];
+  allProducts?: Product[];
   subtotal: number;
   discountAmount: number;
   discountRate: number;
@@ -35,6 +27,8 @@ interface XapicBagCheckoutPageProps {
   onProceedToCheckout: () => void;
   onChangeQuantity: (idx: number, delta: number) => void;
   onRemoveCartItem: (idx: number) => void;
+  onToggleWishlist?: (productId: string) => void;
+  onAddToCart?: (productId: string, size: string, color?: string) => void;
   onCouponInputChange: (val: string) => void;
   onApplyCoupon: (codeOverride?: string) => void;
   onRemoveCoupon: () => void;
@@ -46,9 +40,14 @@ interface XapicBagCheckoutPageProps {
   onOpenProduct: (product: Product) => void;
 }
 
+const formatSize = (sz: string) => sz.replace(/(\d+)\s*-\s*(\d+)/g, '$1–$2');
+
 export const XapicBagCheckoutPage: React.FC<XapicBagCheckoutPageProps> = ({
   mode,
+  initialBagTab = 'bag',
   cart,
+  favouriteProducts = [],
+  allProducts = [],
   subtotal,
   discountAmount,
   discountRate,
@@ -68,6 +67,8 @@ export const XapicBagCheckoutPage: React.FC<XapicBagCheckoutPageProps> = ({
   onProceedToCheckout,
   onChangeQuantity,
   onRemoveCartItem,
+  onToggleWishlist,
+  onAddToCart,
   onCouponInputChange,
   onApplyCoupon,
   onRemoveCoupon,
@@ -78,797 +79,752 @@ export const XapicBagCheckoutPage: React.FC<XapicBagCheckoutPageProps> = ({
   onDownloadInvoice,
   onOpenProduct,
 }) => {
+  const [bagTab, setBagTab] = useState<'bag' | 'favourites'>(initialBagTab);
+  const [agreedTerms, setAgreedTerms] = useState(true);
+
+  useEffect(() => {
+    setBagTab(initialBagTab);
+  }, [initialBagTab]);
+
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
 
-  const activeStepIndex =
-    mode === 'bag' ? 1 : checkoutStep === 1 ? 2 : checkoutStep === 2 ? 3 : 4;
+  const findColorHex = (item: CartItem) => {
+    const prod = allProducts.find((p) => p.id === item.id);
+    if (!prod || !prod.colors || prod.colors.length === 0) return '#111111';
+    const match = prod.colors.find((c) => c.name === item.color);
+    return match?.hex || prod.colors[0].hex;
+  };
 
-  const journeySteps = [
-    { idx: 1, label: '01 Shopping Bag' },
-    { idx: 2, label: '02 Delivery Address' },
-    { idx: 3, label: '03 Payment' },
-    { idx: 4, label: '04 Confirmed' },
-  ];
-
-  return (
-    <main className="w-full bg-white text-[#000000] flex-1">
-      {/* =====================================================================
-          TOP FULL-PAGE JOURNEY PROGRESS BAR
-          ===================================================================== */}
-      <div className="w-full border-b border-[#E5E5E5] bg-[#FFFFFF]">
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+  /* =========================================================================
+     VIEW A: SHOPPING BAG & FAVOURITES (Matches XIV bag.html)
+     ========================================================================= */
+  if (mode === 'bag') {
+    return (
+      <main className="max-w-[1200px] w-full mx-auto px-5 sm:px-9 py-9 pb-20 flex-1">
+        {/* Tabs matching bag.html */}
+        <div className="flex items-center gap-7 mb-6">
           <button
-            onClick={mode === 'checkout' && checkoutStep !== 3 ? onGoToBag : onBackToShop}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#000000] hover:text-[#000000] transition-colors cursor-pointer self-start"
+            type="button"
+            onClick={() => setBagTab('bag')}
+            className={`xiv-grotesk text-[13px] font-bold tracking-[0.05em] uppercase py-1.5 transition-colors cursor-pointer ${
+              bagTab === 'bag' ? 'text-[#111111]' : 'text-[#8a8a8a] hover:text-[#111111]'
+            }`}
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>
-              {mode === 'checkout' && checkoutStep !== 3
-                ? 'Back to Shopping Bag'
-                : 'Continue Shopping'}
-            </span>
+            Shopping Bag ({totalQty})
           </button>
 
-          <div className="flex items-center flex-wrap gap-x-6 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
-            {journeySteps.map((s) => {
-              const isCurrent = activeStepIndex === s.idx;
-              const isCompleted = activeStepIndex > s.idx;
-              return (
-                <div
-                  key={s.idx}
-                  className={`flex items-center gap-1.5 ${
-                    isCurrent
-                      ? 'text-[#000000] font-bold border-b-2 border-[#FD4900] pb-0.5'
-                      : isCompleted
-                      ? 'text-[#5A5A5A]'
-                      : 'text-[#8E8E8E]'
-                  }`}
-                >
-                  {isCompleted && <Check className="w-3.5 h-3.5 text-[#000000]" />}
-                  <span>{s.label}</span>
-                </div>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            onClick={() => setBagTab('favourites')}
+            className={`xiv-grotesk text-[13px] font-bold tracking-[0.05em] uppercase py-1.5 inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              bagTab === 'favourites' ? 'text-[#111111]' : 'text-[#8a8a8a] hover:text-[#111111]'
+            }`}
+          >
+            <span className="w-7 h-7 bg-white/80 border border-[#e5e5e5] inline-flex items-center justify-center">
+              <Heart
+                className={`w-3.5 h-3.5 stroke-[1.8] ${
+                  bagTab === 'favourites' ? 'fill-[#111111] text-[#111111]' : ''
+                }`}
+              />
+            </span>
+            <span>Favourites ({favouriteProducts.length})</span>
+          </button>
         </div>
-      </div>
 
-      {/* =====================================================================
-          VIEW A: FULL-PAGE SHOPPING BAG
-          ===================================================================== */}
-      {mode === 'bag' && (
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-14 space-y-16">
-          {/* Page Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E5E5] pb-6">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FD4900] mb-1.5">
-                XAPIC Wardrobe Selection
-              </p>
-              <div className="flex items-baseline gap-4">
-                <h1 className="editorial-display text-3xl sm:text-5xl text-[#000000]">
-                  SHOPPING BAG
-                </h1>
-                <span className="text-sm text-[#5A5A5A] font-medium">
-                  ({totalQty} {totalQty === 1 ? 'item' : 'items'})
-                </span>
-              </div>
-            </div>
-
-            {cart.length > 0 && (
-              <div className="w-full sm:w-80">
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="font-semibold text-[#000000]">
-                    {subtotal >= 999
-                      ? 'Free Express Shipping Unlocked'
-                      : `Add ₹${999 - subtotal} for Free Express Shipping`}
-                  </span>
-                  <span className="text-[#5A5A5A] tabular-nums">₹999</span>
+        {bagTab === 'bag' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-10 lg:gap-[60px] items-start">
+            {/* Left Bag Grid with Vertical Controls Rail */}
+            <section className="border-y border-[#dcdcdc] py-7">
+              {cart.length > 0 && (
+                <div className="mb-7 pb-5 border-b border-dashed border-[#d4d4d4]">
+                  <div className="flex justify-between text-[12px] mb-2">
+                    <span className="font-semibold text-[#111111]">
+                      {subtotal >= 999
+                        ? 'Free Express Shipping Unlocked'
+                        : `Add ₹${(999 - subtotal).toLocaleString('en-IN')} for Free Express Shipping`}
+                    </span>
+                    <span className="xiv-grotesk text-[#5e5e5e] tabular-nums">₹999</span>
+                  </div>
+                  <div className="w-full h-1 bg-[#e5e5e5] overflow-hidden">
+                    <div
+                      className="h-full bg-[#000e8a] transition-all duration-500"
+                      style={{ width: `${shippingProgressPct}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full h-1.5 bg-[#E5E5E5] overflow-hidden">
-                  <div
-                    className="h-full transition-all duration-500 bg-[#FD4900]"
-                    style={{ width: `${shippingProgressPct}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+              )}
 
-          {/* Empty Bag View */}
-          {cart.length === 0 ? (
-            <div className="py-16 sm:py-20 text-center border border-[#E5E5E5] bg-[#F4F4F4] px-6">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FD4900] mb-3">
-                01 / Empty Bag
-              </p>
-              <h2 className="editorial-display text-3xl sm:text-4xl text-[#000000] mb-3">
-                YOUR SHOPPING BAG IS EMPTY
-              </h2>
-              <p className="text-sm text-[#5A5A5A] max-w-md mx-auto mb-8 leading-relaxed">
-                Explore pure 220 GSM combed-cotton kids wear crafted directly from our Tiruppur
-                looms.
-              </p>
-              <button
-                onClick={onBackToShop}
-                className="px-8 py-3.5 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
-              >
-                Explore Collection
-              </button>
-            </div>
-          ) : (
-            /* Spacious 12-Column Shopping Bag Split */
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              {/* Left 7 Columns: Large Garment Rows */}
-              <div className="lg:col-span-7 divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-                {cart.map((item, idx) => (
-                  <div
-                    key={`${item.id}-${item.size}-${item.color || 'std'}`}
-                    className="py-6 sm:py-7 flex gap-5 sm:gap-7"
+              {cart.length === 0 ? (
+                <div className="py-12 text-center space-y-4">
+                  <p className="xiv-grotesk text-xs uppercase tracking-[0.12em] text-[#000e8a] font-bold">
+                    Empty Bag
+                  </p>
+                  <p className="text-sm text-[#5e5e5e] max-w-sm mx-auto">
+                    Your shopping bag is empty. Explore pure 220 GSM combed cotton pieces crafted at
+                    Tiruppur.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onBackToShop}
+                    className="px-8 h-[44px] bg-[#d9d9d9] hover:bg-[#111111] text-[#111111] hover:text-white xiv-grotesk text-[13px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
                   >
-                    <div className="w-24 h-32 sm:w-32 sm:h-42 bg-[#F4F4F4] border border-[#E5E5E5] shrink-0 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-
-                    <div className="flex-1 flex flex-col justify-between min-w-0">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="space-y-1">
-                          <h3 className="text-base sm:text-lg font-semibold text-[#000000] leading-snug">
-                            {item.title}
-                          </h3>
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5A5A5A]">
-                            <span>
-                              Size: <strong className="text-[#000000]">{item.size}</strong>
-                            </span>
-                            {item.color && (
-                              <span>
-                                Color: <strong className="text-[#000000]">{item.color}</strong>
-                              </span>
-                            )}
-                            <span>Unit Price: ₹{item.price}</span>
-                          </div>
+                    Go To Shop
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  {cart.map((item, idx) => (
+                    <div
+                      key={`${item.id}-${item.size}-${item.color || 'std'}`}
+                      className="grid grid-cols-[1fr_36px] gap-3"
+                    >
+                      <div>
+                        <div className="relative border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.7] overflow-hidden mb-2.5">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top"
+                          />
+                          {onToggleWishlist && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleWishlist(item.id)}
+                              aria-label="Save to favourites"
+                              className="absolute right-0 bottom-0 w-[34px] h-[34px] bg-white/90 hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                              <Heart className="w-3.5 h-3.5 stroke-[1.7]" />
+                            </button>
+                          )}
                         </div>
-
-                        <p className="text-base sm:text-lg font-bold text-[#000000] tabular-nums shrink-0">
-                          ₹{item.price * item.qty}
-                        </p>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="text-[13.5px] font-semibold text-[#111111] truncate">
+                            {item.title}
+                          </p>
+                          <p className="xiv-grotesk text-[13.5px] font-semibold tabular-nums shrink-0">
+                            ₹{(item.price * item.qty).toLocaleString('en-IN')}
+                          </p>
+                        </div>
+                        {item.color && (
+                          <p className="text-[11.5px] text-[#8a8a8a] mt-0.5">{item.color}</p>
+                        )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-5">
-                        <div className="inline-flex items-center border border-[#E5E5E5] bg-[#FFFFFF]">
+                      {/* Signature XIV Vertical Control Column */}
+                      <div className="flex flex-col items-center gap-3.5 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => onRemoveCartItem(idx)}
+                          aria-label="Remove item"
+                          className="text-[20px] leading-none text-[#5e5e5e] hover:text-[#111111] mb-4 cursor-pointer"
+                        >
+                          &times;
+                        </button>
+
+                        <span className="xiv-grotesk text-[11px] font-bold text-[#111111] text-center leading-tight tabular-nums">
+                          {formatSize(item.size)}
+                        </span>
+
+                        <span
+                          className="w-6 h-6 border border-[#bdbdbd]"
+                          style={{ backgroundColor: findColorHex(item) }}
+                          title={item.color || 'Selected shade'}
+                        />
+
+                        <div className="flex flex-col border border-[#bdbdbd] w-6">
                           <button
-                            onClick={() => onChangeQuantity(idx, -1)}
-                            className="w-9 h-9 flex items-center justify-center text-[#000000] hover:bg-[#F4F4F4] transition-colors cursor-pointer"
-                            aria-label="Decrease quantity"
+                            type="button"
+                            onClick={() => onChangeQuantity(idx, 1)}
+                            aria-label="Increase quantity"
+                            className="h-[22px] border-b border-[#bdbdbd] flex items-center justify-center text-[12px] font-semibold hover:bg-[#111111] hover:text-white cursor-pointer"
                           >
-                            <Minus className="w-3.5 h-3.5" />
+                            +
                           </button>
-                          <span className="w-10 text-center text-sm font-semibold text-[#000000] tabular-nums">
+                          <span className="h-[22px] flex items-center justify-center text-[12px] font-semibold tabular-nums">
                             {item.qty}
                           </span>
                           <button
-                            onClick={() => onChangeQuantity(idx, 1)}
-                            className="w-9 h-9 flex items-center justify-center text-[#000000] hover:bg-[#E5E5E5]/60 transition-colors cursor-pointer"
-                            aria-label="Increase quantity"
+                            type="button"
+                            onClick={() => onChangeQuantity(idx, -1)}
+                            aria-label="Decrease quantity"
+                            className="h-[22px] border-t border-[#bdbdbd] flex items-center justify-center text-[12px] font-semibold hover:bg-[#111111] hover:text-white cursor-pointer"
                           >
-                            <Plus className="w-3.5 h-3.5" />
+                            −
                           </button>
                         </div>
-
-                        <button
-                          onClick={() => onRemoveCartItem(idx)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5A5A5A] hover:text-[#FD4900] transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Remove</span>
-                        </button>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
+            </section>
 
-              {/* Right 5 Columns: Sticky Order Summary Panel */}
-              <aside className="lg:col-span-5 lg:sticky lg:top-24 bg-[#F4F4F4] border border-[#E5E5E5] p-6 sm:p-8 space-y-6">
-                <h2 className="editorial-display text-2xl text-[#000000] pb-4 border-b border-[#E5E5E5]">
-                  ORDER SUMMARY
-                </h2>
+            {/* Right Sticky Order Summary Card matching bag.html */}
+            <aside className="lg:sticky lg:top-24 border border-[#dcdcdc] bg-[#f8f8f8]/75 px-7 py-9 space-y-5">
+              <h2 className="xiv-grotesk text-[14px] font-bold tracking-[0.04em] uppercase">
+                Order Summary
+              </h2>
 
-                {/* Promo / Coupon Code */}
-                <div className="space-y-2.5">
-                  <label className="block text-xs font-bold uppercase tracking-[0.12em] text-[#5A5A5A]">
-                    Promo Code
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Enter DWL40 or XAPIC10"
-                      value={couponInput}
-                      onChange={(e) => onCouponInputChange(e.target.value)}
-                      className="flex-1 text-xs uppercase tracking-wider px-4 py-3 bg-white border border-[#E5E5E5] focus:outline-none focus:border-[#000000] text-[#000000] placeholder-[#8E8E8E]"
-                    />
+              {/* Promo Code Input */}
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => onCouponInputChange(e.target.value)}
+                    placeholder="DWL40 or XAPIC10"
+                    className="flex-1 h-[38px] px-3 bg-white border border-[#dcdcdc] text-[12px] uppercase tracking-wider focus:outline-none focus:border-[#111111]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onApplyCoupon()}
+                    className="px-4 h-[38px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white xiv-grotesk text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </div>
+
+                {!couponCode ? (
+                  <div className="flex gap-2.5 text-[11px] text-[#5e5e5e]">
                     <button
-                      onClick={() => onApplyCoupon()}
-                      className="px-5 py-3 border border-[#000000] bg-white hover:bg-[#000000] hover:text-white text-[#000000] text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                      type="button"
+                      onClick={() => onApplyCoupon('DWL40')}
+                      className="underline hover:text-[#000e8a] cursor-pointer"
                     >
-                      Apply
+                      DWL40 (15%)
+                    </button>
+                    <span>·</span>
+                    <button
+                      type="button"
+                      onClick={() => onApplyCoupon('XAPIC10')}
+                      className="underline hover:text-[#000e8a] cursor-pointer"
+                    >
+                      XAPIC10 (10%)
                     </button>
                   </div>
-
-                  {!couponCode && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => onApplyCoupon('DWL40')}
-                        className="text-[11px] font-medium text-[#000000] hover:text-[#FD4900] underline underline-offset-4 cursor-pointer"
-                      >
-                        Try DWL40 (15% Off)
-                      </button>
-                      <span className="text-[#8E8E8E]">&bull;</span>
-                      <button
-                        type="button"
-                        onClick={() => onApplyCoupon('XAPIC10')}
-                        className="text-[11px] font-medium text-[#000000] hover:text-[#FD4900] underline underline-offset-4 cursor-pointer"
-                      >
-                        Try XAPIC10 (10% Off)
-                      </button>
-                    </div>
-                  )}
-
-                  {couponCode && (
-                    <div className="text-xs font-semibold text-[#000000] flex items-center justify-between bg-white border border-[#E5E5E5] px-3.5 py-2.5">
-                      <span>
-                        Coupon <strong>{couponCode}</strong> applied (
-                        {Math.round(discountRate * 100)}% OFF)
-                      </span>
-                      <button
-                        onClick={onRemoveCoupon}
-                        className="text-[#FD4900] hover:text-[#000000] underline cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Price Breakdown */}
-                <div className="space-y-3 text-sm border-t border-[#E5E5E5] pt-5">
-                  <div className="flex justify-between text-[#5A5A5A]">
-                    <span>Subtotal ({totalQty} items)</span>
-                    <span className="font-semibold text-[#000000] tabular-nums">₹{subtotal}</span>
-                  </div>
-                  {discountAmount > 0 && (
-                    <div className="flex justify-between text-[#FD4900] font-medium">
-                      <span>Coupon Discount ({couponCode})</span>
-                      <span className="font-semibold tabular-nums">-₹{discountAmount}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-[#5A5A5A]">
-                    <span>Express Delivery</span>
-                    <span className="font-semibold text-[#000000] tabular-nums">
-                      {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
+                ) : (
+                  <div className="flex items-center justify-between text-[11.5px] bg-white border border-[#dcdcdc] px-3 py-2">
+                    <span>
+                      <strong>{couponCode}</strong> ({Math.round(discountRate * 100)}% off)
                     </span>
+                    <button
+                      type="button"
+                      onClick={onRemoveCoupon}
+                      className="underline text-[#000e8a] cursor-pointer"
+                    >
+                      Remove
+                    </button>
                   </div>
-                  <div className="flex justify-between items-baseline pt-4 border-t border-[#E5E5E5]">
-                    <div>
-                      <span className="text-sm font-bold uppercase tracking-[0.08em] text-[#000000] block">
-                        Total Amount
-                      </span>
-                      <span className="text-[11px] text-[#5A5A5A]">Inclusive of all taxes</span>
-                    </div>
-                    <span className="text-2xl font-extrabold text-[#000000] tabular-nums">
-                      ₹{finalTotal}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Primary Proceed to Address Button */}
-                <button
-                  onClick={onProceedToCheckout}
-                  className="w-full py-4 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
-                >
-                  <span>Proceed to Delivery Address</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                {/* Reassurance Strip */}
-                <div className="pt-4 border-t border-[#E5E5E5] space-y-2.5 text-xs text-[#5A5A5A]">
-                  <div className="flex items-center gap-2.5">
-                    <Truck className="w-4 h-4 text-[#000000] shrink-0" />
-                    <span>Direct dispatch from Kangeyam Road Hub, Tiruppur</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <RotateCcw className="w-4 h-4 text-[#000000] shrink-0" />
-                    <span>Easy 7-day size exchange &amp; hassle-free returns</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[#FD4900] shrink-0" />
-                    <span>100% skin-safe bio-washed 220 GSM cotton</span>
-                  </div>
-                </div>
-              </aside>
-            </div>
-          )}
-
-          {/* Recommended Styles Below Bag */}
-          {recommendedProducts.length > 0 && (
-            <section className="pt-10 border-t border-[#E5E5E5]">
-              <div className="flex items-end justify-between mb-8">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FD4900] mb-1">
-                    Complete The Wardrobe
-                  </p>
-                  <h2 className="editorial-display text-3xl text-[#000000]">YOU MAY ALSO LIKE</h2>
-                </div>
-                <button
-                  onClick={onBackToShop}
-                  className="text-xs font-semibold uppercase tracking-[0.12em] text-[#000000] hover:text-[#FD4900] underline underline-offset-4 cursor-pointer"
-                >
-                  View All
-                </button>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                {recommendedProducts.slice(0, 4).map((prod) => (
-                  <article
-                    key={prod.id}
-                    onClick={() => onOpenProduct(prod)}
-                    className="group cursor-pointer flex flex-col"
-                  >
-                    <div className="aspect-[3/4] bg-[#F4F4F4] border border-[#E5E5E5] overflow-hidden mb-3">
+              <div className="space-y-2.5 text-[13px] pt-2 tabular-nums">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>₹{subtotal.toLocaleString('en-IN')}</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-[#000e8a] font-semibold">
+                    <span>Discount ({couponCode})</span>
+                    <span>−₹{discountAmount.toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span>Shipping</span>
+                  <span>{shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}</span>
+                </div>
+              </div>
+
+              <div className="h-px bg-[#dcdcdc]" />
+
+              <div className="flex justify-between items-baseline xiv-grotesk font-bold tabular-nums">
+                <span className="text-[14px]">
+                  TOTAL <small className="font-normal text-[#8a8a8a]">(TAX INCL.)</small>
+                </span>
+                <span className="text-[18px]">₹{finalTotal.toLocaleString('en-IN')}</span>
+              </div>
+
+              <label className="flex items-start gap-2.5 text-[11.5px] text-[#5e5e5e] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={agreedTerms}
+                  onChange={(e) => setAgreedTerms(e.target.checked)}
+                  className="mt-0.5 accent-[#111111]"
+                />
+                <span>I agree to the Terms and Conditions</span>
+              </label>
+
+              <button
+                type="button"
+                disabled={cart.length === 0 || !agreedTerms}
+                onClick={onProceedToCheckout}
+                className="w-full h-[46px] bg-[#d9d9d9] hover:bg-[#111111] disabled:opacity-40 text-[#111111] hover:text-white xiv-grotesk text-[13px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer"
+              >
+                CONTINUE
+              </button>
+            </aside>
+          </div>
+        ) : (
+          /* Favourites View */
+          <section className="border-y border-[#dcdcdc] py-8">
+            {favouriteProducts.length === 0 ? (
+              <div className="py-12 text-center space-y-4">
+                <p className="text-sm text-[#5e5e5e]">No saved favourites yet.</p>
+                <button
+                  type="button"
+                  onClick={onBackToShop}
+                  className="px-7 h-[42px] bg-[#d9d9d9] hover:bg-[#111111] hover:text-white xiv-grotesk text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+                >
+                  Browse Collection
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+                {favouriteProducts.map((p) => (
+                  <article key={p.id} className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => onOpenProduct(p)}
+                      className="block border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.6] overflow-hidden mb-2.5 cursor-pointer"
+                    >
                       <img
-                        src={prod.image}
-                        alt={prod.title}
+                        src={p.image}
+                        alt={p.title}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover object-top"
                       />
+                    </button>
+                    <div className="flex items-baseline justify-between gap-2 mb-2">
+                      <span className="text-[13px] font-semibold truncate">{p.title}</span>
+                      <span className="xiv-grotesk text-[13px] font-semibold tabular-nums">
+                        ₹{p.price.toLocaleString('en-IN')}
+                      </span>
                     </div>
-                    <h3 className="text-sm font-semibold text-[#000000] line-clamp-1 group-hover:text-[#000000] transition-colors">
-                      {prod.title}
-                    </h3>
-                    <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-sm font-bold text-[#000000]">₹{prod.price}</span>
-                      {prod.originalPrice > prod.price && (
-                        <span className="text-xs text-[#8E8E8E] line-through">
-                          ₹{prod.originalPrice}
-                        </span>
+                    <div className="flex gap-2">
+                      {onAddToCart && (
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart(p.id, p.sizes[0] || '4-5Y', p.colors?.[0]?.name)}
+                          className="flex-1 h-[36px] bg-[#d9d9d9] hover:bg-[#111111] hover:text-white xiv-grotesk text-[11px] font-semibold uppercase cursor-pointer"
+                        >
+                          Add to Bag
+                        </button>
+                      )}
+                      {onToggleWishlist && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleWishlist(p.id)}
+                          className="px-3 h-[36px] border border-[#dcdcdc] hover:border-[#111111] text-xs cursor-pointer"
+                        >
+                          &times;
+                        </button>
                       )}
                     </div>
                   </article>
                 ))}
               </div>
-            </section>
-          )}
-        </div>
-      )}
+            )}
+          </section>
+        )}
 
-      {/* =====================================================================
-          VIEW B: FULL-PAGE CHECKOUT (ADDRESS -> PAYMENT -> CONFIRMED)
-          ===================================================================== */}
-      {mode === 'checkout' && (
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-14">
-          {/* STEP 1 & STEP 2: 2-Column Spacious Checkout */}
-          {checkoutStep !== 3 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              {/* Left 7 Columns: Shipping Address / Payment Method */}
-              <div className="lg:col-span-7 space-y-8">
-                {checkoutStep === 1 && (
-                  <div className="space-y-8">
-                    <div className="border-b border-[#E5E5E5] pb-5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FD4900] mb-1">
-                        Step 01 of 02
-                      </p>
-                      <h1 className="editorial-display text-3xl sm:text-5xl text-[#000000]">
-                        DELIVERY ADDRESS
-                      </h1>
-                      <p className="text-sm text-[#5A5A5A] mt-2">
-                        Enter where you would like your Tiruppur cotton order delivered.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#5A5A5A] mb-2">
-                          Full Name
-                        </label>
-                        <input
-                          type="text"
-                          value={shippingAddress.fullName}
-                          onChange={(e) =>
-                            onUpdateShippingAddress({
-                              ...shippingAddress,
-                              fullName: e.target.value,
-                            })
-                          }
-                          placeholder="Recipient full name"
-                          className="w-full px-4 py-3 text-sm bg-[#FFFFFF] border border-[#E5E5E5] focus:border-[#000000] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#5A5A5A] mb-2">
-                          Mobile Number
-                        </label>
-                        <input
-                          type="text"
-                          value={shippingAddress.phone}
-                          onChange={(e) =>
-                            onUpdateShippingAddress({ ...shippingAddress, phone: e.target.value })
-                          }
-                          placeholder="+91 98401 23456"
-                          className="w-full px-4 py-3 text-sm bg-[#FFFFFF] border border-[#E5E5E5] focus:border-[#000000] focus:outline-none"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#5A5A5A] mb-2">
-                          Flat / House No., Street &amp; Area
-                        </label>
-                        <input
-                          type="text"
-                          value={shippingAddress.address}
-                          onChange={(e) =>
-                            onUpdateShippingAddress({
-                              ...shippingAddress,
-                              address: e.target.value,
-                            })
-                          }
-                          placeholder="House number, street name, landmark"
-                          className="w-full px-4 py-3 text-sm bg-[#FFFFFF] border border-[#E5E5E5] focus:border-[#000000] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#5A5A5A] mb-2">
-                          City
-                        </label>
-                        <input
-                          type="text"
-                          value={shippingAddress.city}
-                          onChange={(e) =>
-                            onUpdateShippingAddress({ ...shippingAddress, city: e.target.value })
-                          }
-                          className="w-full px-4 py-3 text-sm bg-[#FFFFFF] border border-[#E5E5E5] focus:border-[#000000] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#5A5A5A] mb-2">
-                          State
-                        </label>
-                        <input
-                          type="text"
-                          value={shippingAddress.state}
-                          onChange={(e) =>
-                            onUpdateShippingAddress({ ...shippingAddress, state: e.target.value })
-                          }
-                          className="w-full px-4 py-3 text-sm bg-[#FFFFFF] border border-[#E5E5E5] focus:border-[#000000] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold uppercase tracking-[0.1em] text-[#5A5A5A] mb-2">
-                          Pincode
-                        </label>
-                        <input
-                          type="text"
-                          value={shippingAddress.pincode}
-                          onChange={(e) =>
-                            onUpdateShippingAddress({
-                              ...shippingAddress,
-                              pincode: e.target.value,
-                            })
-                          }
-                          className="w-full px-4 py-3 text-sm bg-[#FFFFFF] border border-[#E5E5E5] focus:border-[#000000] focus:outline-none tabular-nums"
-                        />
-                      </div>
-
-                      <div className="flex items-end">
-                        <div className="w-full px-4 py-3 bg-[#F4F4F4] border border-[#E5E5E5] text-xs text-[#5A5A5A]">
-                          <strong className="text-[#000000] block">BlueDart Express</strong>
-                          <span>Dispatch within 24 hrs from Tiruppur</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                      <button
-                        onClick={onGoToBag}
-                        className="px-6 py-3.5 border border-[#E5E5E5] hover:border-[#000000] text-xs font-semibold uppercase tracking-[0.12em] text-[#000000] transition-colors cursor-pointer"
-                      >
-                        Back to Bag
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          onSetCheckoutStep(2);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className="px-9 py-4 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <span>Continue to Payment</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </div>
+        {/* Recommended Row */}
+        {recommendedProducts.length > 0 && (
+          <section className="mt-16 pt-10 border-t border-[#dcdcdc]">
+            <div className="flex items-baseline justify-between mb-6">
+              <h2 className="xiv-grotesk text-[18px] font-bold uppercase tracking-[0.03em]">
+                You May Also Like
+              </h2>
+              <button
+                type="button"
+                onClick={onBackToShop}
+                className="xiv-grotesk text-[12px] text-[#5e5e5e] underline hover:text-[#111111] cursor-pointer"
+              >
+                See All
+              </button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+              {recommendedProducts.slice(0, 4).map((prod) => (
+                <article
+                  key={prod.id}
+                  onClick={() => onOpenProduct(prod)}
+                  className="group cursor-pointer"
+                >
+                  <div className="border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.6] overflow-hidden mb-2.5">
+                    <img
+                      src={prod.image}
+                      alt={prod.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top group-hover:scale-[1.035] transition-transform duration-500"
+                    />
                   </div>
-                )}
-
-                {checkoutStep === 2 && (
-                  <div className="space-y-8">
-                    <div className="border-b border-[#E5E5E5] pb-5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FD4900] mb-1">
-                        Step 02 of 02
-                      </p>
-                      <h1 className="editorial-display text-3xl sm:text-5xl text-[#000000]">
-                        PAYMENT METHOD
-                      </h1>
-                      <p className="text-sm text-[#5A5A5A] mt-2">
-                        Choose your preferred payment option to confirm your order.
-                      </p>
-                    </div>
-
-                    {/* Shipping Address Recap */}
-                    <div className="p-5 bg-[#F4F4F4] border border-[#E5E5E5] flex items-start justify-between gap-4">
-                      <div className="text-sm space-y-1">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A5A5A]">
-                          Delivering To
-                        </p>
-                        <p className="font-semibold text-[#000000]">
-                          {shippingAddress.fullName} &bull; {shippingAddress.phone}
-                        </p>
-                        <p className="text-[#5A5A5A]">
-                          {shippingAddress.address}, {shippingAddress.city}, {shippingAddress.state}{' '}
-                          — {shippingAddress.pincode}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => onSetCheckoutStep(1)}
-                        className="text-xs font-semibold uppercase tracking-[0.12em] text-[#000000] hover:text-[#FD4900] hover:underline shrink-0 cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                    </div>
-
-                    {/* Payment Methods */}
-                    <div className="space-y-3.5">
-                      {[
-                        {
-                          id: 'upi' as const,
-                          title: 'UPI Instant Pay',
-                          subtitle: 'Google Pay, PhonePe, Paytm, BHIM UPI — Zero extra fee',
-                        },
-                        {
-                          id: 'card' as const,
-                          title: 'Credit / Debit Card',
-                          subtitle: 'Visa, Mastercard, RuPay — 256-bit encrypted',
-                        },
-                        {
-                          id: 'cod' as const,
-                          title: 'Cash on Delivery',
-                          subtitle: 'Pay via Cash or UPI when your order arrives at your doorstep',
-                        },
-                      ].map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => onSetPaymentMethod(opt.id)}
-                          className={`w-full p-5 border text-left flex items-center justify-between transition-all cursor-pointer ${
-                            paymentMethod === opt.id
-                              ? 'border-[#000000] bg-[#CEE6F3]/25 ring-1 ring-[#000000]'
-                              : 'border-[#E5E5E5] bg-white hover:border-[#000000]'
-                          }`}
-                        >
-                          <div>
-                            <p className="text-base font-semibold text-[#000000]">{opt.title}</p>
-                            <p className="text-xs text-[#5A5A5A] mt-1">{opt.subtitle}</p>
-                          </div>
-                          <div
-                            className={`w-5 h-5 border flex items-center justify-center shrink-0 ${
-                              paymentMethod === opt.id
-                                ? 'border-transparent bg-[#FD4900] text-white'
-                                : 'border-[#8E8E8E]'
-                            }`}
-                          >
-                            {paymentMethod === opt.id && <Check className="w-3.5 h-3.5" />}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="pt-6 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                      <button
-                        onClick={() => onSetCheckoutStep(1)}
-                        className="px-6 py-3.5 border border-[#E5E5E5] hover:border-[#000000] text-xs font-semibold uppercase tracking-[0.12em] text-[#000000] transition-colors cursor-pointer"
-                      >
-                        Back to Address
-                      </button>
-
-                      <button
-                        onClick={onProcessPayment}
-                        disabled={isProcessingPayment}
-                        className="px-10 py-4 bg-[#FD4900] hover:bg-black disabled:opacity-50 text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
-                      >
-                        {isProcessingPayment
-                          ? 'Confirming Order...'
-                          : `Place Order — ₹${finalTotal}`}
-                      </button>
-                    </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-[13px] font-semibold truncate">{prod.title}</h3>
+                    <span className="xiv-grotesk text-[13px] font-semibold tabular-nums shrink-0">
+                      ₹{prod.price.toLocaleString('en-IN')}
+                    </span>
                   </div>
-                )}
-              </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    );
+  }
 
-              {/* Right 5 Columns: Persistent Order Summary */}
-              <aside className="lg:col-span-5 lg:sticky lg:top-24 bg-[#F4F4F4] border border-[#E5E5E5] p-6 sm:p-8 space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-[#E5E5E5]">
-                  <h2 className="editorial-display text-2xl text-[#000000]">IN YOUR BAG</h2>
+  /* =========================================================================
+     VIEW B: MULTI-STEP CHECKOUT (Matches XIV checkout.html)
+     ========================================================================= */
+  return (
+    <main className="max-w-[1120px] w-full mx-auto px-5 sm:px-9 py-10 pb-20 flex-1">
+      {/* Long Left Arrow Back */}
+      <button
+        type="button"
+        onClick={checkoutStep === 3 ? onBackToShop : onGoToBag}
+        aria-label="Back to Shopping Bag"
+        className="inline-flex items-center gap-2 mb-8 text-[#111111] hover:-translate-x-1 transition-transform cursor-pointer"
+      >
+        <svg width="42" height="16" viewBox="0 0 42 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <line x1="42" y1="8" x2="2" y2="8" />
+          <polyline points="9 1 2 8 9 15" />
+        </svg>
+      </button>
+
+      <h1 className="font-black text-[32px] tracking-[-0.02em] uppercase mb-4">CHECKOUT</h1>
+
+      {/* Step Tabs */}
+      <div className="flex items-center gap-8 mb-9">
+        {[
+          { step: 1 as const, label: 'INFORMATION' },
+          { step: 2 as const, label: 'SHIPPING & PAYMENT' },
+          { step: 3 as const, label: 'CONFIRMED' },
+        ].map((s) => (
+          <button
+            key={s.step}
+            type="button"
+            disabled={s.step === 3 && !confirmedOrder}
+            onClick={() => {
+              if (s.step < 3) onSetCheckoutStep(s.step);
+            }}
+            className={`xiv-grotesk text-[13px] tracking-[0.04em] uppercase transition-colors cursor-pointer disabled:cursor-default ${
+              checkoutStep === s.step
+                ? 'text-[#111111] font-bold'
+                : 'text-[#8a8a8a] font-semibold hover:text-[#111111]'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {checkoutStep !== 3 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_390px] gap-12 lg:gap-[80px] items-start">
+          {/* Left Form */}
+          <div>
+            {checkoutStep === 1 && (
+              <div className="space-y-3">
+                <h2 className="xiv-grotesk text-[12px] font-bold tracking-[0.05em] uppercase mb-3">
+                  Contact &amp; Delivery Address
+                </h2>
+                <input
+                  type="text"
+                  value={shippingAddress.fullName}
+                  onChange={(e) =>
+                    onUpdateShippingAddress({ ...shippingAddress, fullName: e.target.value })
+                  }
+                  placeholder="Full Name"
+                  className="w-full h-[46px] border border-[#d4d4d4] bg-white/45 focus:bg-white focus:border-[#111111] px-4 text-[13px] outline-none"
+                />
+                <input
+                  type="text"
+                  value={shippingAddress.phone}
+                  onChange={(e) =>
+                    onUpdateShippingAddress({ ...shippingAddress, phone: e.target.value })
+                  }
+                  placeholder="Phone (+91)"
+                  className="w-full h-[46px] border border-[#d4d4d4] bg-white/45 focus:bg-white focus:border-[#111111] px-4 text-[13px] outline-none tabular-nums"
+                />
+                <input
+                  type="text"
+                  value={shippingAddress.address}
+                  onChange={(e) =>
+                    onUpdateShippingAddress({ ...shippingAddress, address: e.target.value })
+                  }
+                  placeholder="Flat / House No., Street & Landmark"
+                  className="w-full h-[46px] border border-[#d4d4d4] bg-white/45 focus:bg-white focus:border-[#111111] px-4 text-[13px] outline-none"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={shippingAddress.city}
+                    onChange={(e) =>
+                      onUpdateShippingAddress({ ...shippingAddress, city: e.target.value })
+                    }
+                    placeholder="City"
+                    className="w-full h-[46px] border border-[#d4d4d4] bg-white/45 focus:bg-white focus:border-[#111111] px-4 text-[13px] outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={shippingAddress.state}
+                    onChange={(e) =>
+                      onUpdateShippingAddress({ ...shippingAddress, state: e.target.value })
+                    }
+                    placeholder="State"
+                    className="w-full h-[46px] border border-[#d4d4d4] bg-white/45 focus:bg-white focus:border-[#111111] px-4 text-[13px] outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={shippingAddress.pincode}
+                    onChange={(e) =>
+                      onUpdateShippingAddress({ ...shippingAddress, pincode: e.target.value })
+                    }
+                    placeholder="Pincode"
+                    className="w-full h-[46px] border border-[#d4d4d4] bg-white/45 focus:bg-white focus:border-[#111111] px-4 text-[13px] outline-none tabular-nums"
+                  />
+                  <div className="h-[46px] border border-[#dcdcdc] bg-[#f8f8f8] px-4 flex items-center text-[12px] text-[#5e5e5e]">
+                    BlueDart Express · 24h
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-4">
                   <button
-                    onClick={onGoToBag}
-                    className="text-xs font-semibold text-[#000000] hover:text-[#FD4900] underline cursor-pointer"
+                    type="button"
+                    onClick={() => {
+                      onSetCheckoutStep(2);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center justify-between gap-7 bg-[#d9d9d9] hover:bg-[#111111] text-[#111111] hover:text-white h-[44px] px-5 min-w-[220px] xiv-grotesk text-[14px] font-medium transition-colors cursor-pointer"
                   >
-                    Edit ({totalQty})
+                    <span>Shipping &amp; Payment</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {checkoutStep === 2 && (
+              <div className="space-y-5">
+                <div className="border border-[#dcdcdc] bg-white/60 p-4 flex items-start justify-between gap-4 text-[13px]">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.06em] text-[#8a8a8a] font-bold mb-1">
+                      Delivering To
+                    </p>
+                    <p className="font-semibold">
+                      {shippingAddress.fullName} · {shippingAddress.phone}
+                    </p>
+                    <p className="text-[#5e5e5e]">
+                      {shippingAddress.address}, {shippingAddress.city}, {shippingAddress.state} —{' '}
+                      {shippingAddress.pincode}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSetCheckoutStep(1)}
+                    className="text-[12px] underline cursor-pointer shrink-0"
+                  >
+                    Change
                   </button>
                 </div>
 
-                <div className="divide-y divide-[#E5E5E5] max-h-80 overflow-y-auto pr-1">
-                  {cart.map((item) => (
-                    <div
-                      key={`${item.id}-${item.size}-${item.color || 'std'}`}
-                      className="py-3.5 first:pt-0 flex items-center gap-4"
+                <h2 className="xiv-grotesk text-[12px] font-bold tracking-[0.05em] uppercase">
+                  Select Payment Method
+                </h2>
+
+                <div className="space-y-3">
+                  {[
+                    {
+                      id: 'upi' as const,
+                      title: 'UPI Instant Pay',
+                      subtitle: 'Google Pay, PhonePe, Paytm, BHIM — Zero fee',
+                    },
+                    {
+                      id: 'card' as const,
+                      title: 'Credit / Debit Card',
+                      subtitle: 'Visa, Mastercard, RuPay — 256-bit encrypted',
+                    },
+                    {
+                      id: 'cod' as const,
+                      title: 'Cash on Delivery',
+                      subtitle: 'Pay via Cash or UPI when delivered',
+                    },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onSetPaymentMethod(opt.id)}
+                      className={`w-full border p-4.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
+                        paymentMethod === opt.id
+                          ? 'border-[#111111] bg-white'
+                          : 'border-[#d4d4d4] bg-white/45 hover:border-[#111111]'
+                      }`}
                     >
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="w-14 h-18 object-cover object-top bg-white border border-[#E5E5E5] shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-[#000000] truncate">{item.title}</p>
-                        <p className="text-xs text-[#5A5A5A] mt-0.5">
-                          Size {item.size} &bull; Qty {item.qty}
-                        </p>
+                      <div>
+                        <p className="text-[13.5px] font-semibold">{opt.title}</p>
+                        <p className="text-[12px] text-[#5e5e5e] mt-0.5">{opt.subtitle}</p>
                       </div>
-                      <span className="text-sm font-bold text-[#000000] tabular-nums shrink-0">
-                        ₹{item.price * item.qty}
+                      <span
+                        className={`w-5 h-5 border flex items-center justify-center shrink-0 ${
+                          paymentMethod === opt.id
+                            ? 'bg-[#111111] border-[#111111] text-white'
+                            : 'border-[#8a8a8a]'
+                        }`}
+                      >
+                        {paymentMethod === opt.id && <Check className="w-3.5 h-3.5" />}
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </div>
 
-                <div className="space-y-2.5 text-sm border-t border-[#E5E5E5] pt-4">
-                  <div className="flex justify-between text-[#5A5A5A]">
-                    <span>Subtotal</span>
-                    <span className="font-semibold text-[#000000] tabular-nums">₹{subtotal}</span>
-                  </div>
-                  {discountAmount > 0 && (
-                    <div className="flex justify-between text-[#FD4900] font-medium">
-                      <span>Discount ({couponCode})</span>
-                      <span className="font-semibold tabular-nums">-₹{discountAmount}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-[#5A5A5A]">
-                    <span>Shipping</span>
-                    <span className="font-semibold text-[#000000] tabular-nums">
-                      {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-baseline pt-3 border-t border-[#E5E5E5]">
-                    <span className="text-sm font-bold uppercase tracking-[0.08em] text-[#000000]">
-                      Payable Total
-                    </span>
-                    <span className="text-2xl font-extrabold text-[#000000] tabular-nums">
-                      ₹{finalTotal}
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => onSetCheckoutStep(1)}
+                    className="h-[44px] px-5 border border-[#dcdcdc] hover:border-[#111111] xiv-grotesk text-[12px] font-semibold uppercase cursor-pointer"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isProcessingPayment}
+                    onClick={onProcessPayment}
+                    className="h-[46px] px-8 bg-[#111111] hover:bg-[#000e8a] disabled:opacity-50 text-white xiv-grotesk text-[13px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer tabular-nums"
+                  >
+                    {isProcessingPayment
+                      ? 'Confirming...'
+                      : `Place Order — ₹${finalTotal.toLocaleString('en-IN')}`}
+                  </button>
                 </div>
-              </aside>
-            </div>
-          )}
-
-          {/* STEP 3: FULL-PAGE ORDER CONFIRMED */}
-          {checkoutStep === 3 && confirmedOrder && (
-            <div className="max-w-3xl mx-auto py-6 sm:py-10 space-y-10">
-              <div className="text-center space-y-4">
-                <div className="w-14 h-14 mx-auto bg-black text-white border border-black flex items-center justify-center">
-                  <Check className="w-7 h-7 text-[#FA9819]" />
-                </div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FD4900]">
-                  04 / Order Confirmed
-                </p>
-                <h1 className="editorial-display text-3xl sm:text-5xl text-[#000000]">
-                  THANK YOU FOR YOUR ORDER
-                </h1>
-                <p className="text-sm text-[#5A5A5A]">
-                  Order Reference{' '}
-                  <strong className="text-[#000000]">{confirmedOrder.orderId}</strong> &bull; Placed
-                  on {confirmedOrder.orderDate}
-                </p>
               </div>
+            )}
+          </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border border-[#E5E5E5] bg-[#F4F4F4] p-6 sm:p-8">
-                <div className="space-y-4 text-sm">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A5A5A] mb-1">
-                      Shipping Address
-                    </p>
-                    <p className="font-semibold text-[#000000]">
-                      {confirmedOrder.shippingAddress.fullName}
-                    </p>
-                    <p className="text-[#5A5A5A]">{confirmedOrder.shippingAddress.address}</p>
-                    <p className="text-[#5A5A5A]">
-                      {confirmedOrder.shippingAddress.city}, {confirmedOrder.shippingAddress.state}{' '}
-                      — {confirmedOrder.shippingAddress.pincode}
-                    </p>
-                    <p className="text-[#5A5A5A] mt-1">{confirmedOrder.shippingAddress.phone}</p>
+          {/* Right Signature XIV Order Card with Cobalt Count Corner */}
+          <aside className="border border-[#dcdcdc] bg-[#f8f8f8]/75 px-7 pt-9 pb-7 relative">
+            <span className="absolute top-0 right-0 w-10 h-10 bg-white border-l border-b border-[#e5e5e5] flex items-center justify-center xiv-grotesk text-[13px] font-bold text-[#000e8a] tabular-nums">
+              {totalQty}
+            </span>
+
+            <h2 className="xiv-grotesk text-[13.5px] font-bold tracking-[0.04em] uppercase mb-6">
+              Your Order
+            </h2>
+
+            <div className="flex flex-col gap-5 pb-6 border-b border-[#dcdcdc]">
+              {cart.map((item) => (
+                <div
+                  key={`${item.id}-${item.size}-${item.color || 'std'}`}
+                  className="grid grid-cols-[92px_1fr] gap-4"
+                >
+                  <div className="border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.6] overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
                   </div>
-
-                  <div className="pt-3 border-t border-[#E5E5E5] space-y-1.5">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-[#5A5A5A]">Carrier Partner</span>
-                      <span className="font-semibold text-[#000000]">{confirmedOrder.carrier}</span>
+                  <div className="flex flex-col justify-between py-1 min-w-0">
+                    <div>
+                      <div className="flex justify-between gap-2 items-baseline">
+                        <span className="text-[13px] font-semibold truncate">{item.title}</span>
+                        <button
+                          type="button"
+                          onClick={onGoToBag}
+                          className="text-[11.5px] underline shrink-0 cursor-pointer"
+                        >
+                          Change
+                        </button>
+                      </div>
+                      <p className="text-[12px] text-[#8a8a8a] mt-1">
+                        {formatSize(item.size)}
+                        {item.color ? ` / ${item.color}` : ''}
+                      </p>
                     </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-[#5A5A5A]">Dispatch Hub</span>
-                      <span className="font-semibold text-[#000000]">
-                        {confirmedOrder.dispatchHub}
+                    <div className="flex justify-between items-baseline text-[13px] tabular-nums">
+                      <span className="xiv-grotesk font-semibold text-[#000e8a]">
+                        Qty {item.qty}
+                      </span>
+                      <span className="font-semibold">
+                        ₹{(item.price * item.qty).toLocaleString('en-IN')}
                       </span>
                     </div>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <div className="space-y-4 md:border-l md:border-[#E5E5E5] md:pl-6">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A5A5A]">
-                    Items Ordered ({confirmedOrder.items.reduce((s, i) => s + i.qty, 0)})
-                  </p>
-                  <div className="space-y-3 max-h-52 overflow-y-auto pr-1">
-                    {confirmedOrder.items.map((item) => (
-                      <div
-                        key={`${item.id}-${item.size}`}
-                        className="flex items-center justify-between text-xs gap-3"
-                      >
-                        <div className="truncate">
-                          <p className="font-semibold text-[#000000] truncate">{item.title}</p>
-                          <p className="text-[#5A5A5A]">
-                            Size {item.size} &times; {item.qty}
-                          </p>
-                        </div>
-                        <span className="font-bold text-[#000000] shrink-0 tabular-nums">
-                          ₹{item.price * item.qty}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="pt-3 border-t border-[#E5E5E5] flex items-baseline justify-between">
-                    <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#000000]">
-                      Total Paid
-                    </span>
-                    <span className="text-xl font-extrabold text-[#000000] tabular-nums">
-                      ₹{confirmedOrder.total}
-                    </span>
-                  </div>
-                </div>
+            <div className="pt-5 space-y-2 text-[13px] tabular-nums">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>₹{subtotal.toLocaleString('en-IN')}</span>
               </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button
-                  onClick={onDownloadInvoice}
-                  className="w-full sm:w-auto px-7 py-3.5 border border-[#000000] bg-white text-[#000000] hover:bg-[#F4F4F4] text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download Receipt</span>
-                </button>
-                <button
-                  onClick={onBackToShop}
-                  className="w-full sm:w-auto px-8 py-3.5 bg-black hover:bg-[#FD4900] text-white text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
-                >
-                  Continue Shopping
-                </button>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-[#000e8a] font-semibold">
+                  <span>Discount ({couponCode})</span>
+                  <span>−₹{discountAmount.toLocaleString('en-IN')}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>Shipping</span>
+                <span>{shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}</span>
+              </div>
+              <div className="flex justify-between xiv-grotesk text-[15px] font-bold pt-4 mt-3 border-t border-[#dcdcdc]">
+                <span>Total</span>
+                <span>₹{finalTotal.toLocaleString('en-IN')}</span>
               </div>
             </div>
-          )}
+          </aside>
         </div>
+      ) : (
+        confirmedOrder && (
+          <div className="border border-[#111111] bg-white px-8 py-10 text-center max-w-[560px] mx-auto space-y-5">
+            <div className="w-12 h-12 mx-auto bg-[#111111] text-white flex items-center justify-center">
+              <Check className="w-6 h-6" />
+            </div>
+            <p className="xiv-grotesk text-[11px] font-bold uppercase tracking-[0.18em] text-[#000e8a]">
+              Order Confirmed
+            </p>
+            <h2 className="font-black text-[28px] uppercase tracking-[-0.02em]">
+              Thank You
+            </h2>
+            <p className="text-[13px] text-[#5e5e5e] tabular-nums">
+              Reference <strong className="text-[#111111]">{confirmedOrder.orderId}</strong> ·{' '}
+              {confirmedOrder.orderDate}
+            </p>
+            <div className="text-left border-t border-[#dcdcdc] pt-4 space-y-1.5 text-[12.5px]">
+              <p className="font-semibold">{confirmedOrder.shippingAddress.fullName}</p>
+              <p className="text-[#5e5e5e]">
+                {confirmedOrder.shippingAddress.address}, {confirmedOrder.shippingAddress.city},{' '}
+                {confirmedOrder.shippingAddress.state} — {confirmedOrder.shippingAddress.pincode}
+              </p>
+              <p className="text-[#5e5e5e]">
+                {confirmedOrder.carrier} · {confirmedOrder.dispatchHub}
+              </p>
+              <div className="flex justify-between pt-3 border-t border-[#e5e5e5] xiv-grotesk font-bold text-[15px] tabular-nums">
+                <span>Total Paid</span>
+                <span>₹{confirmedOrder.total.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
+              <button
+                type="button"
+                onClick={onDownloadInvoice}
+                className="h-[44px] px-6 border border-[#111111] xiv-grotesk text-[12px] font-semibold uppercase inline-flex items-center justify-center gap-2 hover:bg-[#f5f5f5] cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Receipt</span>
+              </button>
+              <button
+                type="button"
+                onClick={onBackToShop}
+                className="h-[44px] px-7 bg-[#111111] text-white xiv-grotesk text-[12px] font-semibold uppercase hover:bg-[#000e8a] transition-colors cursor-pointer"
+              >
+                Continue Shopping
+              </button>
+            </div>
+          </div>
+        )
       )}
     </main>
   );

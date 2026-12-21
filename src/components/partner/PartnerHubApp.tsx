@@ -333,8 +333,8 @@ export const PartnerHubApp: React.FC<PartnerHubAppProps> = ({
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-black text-white text-xs px-4 py-3 border border-black flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 size={16} className="text-[#FD4900] shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#111111] text-white text-xs px-4 py-3 border border-[#111111] flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <CheckCircle2 size={16} className="text-[#000e8a] shrink-0" />
           <span className="font-medium">{toastMessage}</span>
         </div>
       )}
