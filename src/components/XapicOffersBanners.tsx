@@ -1,6 +1,9 @@
-import React, { useState, useMemo } from 'react';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, ChevronDown } from 'lucide-react';
 import { Product } from '../types';
+import lookbookSpreadImg from '../assets/images/editorial_lookbook_spread_1797437580759.jpg';
+import crimsonCampaignImg from '../assets/images/xapic_kids_crimson_campaign_1795783308119.jpg';
+import heroBannerThreeImg from '../assets/images/hero_banner_three_1798286399221.jpg';
 
 interface XapicOffersBannersProps {
   products: Product[];
@@ -11,6 +14,7 @@ interface XapicOffersBannersProps {
   onSelectSubcategory?: (subcategory: string) => void;
   onOpenProductModal: (product: Product) => void;
   onGoToShop: () => void;
+  onSlideThemeChange?: (theme: 'dark' | 'light') => void;
 }
 
 export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
@@ -22,23 +26,62 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
   onSelectSubcategory,
   onOpenProductModal,
   onGoToShop,
+  onSlideThemeChange,
 }) => {
-  const [heroIdx, setHeroIdx] = useState(0);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Build curated 2-card hero pairs from real catalog products
-  const heroPairs = useMemo(() => {
+  const campaignSlides = useMemo(() => {
     const valid = products.filter((p) => p && p.image);
-    if (valid.length === 0) return [];
-    const pairs: [Product, Product][] = [];
-    for (let i = 0; i < Math.min(6, valid.length); i += 2) {
-      const a = valid[i];
-      const b = valid[(i + 1) % valid.length];
-      pairs.push([a, b]);
-    }
-    return pairs;
+    const girlsFeatured =
+      products.find((p) => p.category === 'girls' && p.image) || valid[0] || null;
+    const boysFeatured =
+      products.find((p) => p.category === 'boys' && p.image) || valid[1] || valid[0] || null;
+
+    return [
+      {
+        id: 'atelier-gallery',
+        label: 'Summer 2026 Editorial Campaign',
+        image: lookbookSpreadImg,
+        theme: 'dark' as const,
+        imagePosition: 'object-center',
+        featuredProduct: valid[0] || null,
+      },
+      {
+        id: 'crimson-edit',
+        label: 'Crimson Studio Campaign',
+        image: crimsonCampaignImg,
+        theme: 'dark' as const,
+        imagePosition: 'object-[50%_20%]',
+        featuredProduct: girlsFeatured,
+      },
+      {
+        id: 'organic-studio-edit',
+        label: 'Pure Organic Cotton Studio Campaign',
+        image: heroBannerThreeImg,
+        theme: 'light' as const,
+        imagePosition: 'object-[50%_18%]',
+        featuredProduct: boysFeatured,
+      },
+    ];
   }, [products]);
 
-  const currentPair = heroPairs.length > 0 ? heroPairs[heroIdx % heroPairs.length] : null;
+  const currentSlide = campaignSlides[activeSlide] || campaignSlides[0];
+  const isLightSlide = currentSlide?.theme === 'light';
+
+  useEffect(() => {
+    if (onSlideThemeChange && currentSlide) {
+      onSlideThemeChange(currentSlide.theme);
+    }
+  }, [currentSlide, onSlideThemeChange]);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % campaignSlides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [isPaused, campaignSlides.length]);
 
   const handleCategoryPick = (cat: 'all' | 'boys' | 'girls') => {
     onSelectCategory(cat);
@@ -46,139 +89,169 @@ export const XapicOffersBanners: React.FC<XapicOffersBannersProps> = ({
     onGoToShop();
   };
 
+  const scrollPastHero = () => {
+    const target =
+      document.getElementById('trendingEditorial') ||
+      document.getElementById('editorialUtilityBar') ||
+      document.getElementById('newThisWeek');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      onGoToShop();
+    }
+  };
+
   return (
-    <div className="w-full">
-      {/* Top Category Stack & Flat Gray Search Bar (Matching XIV Home) */}
-      <section className="max-w-[1200px] mx-auto px-5 sm:px-9 pt-4 pb-10">
-        <div className="flex flex-col gap-4 w-fit mb-5">
-          <div className="flex flex-col gap-1">
+    <div id="heroSection" className="w-full">
+      {/* =====================================================================
+          EXACT ROMONA KEVEŽA 100dvh FULL-BLEED PURE PHOTOGRAPHY HERO
+          - Full viewport edge-to-edge high-resolution campaign imagery
+          - Adaptive controls (white over dark slides, obsidian over light studio slide)
+          - Bottom-center delicate downward chevron
+          ===================================================================== */}
+      <section
+        aria-label="Seasonal Campaign Showcase"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className={`relative w-full h-[100dvh] min-h-[580px] sm:min-h-[600px] overflow-hidden select-none transition-colors duration-700 ${
+          isLightSlide ? 'bg-[#E9ECF0]' : 'bg-[#141413]'
+        }`}
+      >
+        {campaignSlides.map((slide, idx) => {
+          const isCurrent = idx === activeSlide;
+          const isLight = slide.theme === 'light';
+          return (
+            <div
+              key={slide.id}
+              aria-hidden={!isCurrent}
+              onClick={() => {
+                if (slide.featuredProduct) {
+                  onOpenProductModal(slide.featuredProduct);
+                }
+              }}
+              title={slide.featuredProduct ? `Inspect ${slide.featuredProduct.title}` : slide.label}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-out cursor-pointer ${
+                isLight ? 'pt-16 md:pt-[74px] bg-[#E9ECF0]' : ''
+              } ${
+                isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              }`}
+            >
+              <img
+                src={slide.image}
+                alt={slide.label}
+                referrerPolicy="no-referrer"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                className={`w-full h-full object-cover ${slide.imagePosition} transition-transform duration-[1800ms] ease-out ${
+                  isCurrent ? 'scale-100' : 'scale-[1.03]'
+                }`}
+              />
+              {!isLight && (
+                <>
+                  {/* Subtle top scrim purely for crisp floating white navbar contrast */}
+                  <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/55 via-black/22 to-transparent pointer-events-none" />
+                  {/* Subtle bottom vignette purely for crisp white downward chevron contrast */}
+                  <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/40 via-black/10 to-transparent pointer-events-none" />
+                </>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Bottom-Center Delicate Downward Chevron */}
+        <button
+          type="button"
+          onClick={scrollPastHero}
+          aria-label="Scroll to Trending Editorial"
+          className={`absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 w-12 h-12 flex items-center justify-center hover:translate-y-1 transition-all duration-200 cursor-pointer ${
+            isLightSlide ? 'text-[#141413]/85 hover:text-[#141413]' : 'text-white/95 hover:text-white'
+          }`}
+        >
+          <ChevronDown
+            className={`w-8 h-8 stroke-[1.25] ${
+              isLightSlide ? '' : 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]'
+            }`}
+          />
+        </button>
+
+        {/* Subtle Bottom-Left Campaign Frame Index */}
+        <div
+          role="tablist"
+          aria-label="Campaign frames"
+          className="absolute bottom-5 sm:bottom-7 left-4 sm:left-10 z-20 flex items-center gap-1.5 sm:gap-3 text-[11px] sm:text-[10px] font-medium tracking-[0.22em] tabular-nums"
+        >
+          {campaignSlides.map((slide, idx) => {
+            const isActive = idx === activeSlide;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`View ${slide.label}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsPaused(true);
+                  setActiveSlide(idx);
+                }}
+                className={`min-h-[36px] sm:min-h-0 px-1.5 sm:px-0 flex items-center cursor-pointer`}
+              >
+                <span
+                  className={`pb-0.5 border-b transition-colors ${
+                    isLightSlide
+                      ? isActive
+                        ? 'text-[#141413] border-[#141413]'
+                        : 'text-[#141413]/45 border-transparent hover:text-[#141413]'
+                      : isActive
+                        ? 'text-white border-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]'
+                        : 'text-white/55 border-transparent hover:text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]'
+                  }`}
+                >
+                  0{idx + 1}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          MINIMALIST ATELIER UTILITY BAR (Collection Jump + Refined Search)
+          ===================================================================== */}
+      <section
+        id="editorialUtilityBar"
+        className="w-full bg-[#FFFFFF] border-b border-[#ECEAE4]"
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="flex items-center justify-between sm:justify-start gap-5 sm:gap-9 text-[11px] font-medium tracking-[0.18em] uppercase text-[#66635C]">
             {(['all', 'boys', 'girls'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => handleCategoryPick(cat)}
-                className="xiv-grotesk text-[13px] font-medium tracking-[0.08em] text-[#111111] hover:opacity-55 transition-opacity text-left uppercase cursor-pointer w-fit"
+                className="py-1.5 text-[#141413] hover:text-[#E04F33] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {cat === 'all' ? 'ALL' : cat === 'boys' ? 'BOYS' : 'GIRLS'}
+                {cat === 'all' ? 'All Editions' : cat === 'boys' ? 'Boys' : 'Girls'}
               </button>
             ))}
           </div>
-        </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSearchSubmit();
-          }}
-          className="flex items-center bg-[#d9d9d9] h-[46px] px-4 w-full max-w-[360px]"
-        >
-          <Search className="w-4 h-4 text-[#111111] shrink-0 mr-2.5 stroke-[1.8]" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search"
-            aria-label="Search products"
-            className="w-full bg-transparent border-0 outline-none text-[13px] text-[#111111] placeholder:text-[#5e5e5e] placeholder:text-right placeholder:tracking-[0.03em]"
-          />
-        </form>
-      </section>
-
-      {/* Asymmetric Hero: NEW COLLECTION + 2-Card Product Pair */}
-      <section className="max-w-[1200px] mx-auto px-5 sm:px-9 pb-16 lg:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-[350px_1fr] gap-7 lg:gap-9 items-stretch">
-          {/* Left Copy Column */}
-          <div className="flex flex-col justify-between py-1">
-            <div>
-              <h1 className="xiv-display-xl">
-                NEW
-                <br />
-                COLLECTION
-              </h1>
-              <p className="xiv-grotesk mt-3.5 text-[15px] leading-[1.35] text-[#5e5e5e]">
-                Summer
-                <br />
-                2026 · Tiruppur 220 GSM
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3.5 mt-8 lg:mt-12">
-              <button
-                type="button"
-                onClick={onGoToShop}
-                className="group inline-flex items-center justify-between gap-7 bg-[#d9d9d9] hover:bg-[#111111] text-[#111111] hover:text-white h-[44px] px-5 min-w-[220px] xiv-grotesk text-[14px] font-medium transition-colors cursor-pointer"
-              >
-                <span>Go To Shop</span>
-                <svg
-                  width="36"
-                  height="14"
-                  viewBox="0 0 36 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  className="transition-transform group-hover:translate-x-1"
-                  aria-hidden="true"
-                >
-                  <line x1="0" y1="7" x2="34" y2="7" />
-                  <polyline points="28 1 34 7 28 13" />
-                </svg>
-              </button>
-
-              {heroPairs.length > 1 && (
-                <div className="hidden sm:flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setHeroIdx((prev) => (prev - 1 + heroPairs.length) % heroPairs.length)
-                    }
-                    aria-label="Previous hero items"
-                    className="w-[38px] h-[38px] border border-[#c8c8c8] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] inline-flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHeroIdx((prev) => (prev + 1) % heroPairs.length)}
-                    aria-label="Next hero items"
-                    className="w-[38px] h-[38px] border border-[#c8c8c8] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] inline-flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4 stroke-[1.8]" />
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right 2-Photo Visual Pair */}
-          {currentPair && (
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-7">
-              {currentPair.map((p) => (
-                <div key={p.id} className="min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpenProductModal(p)}
-                    className="group block w-full border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.4] overflow-hidden cursor-pointer text-left"
-                  >
-                    <img
-                      src={p.image}
-                      alt={p.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  </button>
-                  {/* Mobile subtle caption matching XIV responsive spec */}
-                  <div className="sm:hidden mt-2 flex items-baseline justify-between gap-2">
-                    <span className="text-[12px] font-semibold text-[#111111] truncate">
-                      {p.title}
-                    </span>
-                    <span className="xiv-grotesk text-[12px] font-semibold text-[#111111] tabular-nums shrink-0">
-                      ₹{p.price.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSearchSubmit();
+            }}
+            className="flex items-center border-b border-[#D8D4CA] focus-within:border-[#141413] h-[38px] px-1 w-full sm:max-w-[290px] transition-colors"
+          >
+            <Search className="w-3.5 h-3.5 text-[#66635C] shrink-0 mr-2.5 stroke-[1.6]" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search silhouettes, colors..."
+              aria-label="Search products"
+              className="w-full bg-transparent border-0 outline-none text-[12.5px] text-[#141413] placeholder:text-[#9E9A90]"
+            />
+          </form>
         </div>
       </section>
     </div>

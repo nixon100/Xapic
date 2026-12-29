@@ -5,7 +5,11 @@ import { fetchProducts, createOrder, registerClubMember, clearAuthToken } from '
 import { PartnerHubApp } from './components/partner/PartnerHubApp';
 import { XapicProductModal } from './components/XapicProductModal';
 import { XapicOffersBanners } from './components/XapicOffersBanners';
+import { XapicTrendingEditorial } from './components/XapicTrendingEditorial';
+import { XapicYearEndOfferBanner } from './components/XapicYearEndOfferBanner';
+import { XapicFabricHighlight } from './components/XapicFabricHighlight';
 import { XapicAtelierLookbook } from './components/XapicAtelierLookbook';
+import { XapicEditorialFooter } from './components/XapicEditorialFooter';
 import { XapicBagCheckoutPage } from './components/XapicBagCheckoutPage';
 import { XapicClubModal } from './components/XapicClubModal';
 import { XapicPincodeModal } from './components/XapicPincodeModal';
@@ -21,16 +25,23 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
+  Menu,
+  SlidersHorizontal,
 } from 'lucide-react';
+import ntwBlackShortsImg from './assets/images/ntw_model_black_shorts_1798286937347.jpg';
+import ntwMaroonShortsImg from './assets/images/ntw_model_maroon_shorts_1798286941242.jpg';
+import ntwNavyShortsImg from './assets/images/ntw_model_navy_shorts_1798286947713.jpg';
+import ntwPinkShortsImg from './assets/images/ntw_model_pink_shorts_1798286940234.jpg';
+import xapicFooterCollageImg from './assets/images/xapic_footer_collage_1798287969381.jpg';
+
+const NEW_THIS_WEEK_MODEL_IMAGES: Record<string, string> = {
+  'g-sh-black': ntwBlackShortsImg,
+  'g-sh-maroon': ntwMaroonShortsImg,
+  'g-sh-navy': ntwNavyShortsImg,
+  'g-sh-pink': ntwPinkShortsImg,
+};
 
 const formatSize = (sz: string) => sz.replace(/(\d+)\s*-\s*(\d+)/g, '$1–$2');
-
-const XapicLogoMark = () => (
-  <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-    <path d="M4 4L24 14L4 24V4Z" fill="#111111" />
-    <path d="M13 4L26 4L20 12L13 4Z" fill="#111111" opacity="0.18" />
-  </svg>
-);
 
 export default function App() {
   // App Mode: 'partner' (Studio Admin / Partner Hub) or 'store' (Customer Storefront)
@@ -93,6 +104,56 @@ export default function App() {
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolledPastHero, setIsScrolledPastHero] = useState(false);
+  const [activeNavKey, setActiveNavKey] = useState<string>('home');
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [activeChapter, setActiveChapter] = useState<0 | 1 | 2>(0);
+  const [useLightDots, setUseLightDots] = useState(true);
+  const [heroSlideTheme, setHeroSlideTheme] = useState<'dark' | 'light'>('dark');
+
+  useEffect(() => {
+    const onScroll = () => {
+      const heroThreshold = Math.max(120, window.innerHeight * 0.78);
+      const scrollY = window.scrollY;
+      setIsScrolledPastHero(scrollY > heroThreshold);
+
+      const trendingEl = document.getElementById('trendingEditorial');
+      const catalogEl = document.getElementById('newThisWeek') || document.getElementById('catalogSection');
+      const footerEl = document.querySelector('footer');
+      const midY = scrollY + window.innerHeight * 0.45;
+
+      const trendingTop = trendingEl ? trendingEl.offsetTop : window.innerHeight;
+      const catalogTop = catalogEl ? catalogEl.offsetTop : window.innerHeight * 2.4;
+
+      if (midY < trendingTop) {
+        setActiveChapter(0);
+      } else if (midY < catalogTop) {
+        setActiveChapter(1);
+      } else {
+        setActiveChapter(2);
+      }
+
+      const inHero = midY < trendingTop;
+      const inFooter = footerEl ? midY >= footerEl.offsetTop : false;
+      setUseLightDots((inHero && heroSlideTheme === 'dark') || inFooter);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+      }
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [storeView, heroSlideTheme]);
 
   // Location & Club Membership States
   const [isClubModalOpen, setIsClubModalOpen] = useState(false);
@@ -395,7 +456,7 @@ export default function App() {
     });
   }, [productList]);
 
-  // Unique colors across active products for the XIV color filter grid
+  // Unique colors across active products for the couture color filter
   const availableColors = useMemo(() => {
     const seen = new Map<string, string>();
     for (const p of activeProducts) {
@@ -440,13 +501,24 @@ export default function App() {
     return result;
   }, [activeProducts, activeCategory, activeSubcategory, activeSize, activeColor, searchQuery, currentSort]);
 
-  // New This Week 4-card carousel slice
+  // New This Week 4-card carousel slice (using Lookbook-model dressed studio portraits for the 4 featured /public shorts)
   const weekSlice = useMemo(() => {
     if (activeProducts.length === 0) return [];
     const count = Math.min(4, activeProducts.length);
     const items: Product[] = [];
     for (let i = 0; i < count; i++) {
-      items.push(activeProducts[(weekOffset + i) % activeProducts.length]);
+      const base = activeProducts[(weekOffset + i) % activeProducts.length];
+      const modelEditorialImg = NEW_THIS_WEEK_MODEL_IMAGES[base.id];
+      if (modelEditorialImg) {
+        const existingGallery = base.images && base.images.length > 0 ? base.images : [base.image];
+        items.push({
+          ...base,
+          image: modelEditorialImg,
+          images: [modelEditorialImg, ...existingGallery.filter((u) => u !== modelEditorialImg)],
+        });
+      } else {
+        items.push(base);
+      }
     }
     return items;
   }, [activeProducts, weekOffset]);
@@ -565,11 +637,11 @@ export default function App() {
 
   const favouriteProducts = activeProducts.filter((p) => wishlist.includes(p.id));
 
-  // Reusable XIV Product Card renderer
-  const renderXivProductCard = (item: Product) => {
+  // Couture Editorial Lookbook Card Renderer (Romona Keveža Proportions)
+  const renderCoutureProductCard = (item: Product) => {
     const firstColor = item.colors?.[0];
     const extraColors =
-      item.colors && item.colors.length > 1 ? `+${item.colors.length - 1}` : '';
+      item.colors && item.colors.length > 1 ? `+${item.colors.length - 1} shades` : '';
     const isFav = wishlist.includes(item.id);
     const primaryFailed = Boolean(failedImages[item.id]);
 
@@ -579,13 +651,13 @@ export default function App() {
         onClick={() => openQuickView(item)}
         className="group flex flex-col cursor-pointer min-w-0"
       >
-        <div className="relative bg-[#f0f1f3] border border-[#e2e2e2] aspect-[4/4.6] overflow-hidden mb-3">
+        <div className="relative bg-[#F3F2EE] aspect-[3/4] overflow-hidden mb-2.5 sm:mb-4">
           {primaryFailed ? (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#f0f1f3]">
-              <XapicLogoMark />
-              <span className="xiv-grotesk text-xs font-semibold text-[#5e5e5e] mt-3 line-clamp-2">
-                {item.title}
+            <div className="w-full h-full flex flex-col items-center justify-center p-4 sm:p-6 text-center bg-[#EDEAE2]">
+              <span className="maison-serif text-lg sm:text-xl tracking-[0.16em] text-[#141413]">
+                XAPIC
               </span>
+              <span className="text-xs text-[#66635C] mt-2 line-clamp-2">{item.title}</span>
             </div>
           ) : (
             <img
@@ -593,12 +665,12 @@ export default function App() {
               alt={item.title}
               referrerPolicy="no-referrer"
               loading="lazy"
-              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
             />
           )}
 
-          {/* Top-right Heart Save Button */}
+          {/* Top-right Minimalist Heart Save Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -606,18 +678,18 @@ export default function App() {
               toggleWishlist(item.id);
             }}
             aria-label={isFav ? 'Remove from favourites' : 'Save to favourites'}
-            className={`absolute top-2.5 right-2.5 w-8 h-8 bg-white/90 flex items-center justify-center transition-opacity cursor-pointer ${
-              isFav ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+            className={`absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-8 h-8 sm:w-9 sm:h-9 backdrop-blur-sm flex items-center justify-center transition-all cursor-pointer ${
+              isFav
+                ? 'bg-[#141413] text-[#FAFAF8] opacity-100'
+                : 'bg-[#FAFAF8]/85 text-[#141413] hover:bg-[#FAFAF8] opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
             }`}
           >
             <Heart
-              className={`w-3.5 h-3.5 stroke-[1.7] ${
-                isFav ? 'fill-[#111111] text-[#111111]' : 'text-[#111111]'
-              }`}
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.5] ${isFav ? 'fill-current' : ''}`}
             />
           </button>
 
-          {/* Centered Bottom Translucent Quick-Add "+" Square Button */}
+          {/* Subtle Editorial Quick-Add Bar on Desktop Hover */}
           <button
             type="button"
             onClick={(e) => {
@@ -626,33 +698,41 @@ export default function App() {
             }}
             aria-label={`Quick add ${item.title}`}
             title={`Quick add (${formatSize(item.sizes[0] || '4-5Y')})`}
-            className="absolute left-1/2 bottom-0 -translate-x-1/2 w-9 h-[34px] bg-[#f2f2f2]/92 hover:bg-[#111111] text-[#111111] hover:text-white flex items-center justify-center text-lg font-normal transition-colors cursor-pointer"
+            className="hidden sm:flex absolute inset-x-3 bottom-3 h-10 bg-[#FAFAF8]/92 hover:bg-[#141413] text-[#141413] hover:text-[#FAFAF8] text-[11px] font-medium tracking-[0.08em] items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
           >
-            +
+            Quick Add · {formatSize(item.sizes[0] || '4-5Y')}
           </button>
         </div>
 
-        {/* Unboxed XIV Metadata Row */}
-        <div className="flex items-center gap-1.5 text-[12px] text-[#5e5e5e] mb-0.5 truncate">
+        {/* Clean Unboxed Metadata */}
+        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#66635C] mb-1 overflow-hidden">
           <span className="truncate">{item.genderLabel}</span>
           {firstColor && (
-            <span
-              className="w-[11px] h-[11px] border border-[#cfcfcf] inline-block shrink-0"
-              style={{ backgroundColor: firstColor.hex }}
-              title={firstColor.name}
-            />
+            <>
+              <span aria-hidden="true" className="shrink-0">·</span>
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-full border border-[#CFCAC0] inline-block shrink-0"
+                  style={{ backgroundColor: firstColor.hex }}
+                  title={firstColor.name}
+                />
+                <span className="truncate max-w-[68px] sm:max-w-[90px]">{firstColor.name}</span>
+              </span>
+            </>
           )}
           {extraColors && (
-            <span className="text-[11px] text-[#8a8a8a] tabular-nums">{extraColors}</span>
+            <span className="hidden sm:inline text-[11px] text-[#9A7B4F] tabular-nums shrink-0">
+              {extraColors}
+            </span>
           )}
         </div>
 
-        {/* Bottom Title & Price Row */}
-        <div className="flex items-baseline justify-between gap-2.5">
-          <h3 className="text-[13.5px] font-semibold text-[#111111] truncate">
+        {/* Serif Garment Title & Tabular Price */}
+        <div className="flex items-baseline justify-between gap-2 sm:gap-3">
+          <h3 className="maison-serif text-[16px] sm:text-[21px] font-normal text-[#141413] leading-snug truncate group-hover:text-[#9A7B4F] transition-colors">
             {item.title}
           </h3>
-          <span className="xiv-grotesk text-[13.5px] font-semibold text-[#111111] whitespace-nowrap tabular-nums">
+          <span className="text-[12px] sm:text-[13px] font-medium text-[#141413] whitespace-nowrap tabular-nums shrink-0">
             ₹{item.price.toLocaleString('en-IN')}
           </span>
         </div>
@@ -660,142 +740,675 @@ export default function App() {
     );
   };
 
+  const isOverlayHeader =
+    storeView === 'home' && !isScrolledPastHero && heroSlideTheme === 'dark';
+
+  const navDropdownMenus: Record<
+    string,
+    Array<{ label: string; onClick: () => void }>
+  > = {
+    collections: [
+      {
+        label: 'NEW 2026',
+        onClick: () => {
+          setActiveNavKey('collections');
+          scrollToTarget('newThisWeek');
+        },
+      },
+      {
+        label: 'TRENDING LOOKBOOK',
+        onClick: () => {
+          setActiveNavKey('trending');
+          scrollToTarget('trendingEditorial');
+        },
+      },
+      {
+        label: 'ALL EDITIONS',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'all');
+        },
+      },
+      {
+        label: 'BOYS COLLECTION',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'all');
+        },
+      },
+      {
+        label: 'GIRLS COLLECTION',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'all');
+        },
+      },
+      {
+        label: 'T-SHIRTS & TOPS',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'tshirts');
+        },
+      },
+      {
+        label: 'SHORTS & PLAYWEAR',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'shorts');
+        },
+      },
+      {
+        label: 'SPORT BRACERS',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'sportswear');
+        },
+      },
+      {
+        label: 'TROUSERS & CHINOS',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'trousers');
+        },
+      },
+      {
+        label: 'DRESSES & GOWNS',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'dresses');
+        },
+      },
+      {
+        label: 'HOODIES',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'hoodies');
+        },
+      },
+      {
+        label: 'ETHNIC & FESTIVE',
+        onClick: () => {
+          setActiveNavKey('collections');
+          handleSelectEdit('all', 'ethnic');
+        },
+      },
+    ],
+    boys: [
+      {
+        label: 'ALL BOYS',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'all');
+        },
+      },
+      {
+        label: 'T-SHIRTS & POLOS',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'tshirts');
+        },
+      },
+      {
+        label: 'COTTON SHORTS',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'shorts');
+        },
+      },
+      {
+        label: 'TROUSERS & CHINOS',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'trousers');
+        },
+      },
+      {
+        label: 'SWEATSHIRTS',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'hoodies');
+        },
+      },
+      {
+        label: 'SPORTSWEAR',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'sportswear');
+        },
+      },
+      {
+        label: 'KURTA & FESTIVE',
+        onClick: () => {
+          setActiveNavKey('boys');
+          handleSelectEdit('boys', 'ethnic');
+        },
+      },
+    ],
+    girls: [
+      {
+        label: 'ALL GIRLS',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'all');
+        },
+      },
+      {
+        label: 'SHORTS & CULOTTES',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'shorts');
+        },
+      },
+      {
+        label: 'T-SHIRTS & TOPS',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'tshirts');
+        },
+      },
+      {
+        label: 'SPORT BRACERS',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'sportswear');
+        },
+      },
+      {
+        label: 'DRESSES & FROCKS',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'dresses');
+        },
+      },
+      {
+        label: 'TROUSERS & OVERALLS',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'trousers');
+        },
+      },
+      {
+        label: 'SKIRTS & PINAFORES',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'skirts');
+        },
+      },
+      {
+        label: 'ANARKALI & FESTIVE',
+        onClick: () => {
+          setActiveNavKey('girls');
+          handleSelectEdit('girls', 'ethnic');
+        },
+      },
+    ],
+    brand: [
+      {
+        label: 'TRENDING EDITORIAL',
+        onClick: () => {
+          setActiveNavKey('trending');
+          scrollToTarget('trendingEditorial');
+        },
+      },
+      {
+        label: 'LOOKBOOK GALLERY',
+        onClick: () => {
+          setActiveNavKey('trending');
+          scrollToTarget('editorialLookbookGallery');
+        },
+      },
+      {
+        label: 'TIRUPPUR ATELIER',
+        onClick: () => {
+          setActiveNavKey('brand');
+          scrollToTarget('approach');
+        },
+      },
+      {
+        label: 'XAPIC CLUB 15% OFF',
+        onClick: () => setIsClubModalOpen(true),
+      },
+      {
+        label: `DELIVERY PIN (${userLocation.pincode})`,
+        onClick: () => setIsPincodeModalOpen(true),
+      },
+      {
+        label: 'STUDIO ADMIN',
+        onClick: () => handleAccessAdminPortal(),
+      },
+    ],
+  };
+
   return (
-    <div className="bg-[#f5f5f5] text-[#111111] font-sans antialiased selection:bg-[#111111] selection:text-white flex flex-col min-h-screen">
+    <div className="bg-[#FAFAF8] text-[#141413] font-sans antialiased selection:bg-[#141413] selection:text-[#FAFAF8] flex flex-col min-h-screen">
       {/* =====================================================================
-          1. STICKY FROSTED XIV HEADER (Single Row, 82px)
+          1. EXACT ROMONA KEVEŽA HEADER (Transparent Over Hero → Solid #000000 Scrolled)
+             + JET-BLACK VERTICAL DROPDOWN MENUS WITH UPWARD CARET
           ===================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-[#f5f5f5]/88 backdrop-blur-md">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-9 h-[72px] sm:h-[82px] grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-          {/* Left: Staggered Hamburger + Nav Links */}
-          <div className="flex items-center gap-8 min-w-0">
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="Open menu"
-              className="group w-8 h-8 flex flex-col justify-center gap-[5px] py-1 px-0.5 cursor-pointer shrink-0"
-            >
-              <span className="block h-[1.5px] w-[22px] bg-[#111111] transition-all" />
-              <span className="block h-[1.5px] w-[16px] group-hover:w-[22px] bg-[#111111] transition-all" />
-              <span className="block h-[1.5px] w-[11px] group-hover:w-[22px] bg-[#111111] transition-all" />
-            </button>
-
-            <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-7">
-              <button
-                type="button"
-                onClick={() => {
-                  setStoreView('home');
-                  setActiveCategory('all');
-                  setActiveSubcategory('all');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                data-active={storeView === 'home' && activeCategory === 'all'}
-                className="xiv-grotesk xiv-link-underline text-[14px] font-medium text-[#111111] py-1 whitespace-nowrap cursor-pointer"
-              >
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToCatalog()}
-                className="xiv-grotesk xiv-link-underline text-[14px] font-medium text-[#111111] py-1 whitespace-nowrap cursor-pointer"
-              >
-                Collections
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('newThisWeek')}
-                className="xiv-grotesk xiv-link-underline text-[14px] font-medium text-[#111111] py-1 whitespace-nowrap cursor-pointer"
-              >
-                New
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToTarget('launchFilmSection')}
-                className="xiv-grotesk xiv-link-underline text-[14px] font-medium text-[#111111] py-1 whitespace-nowrap cursor-pointer"
-              >
-                Film
-              </button>
-            </nav>
-          </div>
-
-          {/* Center: Geometric XAPIC Logo Mark */}
+      <header
+        onMouseLeave={() => setOpenDropdown(null)}
+        className={`fixed top-0 left-0 right-0 z-40 w-full transition-colors duration-300 ${
+          isOverlayHeader
+            ? 'bg-transparent text-white border-b border-transparent'
+            : 'bg-[#000000] text-white border-b border-white/10 shadow-[0_6px_28px_rgba(0,0,0,0.22)]'
+        }`}
+      >
+        <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 h-15 sm:h-16 md:h-[74px] flex items-center justify-between gap-3 sm:gap-6">
+          {/* Left: Wide-Tracked Luxury Serif Wordmark */}
           <button
             type="button"
             onClick={() => {
+              setOpenDropdown(null);
               setStoreView('home');
+              setActiveNavKey('home');
               setActiveCategory('all');
               setActiveSubcategory('all');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             aria-label="Xapic Kids Store Home"
-            className="inline-flex items-center justify-center gap-2 transition-transform hover:scale-105 cursor-pointer select-none"
+            className={`maison-serif text-[19px] sm:text-[23px] font-normal tracking-[0.34em] sm:tracking-[0.42em] uppercase whitespace-nowrap shrink-0 cursor-pointer text-white transition-opacity hover:opacity-85 ${
+              isOverlayHeader ? 'drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]' : ''
+            }`}
           >
-            <XapicLogoMark />
-            <span className="hidden sm:inline font-black tracking-[-0.04em] text-[18px] text-[#111111]">
-              XAPIC
-            </span>
+            XAPIC
           </button>
 
-          {/* Right: Circular Wishlist + Fused Cart Pill + Circular Account */}
-          <div className="flex items-center justify-end gap-2.5 sm:gap-[18px]">
-            <button
-              type="button"
-              onClick={() => openBagPage('favourites')}
-              aria-label="Favourites"
-              title="Favourites"
-              className="hidden sm:inline-flex w-[42px] h-[42px] rounded-full bg-[#111111] hover:bg-[#2b2b2b] text-white items-center justify-center relative transition-transform hover:-translate-y-px cursor-pointer shrink-0"
+          {/* Right: Delicate Wide-Tracked Uppercase Micro-Nav + Jet-Black Vertical Dropdowns */}
+          <div className="flex items-center gap-5 lg:gap-7">
+            <nav
+              aria-label="Main Navigation"
+              className="hidden lg:flex items-center gap-6 xl:gap-7 text-[10.5px] font-medium tracking-[0.2em] uppercase"
             >
-              <Heart className="w-[17px] h-[17px] stroke-[1.8]" />
-              {wishlist.length > 0 && (
-                <span className="absolute top-[7px] right-[7px] w-[7px] h-[7px] rounded-full bg-[#e63946]" />
-              )}
-            </button>
+              <button
+                type="button"
+                onMouseEnter={() => setOpenDropdown(null)}
+                onClick={() => {
+                  setOpenDropdown(null);
+                  setStoreView('home');
+                  setActiveNavKey('home');
+                  setActiveCategory('all');
+                  setActiveSubcategory('all');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  storeView === 'home' && activeNavKey === 'home'
+                    ? 'text-[#E04F33]'
+                    : 'text-white/95 hover:text-[#E04F33]'
+                } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+              >
+                Home
+              </button>
 
-            <button
-              type="button"
-              onClick={() => openBagPage('bag')}
-              aria-label="Shopping Bag"
-              className="group inline-flex items-center cursor-pointer shrink-0"
-            >
-              <span className="hidden sm:inline-flex h-[42px] px-[22px] rounded-full bg-[#111111] group-hover:bg-[#2b2b2b] text-white xiv-grotesk text-[13px] font-medium items-center transition-colors">
-                Cart
-              </span>
-              <span className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-full bg-white border-[4px] border-[#111111] text-[#111111] inline-flex items-center justify-center sm:-ml-1.5 relative transition-transform group-hover:scale-[1.04]">
-                <ShoppingBag className="w-[16px] h-[16px] stroke-[2]" />
-                {cartItemCount > 0 && (
-                  <span className="absolute -top-[6px] -right-[6px] min-w-[18px] h-[18px] px-1 rounded-full bg-[#000e8a] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
-                    {cartItemCount}
+              {/* Dropdown Trigger: Collections */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown('collections')}
+                onMouseLeave={() => setOpenDropdown((cur) => (cur === 'collections' ? null : cur))}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openDropdown === 'collections'}
+                  onClick={() => {
+                    setActiveNavKey('collections');
+                    setOpenDropdown((cur) => (cur === 'collections' ? null : 'collections'));
+                  }}
+                  className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    (storeView === 'home' && activeNavKey === 'collections') ||
+                    openDropdown === 'collections'
+                      ? 'text-[#E04F33]'
+                      : 'text-white/95 hover:text-[#E04F33]'
+                  } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+                >
+                  Collections
+                </button>
+
+                {openDropdown === 'collections' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50">
+                    <div className="relative w-[208px] bg-[#000000] py-3.5 shadow-[0_22px_50px_rgba(0,0,0,0.5)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-[7px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[7px] border-b-[#000000]"
+                      />
+                      {navDropdownMenus.collections.map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            setOpenDropdown(null);
+                            item.onClick();
+                          }}
+                          className="block w-full text-center px-4 py-2.5 text-[10px] font-medium tracking-[0.2em] uppercase text-white/95 hover:text-[#E04F33] transition-colors cursor-pointer"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Dropdown Trigger: Boys */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown('boys')}
+                onMouseLeave={() => setOpenDropdown((cur) => (cur === 'boys' ? null : cur))}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openDropdown === 'boys'}
+                  onClick={() => {
+                    setActiveNavKey('boys');
+                    handleSelectEdit('boys');
+                    setOpenDropdown(null);
+                  }}
+                  className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    (storeView === 'home' && activeNavKey === 'boys') ||
+                    openDropdown === 'boys'
+                      ? 'text-[#E04F33]'
+                      : 'text-white/95 hover:text-[#E04F33]'
+                  } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+                >
+                  Boys
+                </button>
+
+                {openDropdown === 'boys' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50">
+                    <div className="relative w-[198px] bg-[#000000] py-3.5 shadow-[0_22px_50px_rgba(0,0,0,0.5)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-[7px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[7px] border-b-[#000000]"
+                      />
+                      {navDropdownMenus.boys.map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            setOpenDropdown(null);
+                            item.onClick();
+                          }}
+                          className="block w-full text-center px-4 py-2.5 text-[10px] font-medium tracking-[0.2em] uppercase text-white/95 hover:text-[#E04F33] transition-colors cursor-pointer"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Dropdown Trigger: Girls */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown('girls')}
+                onMouseLeave={() => setOpenDropdown((cur) => (cur === 'girls' ? null : cur))}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openDropdown === 'girls'}
+                  onClick={() => {
+                    setActiveNavKey('girls');
+                    handleSelectEdit('girls');
+                    setOpenDropdown(null);
+                  }}
+                  className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    (storeView === 'home' && activeNavKey === 'girls') ||
+                    openDropdown === 'girls'
+                      ? 'text-[#E04F33]'
+                      : 'text-white/95 hover:text-[#E04F33]'
+                  } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+                >
+                  Girls
+                </button>
+
+                {openDropdown === 'girls' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50">
+                    <div className="relative w-[206px] bg-[#000000] py-3.5 shadow-[0_22px_50px_rgba(0,0,0,0.5)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-[7px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[7px] border-b-[#000000]"
+                      />
+                      {navDropdownMenus.girls.map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            setOpenDropdown(null);
+                            item.onClick();
+                          }}
+                          className="block w-full text-center px-4 py-2.5 text-[10px] font-medium tracking-[0.2em] uppercase text-white/95 hover:text-[#E04F33] transition-colors cursor-pointer"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onMouseEnter={() => setOpenDropdown(null)}
+                onClick={() => {
+                  setOpenDropdown(null);
+                  setActiveNavKey('trending');
+                  scrollToTarget('trendingEditorial');
+                }}
+                className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  storeView === 'home' && activeNavKey === 'trending'
+                    ? 'text-[#E04F33]'
+                    : 'text-white/95 hover:text-[#E04F33]'
+                } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+              >
+                Trending
+              </button>
+
+              {/* Dropdown Trigger: The Brand */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown('brand')}
+                onMouseLeave={() => setOpenDropdown((cur) => (cur === 'brand' ? null : cur))}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openDropdown === 'brand'}
+                  onClick={() => {
+                    setActiveNavKey('brand');
+                    scrollToTarget('approach');
+                    setOpenDropdown(null);
+                  }}
+                  className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    (storeView === 'home' && activeNavKey === 'brand') ||
+                    openDropdown === 'brand'
+                      ? 'text-[#E04F33]'
+                      : 'text-white/95 hover:text-[#E04F33]'
+                  } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+                >
+                  The Brand
+                </button>
+
+                {openDropdown === 'brand' && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50">
+                    <div className="relative w-[206px] bg-[#000000] py-3.5 shadow-[0_22px_50px_rgba(0,0,0,0.5)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-[7px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-b-[7px] border-b-[#000000]"
+                      />
+                      {navDropdownMenus.brand.map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            setOpenDropdown(null);
+                            item.onClick();
+                          }}
+                          className="block w-full text-center px-4 py-2.5 text-[10px] font-medium tracking-[0.2em] uppercase text-white/95 hover:text-[#E04F33] transition-colors cursor-pointer"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onMouseEnter={() => setOpenDropdown(null)}
+                onClick={() => {
+                  setOpenDropdown(null);
+                  setIsClubModalOpen(true);
+                }}
+                className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer text-white/95 hover:text-[#E04F33] ${
+                  isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''
+                }`}
+              >
+                Club
+              </button>
+
+              <button
+                type="button"
+                onMouseEnter={() => setOpenDropdown(null)}
+                onClick={() => {
+                  setOpenDropdown(null);
+                  openBagPage('bag');
+                }}
+                aria-label="Shopping Bag"
+                className={`py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                  storeView === 'bag' || storeView === 'checkout'
+                    ? 'text-[#E04F33]'
+                    : 'text-white/95 hover:text-[#E04F33]'
+                } ${isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''}`}
+              >
+                Bag ({cartItemCount})
+              </button>
+            </nav>
+
+            {/* Compact Client Icons & Menu Drawer Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openBagPage('favourites')}
+                aria-label="Favourites"
+                title="Favourites"
+                className={`hidden sm:inline-flex items-center justify-center w-9 h-9 transition-colors relative cursor-pointer text-white/95 hover:text-[#E04F33] ${
+                  isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''
+                }`}
+              >
+                <Heart className="w-[16px] h-[16px] stroke-[1.5]" />
+                {wishlist.length > 0 && (
+                  <span className="absolute top-1 right-0.5 text-[9.5px] font-semibold text-[#E04F33] tabular-nums">
+                    {wishlist.length}
                   </span>
                 )}
-              </span>
-            </button>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (currentUser?.isLoggedIn) {
-                  handleLogout();
-                } else {
-                  setAuthInitialAdminHint(false);
-                  setIsAuthModalOpen(true);
+              <button
+                type="button"
+                onClick={() => {
+                  if (currentUser?.isLoggedIn) {
+                    handleLogout();
+                  } else {
+                    setAuthInitialAdminHint(false);
+                    setIsAuthModalOpen(true);
+                  }
+                }}
+                aria-label={currentUser?.isLoggedIn ? 'Sign out' : 'Account'}
+                title={
+                  currentUser?.isLoggedIn
+                    ? `Signed in as @${currentUser.username} (Click to sign out)`
+                    : 'Account / Sign In'
                 }
-              }}
-              aria-label={currentUser?.isLoggedIn ? 'Sign out' : 'Account'}
-              title={
-                currentUser?.isLoggedIn
-                  ? `Signed in as @${currentUser.username} (Click to sign out)`
-                  : 'Account / Sign In'
-              }
-              className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-full bg-[#111111] hover:bg-[#2b2b2b] text-white inline-flex items-center justify-center transition-transform hover:-translate-y-px cursor-pointer shrink-0"
-            >
-              <User className="w-[17px] h-[17px] stroke-[1.8]" />
-            </button>
+                className={`hidden sm:inline-flex items-center justify-center w-9 h-9 transition-colors cursor-pointer text-white/95 hover:text-[#E04F33] ${
+                  isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''
+                }`}
+              >
+                <User className="w-[16px] h-[16px] stroke-[1.5]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openBagPage('bag')}
+                aria-label="Shopping Bag"
+                className={`lg:hidden inline-flex items-center gap-1.5 px-2.5 h-9 text-[11px] font-medium tracking-[0.14em] uppercase transition-colors cursor-pointer tabular-nums text-white ${
+                  isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''
+                }`}
+              >
+                <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
+                <span>({cartItemCount})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label="Open menu"
+                className={`w-9 h-9 inline-flex items-center justify-center transition-colors cursor-pointer text-white/95 hover:text-[#E04F33] ${
+                  isOverlayHeader ? 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : ''
+                }`}
+              >
+                <Menu className="w-[18px] h-[18px] stroke-[1.5]" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
       {/* =====================================================================
-          1B. LEFT-SLIDING XIV NAVIGATION DRAWER
+          1A. FIXED RIGHT-EDGE VERTICAL 3-DOT CHAPTER NAVIGATOR
+              (Exact Romona Keveža Style: White Over Hero/Dark → Black Over White)
+          ===================================================================== */}
+      {storeView === 'home' && (
+        <nav
+          aria-label="Page sections"
+          className="hidden md:flex fixed right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3.5"
+        >
+          {(
+            [
+              {
+                index: 0 as const,
+                label: 'Campaign Hero',
+                action: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+              },
+              {
+                index: 1 as const,
+                label: 'Trending & Lookbook Gallery',
+                action: () => scrollToTarget('trendingEditorial'),
+              },
+              {
+                index: 2 as const,
+                label: 'Xapic Collections',
+                action: () => scrollToTarget('newThisWeek'),
+              },
+            ]
+          ).map((dot) => {
+            const isActive = activeChapter === dot.index;
+            return (
+              <button
+                key={dot.label}
+                type="button"
+                onClick={dot.action}
+                aria-label={`Jump to ${dot.label}`}
+                title={dot.label}
+                className="w-6 h-6 flex items-center justify-center cursor-pointer group"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-300 ${
+                    isActive
+                      ? useLightDots
+                        ? 'w-[10px] h-[10px] border-[1.75px] border-white bg-transparent shadow-[0_0_8px_rgba(0,0,0,0.4)]'
+                        : 'w-[10px] h-[10px] border-[1.75px] border-[#141413] bg-transparent'
+                      : useLightDots
+                        ? 'w-[6.5px] h-[6.5px] bg-white/85 group-hover:bg-white shadow-[0_0_6px_rgba(0,0,0,0.35)]'
+                        : 'w-[6.5px] h-[6.5px] bg-[#141413]/85 group-hover:bg-[#141413]'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* =====================================================================
+          1B. LEFT-SLIDING COUTURE NAVIGATION DRAWER
           ===================================================================== */}
       <div
         className={`fixed inset-0 z-50 transition-opacity duration-200 ${
@@ -808,12 +1421,12 @@ export default function App() {
         />
         <aside
           aria-label="Site navigation"
-          className={`fixed top-0 left-0 bottom-0 w-[310px] max-w-[85vw] bg-[#f5f5f5] border-r border-[#dcdcdc] px-7 py-7 flex flex-col justify-between transform transition-transform duration-260 ease-out ${
+          className={`fixed top-0 left-0 bottom-0 w-[330px] max-w-[86vw] bg-[#FAFAF8] border-r border-[#E6E3DC] px-7 py-7 flex flex-col justify-between overflow-y-auto transform transition-transform duration-300 ease-out ${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <div>
-            <div className="flex items-center justify-between mb-9">
+            <div className="flex items-center justify-between pb-6 mb-7 border-b border-[#E6E3DC]">
               <button
                 type="button"
                 onClick={() => {
@@ -821,27 +1434,33 @@ export default function App() {
                   setStoreView('home');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 font-black tracking-[-0.04em] text-[18px] cursor-pointer"
+                className="maison-serif text-2xl font-medium tracking-[0.2em] text-[#141413] cursor-pointer"
               >
-                <XapicLogoMark />
-                <span>XAPIC</span>
+                XAPIC
               </button>
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="w-9 h-9 border border-[#dcdcdc] hover:border-[#111111] flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 border border-[#E6E3DC] hover:border-[#141413] flex items-center justify-center cursor-pointer transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 stroke-[1.5]" />
               </button>
             </div>
 
-            <nav className="flex flex-col gap-4">
+            <nav className="flex flex-col">
               {[
-                { label: 'Home', action: () => { setStoreView('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+                {
+                  label: 'Home',
+                  action: () => {
+                    setStoreView('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  },
+                },
+                { label: 'Trending & Lookbook', action: () => scrollToTarget('trendingEditorial') },
                 { label: 'Collections', action: () => scrollToCatalog() },
                 { label: 'New Arrivals', action: () => scrollToTarget('newThisWeek') },
-                { label: 'Launch Film', action: () => scrollToTarget('launchFilmSection') },
+                { label: 'The Atelier', action: () => scrollToTarget('approach') },
                 { label: 'Shopping Bag', action: () => openBagPage('bag') },
                 { label: 'Favourites', action: () => openBagPage('favourites') },
               ].map((link) => (
@@ -852,54 +1471,69 @@ export default function App() {
                     setIsMobileMenuOpen(false);
                     link.action();
                   }}
-                  className="xiv-grotesk text-[20px] font-semibold tracking-[-0.02em] text-[#111111] flex items-center justify-between pb-3 border-b border-[#dcdcdc] hover:text-[#000e8a] transition-colors cursor-pointer"
+                  className="maison-serif text-2xl font-normal text-[#141413] flex items-center justify-between py-3 border-b border-[#E6E3DC] hover:text-[#9A7B4F] transition-colors cursor-pointer"
                 >
                   <span>{link.label}</span>
-                  <span>→</span>
+                  <ChevronRight className="w-4 h-4 text-[#9A7B4F] stroke-[1.5]" />
                 </button>
               ))}
             </nav>
 
-            <div className="mt-7 flex flex-col gap-2.5 text-[13px] tracking-[0.06em] uppercase text-[#5e5e5e]">
+            <div className="mt-7 flex flex-col gap-3 text-xs tracking-[0.06em] text-[#66635C]">
               <button
                 type="button"
-                onClick={() => { setIsMobileMenuOpen(false); handleSelectEdit('boys'); }}
-                className="text-left hover:text-[#111111] cursor-pointer"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleSelectEdit('boys');
+                }}
+                className="text-left hover:text-[#141413] transition-colors cursor-pointer"
               >
-                Boys
+                Boys Edition
               </button>
               <button
                 type="button"
-                onClick={() => { setIsMobileMenuOpen(false); handleSelectEdit('girls'); }}
-                className="text-left hover:text-[#111111] cursor-pointer"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleSelectEdit('girls');
+                }}
+                className="text-left hover:text-[#141413] transition-colors cursor-pointer"
               >
-                Girls
+                Girls Edition
               </button>
               <button
                 type="button"
-                onClick={() => { setIsMobileMenuOpen(false); setIsClubModalOpen(true); }}
-                className="text-left hover:text-[#111111] cursor-pointer"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsClubModalOpen(true);
+                }}
+                className="text-left hover:text-[#141413] transition-colors cursor-pointer"
               >
-                XAPIC Club {isClubMember ? '(Active)' : '(15% Off)'}
+                XAPIC Club Privilege {isClubMember ? '(Active)' : '(15% Off)'}
               </button>
               <button
                 type="button"
-                onClick={() => { setIsMobileMenuOpen(false); setIsPincodeModalOpen(true); }}
-                className="text-left hover:text-[#111111] cursor-pointer"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsPincodeModalOpen(true);
+                }}
+                className="text-left hover:text-[#141413] transition-colors cursor-pointer tabular-nums"
               >
                 Delivery PIN ({userLocation.pincode})
               </button>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-[#dcdcdc] space-y-2.5">
+          <div className="pt-6 mt-8 border-t border-[#E6E3DC] space-y-2.5">
             {currentUser?.isLoggedIn ? (
               <div className="flex items-center justify-between text-xs pb-1">
-                <span className="font-semibold">@{currentUser.username}</span>
+                <span className="font-medium text-[#141413]">@{currentUser.username}</span>
                 <button
                   type="button"
-                  onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
-                  className="underline text-[#000e8a] cursor-pointer"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="underline text-[#9A7B4F] hover:text-[#141413] cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -912,15 +1546,18 @@ export default function App() {
                   setAuthInitialAdminHint(false);
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full h-[42px] border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white xiv-grotesk text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                className="w-full h-[42px] border border-[#141413] text-[#141413] hover:bg-[#141413] hover:text-[#FAFAF8] text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer"
               >
                 Account / Sign In
               </button>
             )}
             <button
               type="button"
-              onClick={() => { setIsMobileMenuOpen(false); handleAccessAdminPortal(); }}
-              className="w-full h-[42px] bg-[#111111] hover:bg-[#000e8a] text-white xiv-grotesk text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                handleAccessAdminPortal();
+              }}
+              className="w-full h-[42px] bg-[#141413] hover:bg-[#2C2B28] text-[#FAFAF8] text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer"
             >
               Studio Admin
             </button>
@@ -932,6 +1569,7 @@ export default function App() {
           2. MAIN STOREFRONT OR BAG / CHECKOUT VIEWS
           ===================================================================== */}
       {storeView === 'bag' || storeView === 'checkout' ? (
+        <div className="pt-16 md:pt-[76px] flex-1 flex flex-col">
         <XapicBagCheckoutPage
           mode={storeView}
           initialBagTab={bagInitialTab}
@@ -972,9 +1610,10 @@ export default function App() {
           onDownloadInvoice={downloadMockInvoice}
           onOpenProduct={openQuickView}
         />
+        </div>
       ) : (
         <main className="flex-1 w-full">
-          {/* Top Utility + NEW COLLECTION Asymmetric Hero */}
+          {/* Full-Bleed Romona Keveža-Style Campaign Hero + Editorial Search Bar */}
           <XapicOffersBanners
             products={activeProducts}
             searchQuery={searchQuery}
@@ -987,154 +1626,210 @@ export default function App() {
             onSelectSubcategory={(sub) => setActiveSubcategory(sub)}
             onOpenProductModal={openQuickView}
             onGoToShop={scrollToCatalog}
+            onSlideThemeChange={setHeroSlideTheme}
           />
 
-          {/* NEW THIS WEEK (N) 4-Column Carousel */}
-          <section id="newThisWeek" className="max-w-[1200px] mx-auto px-5 sm:px-9 py-10 pb-16">
-            <div className="flex items-end justify-between mb-6 gap-4">
-              <h2 className="xiv-display-lg">
-                NEW
-                <br />
-                THIS WEEK
-                <span className="xiv-count-sup">({activeProducts.length})</span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  resetAllFilters();
-                  setIsExpandedGrid(true);
-                  scrollToCatalog();
-                }}
-                className="xiv-grotesk text-[13px] text-[#5e5e5e] hover:text-[#111111] border-b border-transparent hover:border-[#111111] pb-0.5 transition-colors cursor-pointer shrink-0"
-              >
-                See All
-              </button>
-            </div>
+          {/* ROMONA KEVEŽA-STYLE PURE WHITE "TRENDING" EDITORIAL + 21 LOCAL LOOKBOOK IMAGES */}
+          <XapicTrendingEditorial
+            onShopMatchingStyle={(cat, sub) => {
+              setActiveNavKey(cat === 'all' ? 'collections' : cat);
+              handleSelectEdit(cat, sub);
+            }}
+          />
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {weekSlice.map((item) => renderXivProductCard(item))}
-            </div>
+          {/* MOODY BLURRED YEAR END SALE OFFER BANNER (Transformed Denim 2026 Kids Models) */}
+          <XapicYearEndOfferBanner
+            isCouponApplied={couponCode === 'DWL40'}
+            onClaimOffer={() => {
+              if (couponCode !== 'DWL40') {
+                applyCoupon('DWL40');
+              }
+              resetAllFilters();
+              scrollToCatalog();
+            }}
+          />
 
-            {activeProducts.length > 4 && (
-              <div className="flex justify-center gap-2.5 mt-7">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setWeekOffset(
-                      (prev) => (prev - 1 + activeProducts.length) % activeProducts.length
-                    )
-                  }
-                  aria-label="Previous week items"
-                  className="w-[38px] h-[38px] border border-[#c8c8c8] hover:border-[#111111] hover:bg-[#111111] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4 stroke-[1.8]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWeekOffset((prev) => (prev + 1) % activeProducts.length)}
-                  aria-label="Next week items"
-                  className="w-[38px] h-[38px] border border-[#c8c8c8] hover:border-[#111111] hover:bg-[#111111] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4 stroke-[1.8]" />
-                </button>
+          {/* NEW THIS WEEK — Seasonal Preview Carousel */}
+          <section
+            id="newThisWeek"
+            className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-14 sm:py-24 border-b border-[#E6E3DC]"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-4">
+              <div>
+                <p className="text-[11px] sm:text-xs font-medium tracking-[0.14em] text-[#9A7B4F] mb-2">
+                  Seasonal Preview
+                  <span aria-hidden="true" className="mx-2 text-[#C8C3B8]">
+                    ·
+                  </span>
+                  <span className="tabular-nums">{activeProducts.length} Silhouettes</span>
+                </p>
+                <h2 className="xiv-display-lg">New This Week</h2>
               </div>
-            )}
+
+              <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetAllFilters();
+                    setIsExpandedGrid(true);
+                    scrollToCatalog();
+                  }}
+                  className="text-xs font-medium tracking-[0.06em] text-[#141413] hover:text-[#9A7B4F] border-b border-[#141413]/40 hover:border-[#9A7B4F] pb-0.5 transition-colors cursor-pointer shrink-0"
+                >
+                  View Complete Catalog
+                </button>
+
+                {activeProducts.length > 4 && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setWeekOffset(
+                          (prev) => (prev - 1 + activeProducts.length) % activeProducts.length
+                        )
+                      }
+                      aria-label="Previous week items"
+                      className="w-10 h-10 sm:w-9 sm:h-9 border border-[#E6E3DC] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAFAF8] inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 stroke-[1.6]" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setWeekOffset((prev) => (prev + 1) % activeProducts.length)
+                      }
+                      aria-label="Next week items"
+                      className="w-10 h-10 sm:w-9 sm:h-9 border border-[#E6E3DC] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAFAF8] inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4 stroke-[1.6]" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 gap-y-8 sm:gap-7">
+              {weekSlice.map((item) => renderCoutureProductCard(item))}
+            </div>
           </section>
 
-          {/* XAPIC COLLECTIONS 2026 */}
-          <section id="catalogSection" className="max-w-[1200px] mx-auto px-5 sm:px-9 py-10 pb-20">
-            <h2 className="xiv-display-lg">
-              XAPIC
-              <br />
-              COLLECTIONS
-              <br />
-              2026
-            </h2>
+          {/* XAPIC COLLECTIONS 2026 — Signature Couture Lookbook Grid */}
+          <section
+            id="catalogSection"
+            className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-14 sm:py-28"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 pb-8 sm:pb-10 border-b border-[#E6E3DC]">
+              <div className="max-w-2xl">
+                <p className="text-[11px] sm:text-xs font-medium tracking-[0.14em] text-[#9A7B4F] mb-2.5 sm:mb-3">
+                  The Collections
+                  <span aria-hidden="true" className="mx-2 text-[#C8C3B8]">
+                    ·
+                  </span>
+                  Tiruppur Atelier 2026
+                </p>
+                <h2 className="xiv-display-lg">Xapic Collections 2026</h2>
+              </div>
 
-            {/* Toolbar matching XIV */}
-            <div className="flex items-end justify-between border-b border-[#dcdcdc] pb-3 mt-6 mb-7 gap-4 flex-wrap">
-              <div className="flex items-center gap-6">
+              <p className="text-[13px] sm:text-sm text-[#66635C] max-w-md leading-relaxed">
+                Tailored from pure 220 GSM combed cotton. Filter by edition, size, silhouette, or
+                shade to inspect full garment details.
+              </p>
+            </div>
+
+            {/* Editorial Filter & Sort Toolbar */}
+            <div className="py-5 sm:py-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between border-b border-[#E6E3DC] gap-4">
+              {/* Segmented Collection Edition Tabs */}
+              <div
+                role="tablist"
+                aria-label="Filter by collection"
+                className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 bg-[#F3F2EE] p-1"
+              >
                 {(['all', 'boys', 'girls'] as const).map((cat) => {
                   const isActive = activeCategory === cat;
                   return (
                     <button
                       key={cat}
+                      role="tab"
+                      aria-selected={isActive}
                       type="button"
                       onClick={() => {
                         setActiveCategory(cat);
                         setActiveSubcategory('all');
                       }}
-                      className={`xiv-grotesk text-[13px] py-1 transition-colors cursor-pointer ${
+                      className={`px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-medium tracking-[0.04em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         isActive
-                          ? 'text-[#111111] font-bold'
-                          : 'text-[#8a8a8a] font-medium hover:text-[#111111]'
+                          ? 'bg-[#FFFFFF] text-[#141413] shadow-xs'
+                          : 'text-[#66635C] hover:text-[#141413]'
                       }`}
                     >
-                      {cat === 'all' ? '(ALL)' : cat === 'boys' ? 'Boys' : 'Girls'}
+                      {cat === 'all' ? 'All Editions' : cat === 'boys' ? 'Boys' : 'Girls'}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="flex items-start gap-8 sm:gap-12 text-[12px]">
-                <div className="flex flex-col items-start gap-1">
+              {/* Filter Toggle & Sort Selectors */}
+              <div className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setIsFiltersOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-2 font-medium text-[#141413] hover:text-[#9A7B4F] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.6]" />
+                  <span>{isFiltersOpen ? 'Hide Filters' : 'Refine Filters'}</span>
+                </button>
+
+                {hasActiveFilters && (
                   <button
                     type="button"
-                    onClick={() => setIsFiltersOpen((prev) => !prev)}
-                    className="xiv-grotesk font-semibold text-[#111111] hover:text-[#000e8a] transition-colors cursor-pointer"
+                    onClick={resetAllFilters}
+                    className="text-[#9A7B4F] hover:text-[#141413] underline transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    Filters({isFiltersOpen ? '−' : '+'})
+                    Reset all
                   </button>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={resetAllFilters}
-                      className="text-[11px] text-[#000e8a] underline cursor-pointer"
-                    >
-                      Reset all
-                    </button>
-                  )}
-                </div>
+                )}
 
-                <div className="flex flex-col items-start gap-1">
-                  <span className="xiv-grotesk font-semibold text-[#111111]">Sorts(−)</span>
+                <div className="flex items-center gap-3 text-xs border-l-0 pl-0 sm:border-l sm:border-[#E6E3DC] sm:pl-5">
+                  <span className="text-[#66635C]">Sort</span>
                   <button
                     type="button"
                     onClick={() =>
                       setCurrentSort(currentSort === 'price-asc' ? 'featured' : 'price-asc')
                     }
-                    className={`text-[11.5px] transition-colors cursor-pointer ${
+                    className={`py-0.5 border-b transition-colors cursor-pointer whitespace-nowrap ${
                       currentSort === 'price-asc'
-                        ? 'text-[#111111] font-semibold'
-                        : 'text-[#8a8a8a] hover:text-[#111111]'
+                        ? 'border-[#9A7B4F] text-[#141413] font-medium'
+                        : 'border-transparent text-[#66635C] hover:text-[#141413]'
                     }`}
                   >
-                    Less to more
+                    Price: Low–High
                   </button>
                   <button
                     type="button"
                     onClick={() =>
                       setCurrentSort(currentSort === 'price-desc' ? 'featured' : 'price-desc')
                     }
-                    className={`text-[11.5px] transition-colors cursor-pointer ${
+                    className={`py-0.5 border-b transition-colors cursor-pointer whitespace-nowrap ${
                       currentSort === 'price-desc'
-                        ? 'text-[#111111] font-semibold'
-                        : 'text-[#8a8a8a] hover:text-[#111111]'
+                        ? 'border-[#9A7B4F] text-[#141413] font-medium'
+                        : 'border-transparent text-[#66635C] hover:text-[#141413]'
                     }`}
                   >
-                    More to Less
+                    Price: High–Low
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Expandable XIV Filter Matrix */}
+            {/* Expandable Atelier Filter Matrix */}
             {isFiltersOpen && (
-              <div className="mb-8 pb-7 border-b border-dashed border-[#c8c8c8] grid grid-cols-1 md:grid-cols-3 gap-7">
+              <div className="py-6 sm:py-7 border-b border-[#E6E3DC] grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 bg-[#F3F2EE]/45 px-4 sm:px-7">
                 {/* Size Grid */}
                 <div>
-                  <p className="xiv-grotesk text-[13px] font-bold text-[#111111] mb-3">Size</p>
-                  <div className="grid grid-cols-5 gap-1.5">
+                  <p className="text-xs font-medium tracking-[0.08em] text-[#141413] mb-3">
+                    Size
+                  </p>
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                     {['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y'].map((sz) => {
                       const isActive = activeSize === sz;
                       return (
@@ -1142,10 +1837,10 @@ export default function App() {
                           key={sz}
                           type="button"
                           onClick={() => setActiveSize(isActive ? '' : sz)}
-                          className={`h-[34px] border text-[11px] font-medium transition-colors cursor-pointer tabular-nums ${
+                          className={`h-10 sm:h-9 border text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                             isActive
-                              ? 'border-[#111111] bg-[#111111] text-white'
-                              : 'border-[#bdbdbd] text-[#111111] hover:border-[#111111]'
+                              ? 'border-[#141413] bg-[#141413] text-[#FAFAF8]'
+                              : 'border-[#D8D4CA] bg-white text-[#141413] hover:border-[#141413]'
                           }`}
                         >
                           {formatSize(sz)}
@@ -1155,10 +1850,10 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Subcategory Checklist */}
+                {/* Subcategory Selector */}
                 <div>
-                  <p className="xiv-grotesk text-[13px] font-bold text-[#111111] mb-3">
-                    Category
+                  <p className="text-xs font-medium tracking-[0.08em] text-[#141413] mb-3">
+                    Silhouette
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {SUBCATEGORIES_BY_GENDER[activeCategory].map((sub) => {
@@ -1174,14 +1869,18 @@ export default function App() {
                           key={sub.id}
                           type="button"
                           onClick={() => setActiveSubcategory(isActive ? 'all' : sub.id)}
-                          className={`px-3 h-[28px] border text-[10.5px] uppercase tracking-[0.04em] font-medium transition-colors cursor-pointer ${
+                          className={`px-3 h-8 border text-xs font-medium transition-colors cursor-pointer ${
                             isActive
-                              ? 'border-[#111111] bg-[#111111] text-white'
-                              : 'border-[#c8c8c8] text-[#5e5e5e] hover:border-[#111111] hover:text-[#111111]'
+                              ? 'border-[#141413] bg-[#141413] text-[#FAFAF8]'
+                              : 'border-[#D8D4CA] bg-white text-[#4A4741] hover:border-[#141413] hover:text-[#141413]'
                           }`}
                         >
                           {sub.shortLabel || sub.label}{' '}
-                          <span className={isActive ? 'text-[#b4beff]' : 'text-[#000e8a]'}>
+                          <span
+                            className={`tabular-nums ${
+                              isActive ? 'text-[#C5B08B]' : 'text-[#9A7B4F]'
+                            }`}
+                          >
                             ({subCount})
                           </span>
                         </button>
@@ -1190,10 +1889,12 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Color Chips */}
+                {/* Color Swatches */}
                 <div>
-                  <p className="xiv-grotesk text-[13px] font-bold text-[#111111] mb-3">Colors</p>
-                  <div className="flex flex-wrap gap-2">
+                  <p className="text-xs font-medium tracking-[0.08em] text-[#141413] mb-3">
+                    Shade Palette
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
                     {availableColors.map(([name, hex]) => {
                       const isActive = activeColor === name;
                       return (
@@ -1203,8 +1904,8 @@ export default function App() {
                           title={name}
                           aria-label={`Filter color ${name}`}
                           onClick={() => setActiveColor(isActive ? '' : name)}
-                          className={`w-[26px] h-[26px] border border-[#c6c6c6] cursor-pointer ${
-                            isActive ? 'outline-2 outline-[#111111] outline-offset-2' : ''
+                          className={`w-7 h-7 rounded-full border border-[#CFCAC0] cursor-pointer transition-transform hover:scale-105 ${
+                            isActive ? 'ring-2 ring-[#141413] ring-offset-2' : ''
                           }`}
                           style={{ backgroundColor: hex }}
                         />
@@ -1215,41 +1916,45 @@ export default function App() {
               </div>
             )}
 
-            {/* 3-Column Product Grid */}
+            {/* 3-Column Couture Lookbook Grid */}
             {filteredProducts.length === 0 ? (
-              <div className="py-16 text-center border border-[#dcdcdc] bg-white px-6">
-                <p className="xiv-grotesk text-xs uppercase tracking-[0.14em] text-[#000e8a] font-semibold mb-2">
-                  No matching pieces
+              <div className="py-20 text-center border-b border-[#E6E3DC]">
+                <p className="maison-serif text-3xl text-[#141413] mb-2">
+                  No matching silhouettes found
                 </p>
-                <p className="text-sm text-[#5e5e5e] mb-6">
-                  Clear your active filters to browse the full Xapic collection.
+                <p className="text-sm text-[#66635C] mb-7">
+                  Clear your active filters to explore the complete Xapic seasonal collection.
                 </p>
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-7 h-[44px] bg-[#111111] text-white xiv-grotesk text-xs font-semibold uppercase tracking-[0.08em] cursor-pointer hover:bg-[#000e8a] transition-colors"
+                  className="px-7 py-3 bg-[#141413] text-[#FAFAF8] text-xs font-medium tracking-[0.06em] cursor-pointer hover:bg-[#2C2B28] transition-colors"
                 >
-                  Reset filters
+                  Reset Filters
                 </button>
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7">
-                  {visibleCollections.map((item) => renderXivProductCard(item))}
+                <div className="pt-8 sm:pt-12 grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 sm:gap-x-8 gap-y-8 sm:gap-y-14">
+                  {visibleCollections.map((item) => renderCoutureProductCard(item))}
                 </div>
 
                 {!hasActiveFilters && filteredProducts.length > 6 && (
-                  <div className="flex justify-center mt-8">
+                  <div className="flex justify-center mt-14">
                     <button
                       type="button"
                       onClick={() => setIsExpandedGrid((prev) => !prev)}
-                      className="inline-flex flex-col items-center gap-0.5 xiv-grotesk text-[13px] text-[#5e5e5e] hover:text-[#111111] py-2 px-5 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2.5 px-8 py-3.5 border border-[#141413] text-[#141413] hover:bg-[#141413] hover:text-[#FAFAF8] text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer"
                     >
-                      <span>{isExpandedGrid ? 'Less' : 'More'}</span>
+                      <span>
+                        {isExpandedGrid
+                          ? 'Show Fewer Silhouettes'
+                          : `View All ${filteredProducts.length} Silhouettes`}
+                      </span>
                       {isExpandedGrid ? (
-                        <ChevronUp className="w-4 h-4 stroke-[1.8]" />
+                        <ChevronUp className="w-4 h-4 stroke-[1.6]" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 stroke-[1.8]" />
+                        <ChevronDown className="w-4 h-4 stroke-[1.6]" />
                       )}
                     </button>
                   </div>
@@ -1258,130 +1963,91 @@ export default function App() {
             )}
           </section>
 
-          {/* Infinite-Zoom Launch Film + OUR APPROACH 4-Photo Editorial Gallery */}
+          {/* 2x2 MINIMALIST FABRIC HIGHLIGHT SPOTLIGHT (Below Product Listing) */}
+          <XapicFabricHighlight
+            onInspectProduct={() => {
+              const featured =
+                activeProducts.find((p) => p.id === 'g-ts-orange') ||
+                products.find((p) => p.id === 'g-ts-orange') ||
+                activeProducts[0];
+              if (featured) {
+                openQuickView(featured);
+              }
+            }}
+          />
+
+          {/* Tiruppur Atelier Monograph */}
           <XapicAtelierLookbook
             onOpenClubModal={() => setIsClubModalOpen(true)}
             onExploreCollection={scrollToCatalog}
             onSelectCategory={handleSelectEdit}
             isClubMember={isClubMember}
           />
+
+          {/* =====================================================================
+              PRE-FOOTER HIGH-RESOLUTION XAPIC EDITORIAL COLLAGE BANNER
+              ===================================================================== */}
+          <section
+            aria-label="XAPIC 2026 Spring Summer Collection Banner"
+            className="w-full bg-[#FFFFFF] border-t border-[#ECEAE4] overflow-hidden"
+          >
+            <div className="relative w-full aspect-[3/4] sm:aspect-[4/5] md:aspect-auto md:max-w-[1680px] mx-auto bg-[#FFFFFF] overflow-hidden">
+              <img
+                src={xapicFooterCollageImg}
+                alt="XAPIC 2026 Spring Summer Editorial Collage"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="w-full h-full md:h-auto object-cover object-center md:object-contain block select-none"
+              />
+
+              {/* Centered XAPIC Brand Lockup & Interactive Shop Now CTA */}
+              <div className="absolute left-1/2 top-[50.5%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center text-center px-3">
+                <h2 className="font-sans font-bold tracking-[0.16em] uppercase text-[#0B0B0A] text-[26px] sm:text-[32px] md:text-[clamp(24px,3.1vw,46px)] leading-none">
+                  XAPIC
+                </h2>
+                <p className="mt-2 sm:mt-2.5 text-[12.5px] sm:text-[14px] md:text-[clamp(12px,1.2vw,17px)] font-normal tracking-[0.04em] text-[#1C1B19] leading-snug whitespace-nowrap">
+                  2026 Spring / Summer
+                  <br />
+                  XAPIC Collection
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetAllFilters();
+                    scrollToCatalog();
+                  }}
+                  className="mt-3 sm:mt-3.5 px-6 py-1.5 border border-[#141413] bg-white/95 hover:bg-[#141413] text-[#141413] hover:text-white text-[12px] sm:text-[13px] md:text-[clamp(11px,1.05vw,14px)] font-medium tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  shop now
+                </button>
+              </div>
+            </div>
+          </section>
         </main>
       )}
 
       {/* =====================================================================
-          3. EXACT XIV ARCHITECTURAL FOOTER (#ececec)
+          3. IMMERSIVE EDITORIAL PHOTOGRAPHIC FOOTER
           ===================================================================== */}
-      <footer className="bg-[#ececec] mt-20 sm:mt-24 pt-16 sm:pt-18 pb-9 border-t border-[#e0e0e0]">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-9">
-          <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-10 md:gap-12 items-start">
-            {/* Left Info & Support Columns */}
-            <div className="flex flex-col gap-9">
-              <div>
-                <h3 className="text-[10px] tracking-[0.12em] uppercase text-[#8a8a8a] mb-3.5">
-                  Info
-                </h3>
-                <div className="flex flex-col gap-1.5 text-[11px] tracking-[0.08em] uppercase text-[#5e5e5e]">
-                  <button
-                    type="button"
-                    onClick={scrollToCatalog}
-                    className="text-left hover:text-[#111111] cursor-pointer w-fit"
-                  >
-                    Collection
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollToTarget('approach')}
-                    className="text-left hover:text-[#111111] cursor-pointer w-fit"
-                  >
-                    About
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsClubModalOpen(true)}
-                    className="text-left hover:text-[#111111] cursor-pointer w-fit"
-                  >
-                    Club 15% Off (DWL40)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsPincodeModalOpen(true)}
-                    className="text-left hover:text-[#111111] cursor-pointer w-fit"
-                  >
-                    Delivery PIN ({userLocation.pincode})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleAccessAdminPortal}
-                    className="text-left font-semibold text-[#111111] hover:text-[#000e8a] cursor-pointer w-fit"
-                  >
-                    Studio Admin
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-[10px] tracking-[0.12em] uppercase text-[#8a8a8a] mb-3.5">
-                  Support
-                </h3>
-                <div className="flex flex-col gap-1.5 text-[11px] tracking-[0.06em] uppercase text-[#5e5e5e]">
-                  <a
-                    href="mailto:support@xapickids.com"
-                    className="hover:text-[#111111] w-fit"
-                  >
-                    support@xapickids.com
-                  </a>
-                  <span>Tiruppur 641604, TN</span>
-                  <span>UPI · Cards · COD</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Oversized Stacked XIV-Style XAPIC Wordmark Block */}
-            <div className="flex flex-col items-start md:pl-[10%]">
-              <h3 className="text-[10px] tracking-[0.12em] uppercase text-[#8a8a8a] mb-3.5">
-                Craftsmanship
-              </h3>
-              <div className="flex items-center gap-7 mt-1">
-                <div className="flex flex-col leading-[0.86] font-black text-[48px] sm:text-[56px] tracking-[-0.04em] text-[#111111] select-none">
-                  <div className="flex items-center gap-1.5">
-                    <svg
-                      width="24"
-                      height="32"
-                      viewBox="0 0 24 32"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path d="M2 2L22 16L2 30V2Z" fill="#111111" />
-                    </svg>
-                    <span className="text-[#111111]/8">220</span>
-                  </div>
-                  <div>XAPIC</div>
-                  <div>GSM</div>
-                </div>
-                <span className="text-[11px] text-[#8a8a8a] tracking-[0.02em] max-w-[140px] leading-snug">
-                  Direct from Tiruppur combed-cotton looms
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-36 text-[11px] text-[#8a8a8a]">
-            <span>&copy; {new Date().getFullYear()} Xapic Kids Store — All rights reserved</span>
-            <button
-              type="button"
-              onClick={() =>
-                showToast('Privacy: Your bag and preferences stay encrypted in your browser.')
-              }
-              className="hover:text-[#111111] cursor-pointer"
-            >
-              privacy
-            </button>
-          </div>
-        </div>
-      </footer>
+      <XapicEditorialFooter
+        pincode={userLocation.pincode}
+        onBackToTop={() => {
+          setStoreView('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onSelectEdit={(cat) => handleSelectEdit(cat)}
+        onScrollTo={(sectionId) => scrollToTarget(sectionId)}
+        onOpenClubModal={() => setIsClubModalOpen(true)}
+        onOpenPincodeModal={() => setIsPincodeModalOpen(true)}
+        onOpenBag={() => openBagPage('bag')}
+        onOpenAdmin={handleAccessAdminPortal}
+        onPrivacyClick={() =>
+          showToast('Privacy: Your bag and preferences stay encrypted in your browser.')
+        }
+      />
 
       {/* =====================================================================
-          4. PRODUCT, CLUB, PINCODE & AUTH MODALS
+          4. PRODUCT, CLUB, PINCODE & AUTH MODALS (100% Live Connections Intact)
           ===================================================================== */}
       {quickViewProduct && (
         <XapicProductModal
@@ -1436,14 +2102,14 @@ export default function App() {
         }}
       />
 
-      {/* XIV Monochrome Toast */}
+      {/* Refined Couture Toast */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50">
+        <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 flex justify-center sm:justify-end pointer-events-none">
           <div
-            className={`px-4 py-3 text-[13px] xiv-grotesk flex items-center gap-2.5 shadow-lg ${
+            className={`px-4 sm:px-5 py-3.5 text-xs font-medium tracking-[0.03em] flex items-center gap-2.5 shadow-xl max-w-full sm:max-w-md pointer-events-auto ${
               toast.isSuccess
-                ? 'bg-[#111111] text-white'
-                : 'bg-[#e63946] text-white'
+                ? 'bg-[#141413] text-[#FAFAF8] border border-[#9A7B4F]/40'
+                : 'bg-[#9F2B2B] text-[#FAFAF8]'
             }`}
           >
             <span>{toast.message}</span>

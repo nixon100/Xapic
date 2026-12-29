@@ -159,84 +159,74 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#f5f5f5] text-[#111111] w-full h-full min-h-screen">
-      {/* Frosted Top Bar matching XIV Header */}
-      <header className="sticky top-0 z-40 w-full bg-[#f5f5f5]/90 backdrop-blur-md border-b border-[#dcdcdc]">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-9 h-[72px] grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAFAF8] text-[#141413] w-full h-full min-h-screen">
+      {/* Couture Top Bar */}
+      <header className="sticky top-0 z-40 w-full bg-[#FAFAF8]/95 backdrop-blur-md border-b border-[#E6E3DC]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-14 sm:h-16 md:h-[72px] grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-2 xiv-grotesk text-[13px] font-medium text-[#111111] hover:opacity-60 transition-opacity cursor-pointer w-fit"
+            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs font-medium tracking-[0.06em] text-[#4A4741] hover:text-[#141413] transition-colors cursor-pointer w-fit whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4 stroke-[1.8]" />
-            <span>Back</span>
+            <ArrowLeft className="w-4 h-4 stroke-[1.6] shrink-0" />
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to Lookbook</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-2 font-black tracking-[-0.04em] text-[18px] cursor-pointer"
+            className="maison-serif text-lg sm:text-2xl font-medium tracking-[0.2em] text-[#141413] cursor-pointer whitespace-nowrap"
           >
-            <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <path d="M4 4L24 14L4 24V4Z" fill="#111111" />
-            </svg>
-            <span>XAPIC</span>
+            XAPIC
           </button>
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-2 sm:gap-3">
             {onOpenBag && (
               <button
                 type="button"
                 onClick={onOpenBag}
-                className="group inline-flex items-center cursor-pointer"
-                aria-label="Open Cart"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 bg-[#141413] hover:bg-[#2C2B28] text-[#FAFAF8] text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap"
+                aria-label="Open Bag"
               >
-                <span className="hidden sm:inline-flex h-[36px] px-4 rounded-full bg-[#111111] text-white xiv-grotesk text-[12px] font-medium items-center">
-                  Cart
-                </span>
-                <span className="w-[36px] h-[36px] rounded-full bg-white border-[3px] border-[#111111] text-[#111111] inline-flex items-center justify-center sm:-ml-1.5 relative">
-                  <ShoppingBag className="w-3.5 h-3.5 stroke-[2]" />
-                  {cartItemCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#000e8a] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
-                      {cartItemCount}
-                    </span>
-                  )}
-                </span>
+                <ShoppingBag className="w-3.5 h-3.5 stroke-[1.6]" />
+                <span className="hidden sm:inline">Bag</span>
+                <span className="tabular-nums text-[#C5B08B]">({cartItemCount})</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close product view"
-              className="w-9 h-9 border border-[#dcdcdc] hover:border-[#111111] hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 border border-[#E6E3DC] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAFAF8] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 stroke-[1.5]" />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-[1200px] mx-auto px-5 sm:px-9 pt-8 pb-20">
-        {/* Breadcrumb */}
-        <div className="max-w-[980px] mx-auto mb-5 text-[12px] text-[#8a8a8a]">
-          <button type="button" onClick={onClose} className="hover:text-[#111111] cursor-pointer">
+      <main className="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-8 pb-20 sm:pb-24">
+        {/* Clean Unboxed Breadcrumb */}
+        <div className="mb-6 text-xs text-[#66635C]">
+          <button type="button" onClick={onClose} className="hover:text-[#141413] cursor-pointer">
             Home
           </button>
-          <span className="mx-1.5">/</span>
-          <button type="button" onClick={onClose} className="hover:text-[#111111] cursor-pointer">
+          <span className="mx-2 text-[#C8C3B8]">·</span>
+          <button type="button" onClick={onClose} className="hover:text-[#141413] cursor-pointer">
             {product.genderLabel}
           </button>
-          <span className="mx-1.5">/</span>
-          <strong className="text-[#111111] font-semibold">{product.title}</strong>
+          <span className="mx-2 text-[#C8C3B8]">·</span>
+          <span className="text-[#141413] font-medium">{product.title}</span>
         </div>
 
-        {/* Exact XIV 3-Column PDP Layout: Main Photo | Faded Vertical Thumbs | Bordered Info Card */}
-        <div className="max-w-[980px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_78px_360px] gap-6 lg:gap-7 items-start">
-          {/* Column 1: Main Photo */}
+        {/* 3-Column Editorial Garment Dossier */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_84px_400px] gap-6 lg:gap-8 items-start">
+          {/* Column 1: Main Look Portrait */}
           <button
             type="button"
             onClick={() => setIsImageLightboxOpen(true)}
-            className="block w-full border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.7] overflow-hidden cursor-zoom-in"
+            className="block w-full bg-[#F3F2EE] border border-[#E6E3DC] aspect-[3/4] overflow-hidden cursor-zoom-in"
           >
             <img
               key={selectedImageIndex}
@@ -247,7 +237,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             />
           </button>
 
-          {/* Column 2: Vertical Thumbnail Rail (horizontal on mobile) */}
+          {/* Column 2: Vertical Thumbnail Rail */}
           <div className="flex lg:flex-col gap-3 overflow-x-auto lg:overflow-visible">
             {images.map((img, idx) => (
               <button
@@ -255,10 +245,10 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 type="button"
                 onClick={() => setSelectedImageIndex(idx)}
                 aria-label={`View photo ${idx + 1}`}
-                className={`w-[68px] lg:w-full shrink-0 border bg-[#f0f1f3] aspect-[4/4.8] overflow-hidden transition-all cursor-pointer ${
+                className={`w-[68px] lg:w-full shrink-0 border bg-[#F3F2EE] aspect-[3/4] overflow-hidden transition-all cursor-pointer ${
                   selectedImageIndex === idx
-                    ? 'opacity-100 border-[#111111]'
-                    : 'opacity-48 border-[#dcdcdc] hover:opacity-100 hover:border-[#111111]'
+                    ? 'opacity-100 border-[#141413]'
+                    : 'opacity-50 border-[#E6E3DC] hover:opacity-100 hover:border-[#9A7B4F]'
                 }`}
               >
                 <img
@@ -271,62 +261,65 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             ))}
           </div>
 
-          {/* Column 3: Signature Bordered XIV Info Card */}
-          <div className="border border-[#dcdcdc] bg-[#f8f8f8]/80 px-7 pt-[46px] pb-7 relative">
-            {/* Corner Square Heart Save Button */}
+          {/* Column 3: Contiguous Couture Purchase Dossier */}
+          <div className="border border-[#E6E3DC] bg-white px-5 py-6 sm:px-7 sm:pt-9 sm:pb-8 relative">
             <button
               type="button"
               onClick={() => onToggleWishlist(product.id)}
               aria-label={isWishlisted ? 'Saved in favourites' : 'Save to favourites'}
-              className={`absolute top-0 right-0 w-[38px] h-[38px] border-l border-b border-[#e5e5e5] flex items-center justify-center transition-colors cursor-pointer ${
+              className={`absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 border flex items-center justify-center transition-colors cursor-pointer ${
                 isWishlisted
-                  ? 'bg-[#111111] text-white'
-                  : 'bg-white/90 text-[#111111] hover:bg-[#111111] hover:text-white'
+                  ? 'bg-[#141413] border-[#141413] text-[#FAFAF8]'
+                  : 'border-[#E6E3DC] bg-[#FAFAF8] text-[#141413] hover:border-[#141413]'
               }`}
             >
-              <Heart className={`w-4 h-4 stroke-[1.8] ${isWishlisted ? 'fill-white' : ''}`} />
+              <Heart className={`w-4 h-4 stroke-[1.5] ${isWishlisted ? 'fill-current' : ''}`} />
             </button>
 
-            <h1 className="xiv-grotesk text-[16px] font-bold tracking-[0.03em] uppercase text-[#111111] mb-2">
+            <p className="text-xs font-medium tracking-[0.12em] text-[#9A7B4F] mb-2 pr-12">
+              {product.genderLabel} · {product.gsm || 220} GSM
+            </p>
+
+            <h1 className="maison-serif text-2xl sm:text-[34px] font-normal text-[#141413] leading-tight mb-3 pr-10">
               {product.title}
             </h1>
 
-            <div className="flex items-baseline gap-2.5 mb-2 tabular-nums">
-              <span className="xiv-grotesk text-[16px] font-bold text-[#111111]">
+            <div className="flex items-baseline gap-3 mb-2 tabular-nums">
+              <span className="text-lg font-semibold text-[#141413]">
                 ₹{product.price.toLocaleString('en-IN')}
               </span>
               {product.originalPrice > product.price && (
-                <span className="text-[12px] text-[#8a8a8a] line-through">
+                <span className="text-xs text-[#8E8A80] line-through">
                   MRP ₹{product.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
               {discountPercent > 0 && (
-                <span className="xiv-grotesk text-[11px] font-bold text-[#000e8a]">
-                  {discountPercent}% OFF
+                <span className="text-xs font-medium text-[#9A7B4F]">
+                  Save {discountPercent}%
                 </span>
               )}
             </div>
 
-            <div className="flex items-center justify-between text-[12px] text-[#8a8a8a] mb-6">
-              <span>MRP incl. of all taxes</span>
-              <span className="inline-flex items-center gap-1 text-[#111111] font-semibold tabular-nums">
-                <Star className="w-3 h-3 fill-[#111111] text-[#111111]" />
+            <div className="flex items-center justify-between text-xs text-[#66635C] pb-6 mb-6 border-b border-[#E6E3DC]">
+              <span>Inclusive of all taxes</span>
+              <span className="inline-flex items-center gap-1 text-[#141413] font-medium tabular-nums">
+                <Star className="w-3.5 h-3.5 fill-[#9A7B4F] text-[#9A7B4F]" />
                 {product.rating}
               </span>
             </div>
 
-            <p className="text-[13px] leading-[1.55] text-[#111111] font-medium mb-8">
+            <p className="text-[13.5px] leading-relaxed text-[#4A4741] mb-7">
               {product.longDescription || product.description}
             </p>
 
-            {/* Color Swatch Boxes */}
+            {/* Shade Selector */}
             {product.colors && product.colors.length > 0 && (
               <div className="mb-6">
-                <div className="flex justify-between text-[12px] text-[#5e5e5e] mb-2.5">
-                  <span>Color</span>
-                  <span className="text-[#111111] font-semibold">{selectedColor}</span>
+                <div className="flex justify-between text-xs text-[#66635C] mb-2.5">
+                  <span>Shade</span>
+                  <span className="text-[#141413] font-medium">{selectedColor}</span>
                 </div>
-                <div className="flex gap-2 flex-wrap">
+                <div className="flex gap-2.5 flex-wrap">
                   {product.colors.map((col) => (
                     <button
                       key={col.name}
@@ -334,8 +327,8 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                       onClick={() => setSelectedColor(col.name)}
                       title={col.name}
                       aria-label={`Color ${col.name}`}
-                      className={`w-[34px] h-[34px] border border-[#d4d4d4] transition-transform hover:scale-105 cursor-pointer ${
-                        selectedColor === col.name ? 'outline-2 outline-[#111111] outline-offset-2' : ''
+                      className={`w-8 h-8 rounded-full border border-[#CFCAC0] transition-transform hover:scale-105 cursor-pointer ${
+                        selectedColor === col.name ? 'ring-2 ring-[#141413] ring-offset-2' : ''
                       }`}
                       style={{ backgroundColor: col.hex }}
                     />
@@ -346,22 +339,22 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
 
             {/* Size Matrix */}
             <div className="mb-3">
-              <div className="flex justify-between text-[12px] text-[#5e5e5e] mb-2.5">
+              <div className="flex justify-between text-xs text-[#66635C] mb-2.5">
                 <span>Size</span>
-                <span className="text-[#111111] font-semibold tabular-nums">
+                <span className="text-[#141413] font-medium tabular-nums">
                   {formatSize(selectedSize)}
                 </span>
               </div>
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {product.sizes.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSelectedSize(s)}
-                    className={`h-[36px] border text-[11.5px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                    className={`h-10 border text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                       selectedSize === s
-                        ? 'bg-[#111111] border-[#111111] text-white'
-                        : 'border-[#bdbdbd] text-[#111111] hover:bg-[#111111] hover:border-[#111111] hover:text-white'
+                        ? 'bg-[#141413] border-[#141413] text-[#FAFAF8]'
+                        : 'border-[#D8D4CA] text-[#141413] hover:border-[#141413]'
                     }`}
                   >
                     {formatSize(s)}
@@ -370,21 +363,13 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
               </div>
             </div>
 
-            <div className="text-[10.5px] tracking-[0.04em] text-[#8a8a8a] mb-5">
+            <div className="text-xs text-[#66635C] mb-6">
               <button
                 type="button"
                 onClick={() => setIsSizeChartOpen(true)}
-                className="underline hover:text-[#111111] cursor-pointer"
+                className="underline hover:text-[#141413] cursor-pointer"
               >
-                FIND YOUR SIZE
-              </button>{' '}
-              &nbsp;|&nbsp;{' '}
-              <button
-                type="button"
-                onClick={() => setIsSizeChartOpen(true)}
-                className="underline hover:text-[#111111] cursor-pointer"
-              >
-                MEASUREMENT GUIDE
+                Measurement &amp; Size Guide
               </button>
             </div>
 
@@ -393,37 +378,36 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
               <button
                 type="button"
                 onClick={() => onAddToCart(product.id, selectedSize, selectedColor)}
-                className="w-full h-[46px] bg-[#d9d9d9] hover:bg-[#111111] text-[#111111] hover:text-white xiv-grotesk text-[13px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer"
+                className="w-full h-12 bg-[#141413] hover:bg-[#2C2B28] text-[#FAFAF8] text-xs font-medium tracking-[0.08em] transition-colors cursor-pointer"
               >
-                ADD TO BAG
+                Add to Bag
               </button>
 
               <button
                 type="button"
                 onClick={() => onBuyNow(product.id, selectedSize, selectedColor)}
-                className="w-full h-[44px] bg-[#111111] hover:bg-[#000e8a] text-white xiv-grotesk text-[12px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer"
+                className="w-full h-11 border border-[#141413] text-[#141413] hover:bg-[#F3F2EE] text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer tabular-nums"
               >
-                BUY NOW · ₹{product.price.toLocaleString('en-IN')}
+                Buy Now · ₹{product.price.toLocaleString('en-IN')}
               </button>
             </div>
 
-            <p className="text-[11px] text-[#5e5e5e] mt-3 leading-snug">
-              Use code <strong className="text-[#111111]">DWL40</strong> for 15% Club savings · Free
-              express shipping above ₹999
+            <p className="text-xs text-[#66635C] mt-4 leading-relaxed">
+              Use code <strong className="text-[#141413]">DWL40</strong> for 15% Club savings ·
+              Complimentary express shipping above ₹999
             </p>
           </div>
         </div>
 
-        {/* Technical Specs, PIN Delivery & Reviews */}
-        <div className="max-w-[980px] mx-auto mt-14 pt-10 border-t border-[#dcdcdc] grid grid-cols-1 md:grid-cols-2 gap-10">
-          {/* Dispatch & PIN Check */}
+        {/* Specifications & Delivery Check */}
+        <div className="mt-16 pt-12 border-t border-[#E6E3DC] grid grid-cols-1 md:grid-cols-2 gap-12">
           <div className="space-y-4">
-            <h2 className="xiv-grotesk text-[14px] font-bold uppercase tracking-[0.05em]">
+            <h2 className="maison-serif text-2xl font-normal text-[#141413]">
               Dispatch &amp; Delivery Check
             </h2>
-            <p className="text-[13px] text-[#5e5e5e] leading-relaxed">
-              Direct dispatch within 24 hours from Kangeyam Road Looms, Tiruppur. 15-day easy size
-              exchange across 19,000+ Indian postal codes.
+            <p className="text-sm text-[#66635C] leading-relaxed">
+              Direct dispatch within 24 hours from Kangeyam Road Looms, Tiruppur. 15-day effortless
+              size exchange across 19,000+ Indian postal codes.
             </p>
             <form onSubmit={handleCheckPincode} className="flex gap-2">
               <input
@@ -432,26 +416,26 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 value={pincodeInput}
                 onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
                 placeholder="Enter 6-digit PIN"
-                className="flex-1 h-[42px] px-4 bg-white border border-[#dcdcdc] text-[13px] focus:outline-none focus:border-[#111111] tabular-nums"
+                className="flex-1 h-11 px-4 bg-white border border-[#D8D4CA] text-sm focus:outline-none focus:border-[#141413] tabular-nums"
               />
               <button
                 type="submit"
-                className="px-6 h-[42px] bg-[#111111] text-white xiv-grotesk text-[12px] font-semibold uppercase tracking-[0.06em] hover:bg-[#000e8a] transition-colors cursor-pointer"
+                className="px-6 h-11 bg-[#141413] text-[#FAFAF8] text-xs font-medium tracking-[0.06em] hover:bg-[#2C2B28] transition-colors cursor-pointer"
               >
                 Check
               </button>
             </form>
             {deliveryResult && (
-              <div className="text-[12.5px]">
+              <div className="text-xs">
                 {deliveryResult.isDeliverable ? (
-                  <p className="text-[#111111] font-semibold flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-[#000e8a] shrink-0" />
+                  <p className="text-[#141413] font-medium flex items-center gap-2">
+                    <Check className="w-4 h-4 text-[#9A7B4F] shrink-0" />
                     <span>
                       {deliveryResult.deliveryDateText} ({deliveryResult.city})
                     </span>
                   </p>
                 ) : (
-                  <p className="text-[#e63946] flex items-center gap-1.5">
+                  <p className="text-[#9F2B2B] flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{deliveryResult.deliveryDateText}</span>
                   </p>
@@ -460,84 +444,85 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
             )}
           </div>
 
-          {/* Fabric & Specifications */}
-          <div className="space-y-3">
-            <h2 className="xiv-grotesk text-[14px] font-bold uppercase tracking-[0.05em]">
-              Fabric &amp; Specifications
+          <div className="space-y-4">
+            <h2 className="maison-serif text-2xl font-normal text-[#141413]">
+              Atelier Fabric &amp; Provenance
             </h2>
-            <p className="text-[13px] text-[#5e5e5e] leading-relaxed">
+            <p className="text-sm text-[#66635C] leading-relaxed">
               {product.fabricCare ||
                 '100% bio-washed combed cotton knitted at Tiruppur. Cold machine wash inside out.'}
             </p>
-            <div className="divide-y divide-[#dcdcdc] border-y border-[#dcdcdc] text-[12.5px]">
-              <div className="flex justify-between py-2">
-                <span className="text-[#5e5e5e]">Fabric Weight</span>
-                <span className="font-semibold text-[#111111]">{product.gsm || 220} GSM</span>
+            <dl className="divide-y divide-[#E6E3DC] border-y border-[#E6E3DC] text-xs sm:text-[13px]">
+              <div className="flex justify-between py-2.5">
+                <dt className="text-[#66635C]">Fabric Weight</dt>
+                <dd className="font-medium text-[#141413] tabular-nums">{product.gsm || 220} GSM</dd>
               </div>
-              <div className="flex justify-between py-2">
-                <span className="text-[#5e5e5e]">Origin</span>
-                <span className="font-semibold text-[#111111]">Tiruppur, Tamil Nadu</span>
+              <div className="flex justify-between py-2.5">
+                <dt className="text-[#66635C]">Origin</dt>
+                <dd className="font-medium text-[#141413]">Tiruppur, Tamil Nadu</dd>
               </div>
-              <div className="flex justify-between py-2">
-                <span className="text-[#5e5e5e]">SKU</span>
-                <span className="font-semibold text-[#111111]">
+              <div className="flex justify-between py-2.5">
+                <dt className="text-[#66635C]">Atelier Reference</dt>
+                <dd className="font-medium text-[#141413] tabular-nums">
                   {product.sku || `XAP-${product.id}`}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
 
-        {/* Client Reviews */}
-        <section className="max-w-[980px] mx-auto mt-14 pt-10 border-t border-[#dcdcdc] space-y-6">
+        {/* Verified Client Reviews */}
+        <section className="mt-16 pt-12 border-t border-[#E6E3DC] space-y-6">
           <div className="flex items-end justify-between gap-4 flex-wrap">
             <div>
-              <h2 className="xiv-grotesk text-[18px] font-bold uppercase tracking-[0.03em]">
-                Verified Reviews
+              <h2 className="maison-serif text-3xl font-normal text-[#141413]">
+                Verified Client Reviews
                 <span className="xiv-count-sup">({reviewsList.length})</span>
               </h2>
-              <p className="text-[12px] text-[#5e5e5e] mt-1 tabular-nums">
-                {product.rating} / 5.0 average · {product.reviewsCount.toLocaleString('en-IN')} ratings
+              <p className="text-xs text-[#66635C] mt-1 tabular-nums">
+                {product.rating} / 5.0 average · {product.reviewsCount.toLocaleString('en-IN')}{' '}
+                ratings
               </p>
             </div>
             <button
               type="button"
               onClick={() => setIsWriteReviewOpen(true)}
-              className="px-5 h-[40px] border border-[#111111] xiv-grotesk text-[12px] font-semibold uppercase tracking-[0.06em] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+              className="px-5 h-10 border border-[#141413] text-[#141413] hover:bg-[#141413] hover:text-[#FAFAF8] text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer"
             >
-              Write Review +
+              Write a Review
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {reviewsList.slice(0, 6).map((rev) => (
-              <div key={rev.id} className="p-5 border border-[#dcdcdc] bg-white/80 space-y-3">
+              <div key={rev.id} className="p-6 border border-[#E6E3DC] bg-white space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[13.5px]">{rev.title}</span>
-                  <span className="xiv-grotesk text-[12px] font-bold tabular-nums flex items-center gap-1">
-                    {rev.rating}.0 <Star className="w-3 h-3 fill-[#111111]" />
+                  <span className="maison-serif text-xl text-[#141413]">{rev.title}</span>
+                  <span className="text-xs font-medium tabular-nums flex items-center gap-1 text-[#141413]">
+                    {rev.rating}.0 <Star className="w-3.5 h-3.5 fill-[#9A7B4F] text-[#9A7B4F]" />
                   </span>
                 </div>
-                <p className="text-[12.5px] text-[#5e5e5e] leading-relaxed">{rev.comment}</p>
-                <div className="pt-2.5 border-t border-[#e5e5e5] flex items-center justify-between text-[11px] text-[#8a8a8a]">
+                <p className="text-[13px] text-[#4A4741] leading-relaxed">{rev.comment}</p>
+                <div className="pt-3 border-t border-[#E6E3DC] flex items-center justify-between text-xs text-[#66635C]">
                   <span>
-                    <strong className="text-[#111111]">{rev.author}</strong> · {rev.location}
+                    <strong className="text-[#141413] font-medium">{rev.author}</strong> ·{' '}
+                    {rev.location}
                   </span>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => handleVoteReview(rev.id, 'up')}
-                      className="inline-flex items-center gap-1 hover:text-[#111111] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#141413] cursor-pointer"
                     >
-                      <ThumbsUp className="w-3 h-3" />
+                      <ThumbsUp className="w-3.5 h-3.5" />
                       <span className="tabular-nums">{rev.helpfulCount}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleVoteReview(rev.id, 'down')}
-                      className="hover:text-[#111111] cursor-pointer"
+                      className="hover:text-[#141413] cursor-pointer"
                     >
-                      <ThumbsDown className="w-3 h-3" />
+                      <ThumbsDown className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -546,22 +531,22 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
           </div>
         </section>
 
-        {/* You May Also Like (4-Column XIV Row) */}
+        {/* Related Silhouettes */}
         {relatedProducts.length > 0 && (
-          <section className="max-w-[980px] mx-auto mt-16 pt-10 border-t border-[#dcdcdc]">
-            <div className="flex items-baseline justify-between mb-6">
-              <h2 className="xiv-grotesk text-[18px] font-bold uppercase tracking-[0.03em]">
-                You May Also Like
+          <section className="mt-16 pt-12 border-t border-[#E6E3DC]">
+            <div className="flex items-baseline justify-between mb-8">
+              <h2 className="maison-serif text-3xl font-normal text-[#141413]">
+                You May Also Appreciate
               </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="xiv-grotesk text-[12px] text-[#5e5e5e] underline hover:text-[#111111] cursor-pointer"
+                className="text-xs text-[#66635C] underline hover:text-[#141413] cursor-pointer"
               >
-                See All
+                View All
               </button>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-7">
               {relatedProducts.slice(0, 4).map((rp) => (
                 <article
                   key={rp.id}
@@ -575,17 +560,17 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   }}
                   className="group cursor-pointer"
                 >
-                  <div className="border border-[#e2e2e2] bg-[#f0f1f3] aspect-[4/4.6] overflow-hidden mb-2.5">
+                  <div className="border border-[#E6E3DC] bg-[#F3F2EE] aspect-[3/4] overflow-hidden mb-3">
                     <img
                       src={rp.image}
                       alt={rp.title}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top group-hover:scale-[1.035] transition-transform duration-500"
+                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-[13px] font-semibold truncate">{rp.title}</h3>
-                    <span className="xiv-grotesk text-[13px] font-semibold tabular-nums shrink-0">
+                    <h3 className="maison-serif text-lg text-[#141413] truncate">{rp.title}</h3>
+                    <span className="text-xs font-medium tabular-nums shrink-0">
                       ₹{rp.price.toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -600,25 +585,27 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
       {isSizeChartOpen && (
         <div className="fixed inset-0 z-60 overflow-y-auto flex items-center justify-center p-4">
           <div className="fixed inset-0 drawer-backdrop" onClick={() => setIsSizeChartOpen(false)} />
-          <div className="relative bg-[#f5f5f5] border border-[#dcdcdc] max-w-2xl w-full p-6 sm:p-8 z-10">
+          <div className="relative bg-[#FAFAF8] border border-[#E6E3DC] max-w-2xl w-full p-6 sm:p-8 z-10 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="xiv-grotesk text-[20px] font-bold uppercase">Size Guide</h3>
+              <h3 className="maison-serif text-2xl sm:text-3xl font-normal">Measurement Guide</h3>
               <button
                 type="button"
                 onClick={() => setIsSizeChartOpen(false)}
-                className="w-8 h-8 flex items-center justify-center hover:bg-[#111111] hover:text-white cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center hover:bg-[#141413] hover:text-[#FAFAF8] cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex items-center justify-between gap-4 mb-4">
-              <p className="text-xs text-[#5e5e5e]">Measurements for {product.title}</p>
-              <div className="inline-flex border border-[#dcdcdc]">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <p className="text-xs text-[#66635C]">Tailoring dimensions for {product.title}</p>
+              <div className="inline-flex border border-[#D8D4CA]">
                 <button
                   type="button"
                   onClick={() => setSizeUnit('inches')}
-                  className={`px-3 py-1 text-[11px] font-semibold uppercase cursor-pointer ${
-                    sizeUnit === 'inches' ? 'bg-[#111111] text-white' : 'bg-white text-[#5e5e5e]'
+                  className={`px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                    sizeUnit === 'inches'
+                      ? 'bg-[#141413] text-[#FAFAF8]'
+                      : 'bg-white text-[#66635C]'
                   }`}
                 >
                   Inches
@@ -626,8 +613,8 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSizeUnit('cm')}
-                  className={`px-3 py-1 text-[11px] font-semibold uppercase cursor-pointer ${
-                    sizeUnit === 'cm' ? 'bg-[#111111] text-white' : 'bg-white text-[#5e5e5e]'
+                  className={`px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                    sizeUnit === 'cm' ? 'bg-[#141413] text-[#FAFAF8]' : 'bg-white text-[#66635C]'
                   }`}
                 >
                   CM
@@ -635,35 +622,35 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-[12.5px] text-center bg-white">
+              <table className="w-full border-collapse text-xs text-center bg-white">
                 <thead>
-                  <tr className="bg-[#e9e9e9] xiv-grotesk font-bold">
-                    <th className="border border-[#dcdcdc] px-3 py-2">Size</th>
-                    <th className="border border-[#dcdcdc] px-3 py-2">Age</th>
-                    <th className="border border-[#dcdcdc] px-3 py-2">Chest</th>
-                    <th className="border border-[#dcdcdc] px-3 py-2">Length</th>
-                    <th className="border border-[#dcdcdc] px-3 py-2">Sleeve</th>
-                    <th className="border border-[#dcdcdc] px-3 py-2">Shoulder</th>
+                  <tr className="bg-[#F3F2EE] font-medium text-[#141413]">
+                    <th className="border border-[#E6E3DC] px-3 py-2.5">Size</th>
+                    <th className="border border-[#E6E3DC] px-3 py-2.5">Age</th>
+                    <th className="border border-[#E6E3DC] px-3 py-2.5">Chest</th>
+                    <th className="border border-[#E6E3DC] px-3 py-2.5">Length</th>
+                    <th className="border border-[#E6E3DC] px-3 py-2.5">Sleeve</th>
+                    <th className="border border-[#E6E3DC] px-3 py-2.5">Shoulder</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">
                   {standardSizeChart.map((row) => (
                     <tr
                       key={row.size}
-                      className={selectedSize.startsWith(row.size) ? 'bg-[#f0f1f3] font-bold' : ''}
+                      className={selectedSize.startsWith(row.size) ? 'bg-[#F3F2EE] font-semibold' : ''}
                     >
-                      <td className="border border-[#dcdcdc] px-3 py-2">{formatSize(row.size)}</td>
-                      <td className="border border-[#dcdcdc] px-3 py-2 text-[#5e5e5e]">{row.age}</td>
-                      <td className="border border-[#dcdcdc] px-3 py-2">
+                      <td className="border border-[#E6E3DC] px-3 py-2.5">{formatSize(row.size)}</td>
+                      <td className="border border-[#E6E3DC] px-3 py-2.5 text-[#66635C]">{row.age}</td>
+                      <td className="border border-[#E6E3DC] px-3 py-2.5">
                         {sizeUnit === 'inches' ? `${row.chestInches}"` : `${row.chestCm} cm`}
                       </td>
-                      <td className="border border-[#dcdcdc] px-3 py-2">
+                      <td className="border border-[#E6E3DC] px-3 py-2.5">
                         {sizeUnit === 'inches' ? `${row.lengthInches}"` : `${row.lengthCm} cm`}
                       </td>
-                      <td className="border border-[#dcdcdc] px-3 py-2">
+                      <td className="border border-[#E6E3DC] px-3 py-2.5">
                         {sizeUnit === 'inches' ? `${row.sleeveInches}"` : `${row.sleeveCm} cm`}
                       </td>
-                      <td className="border border-[#dcdcdc] px-3 py-2">
+                      <td className="border border-[#E6E3DC] px-3 py-2.5">
                         {sizeUnit === 'inches' ? `${row.shoulderInches}"` : `${row.shoulderCm} cm`}
                       </td>
                     </tr>
@@ -679,13 +666,13 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
       {isWriteReviewOpen && (
         <div className="fixed inset-0 z-60 overflow-y-auto flex items-center justify-center p-4">
           <div className="fixed inset-0 drawer-backdrop" onClick={() => setIsWriteReviewOpen(false)} />
-          <div className="relative bg-[#f5f5f5] border border-[#dcdcdc] max-w-lg w-full p-6 sm:p-8 z-10 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#dcdcdc] pb-3">
-              <h3 className="xiv-grotesk text-[18px] font-bold uppercase">Write Review</h3>
+          <div className="relative bg-[#FAFAF8] border border-[#E6E3DC] max-w-lg w-full p-6 sm:p-8 z-10 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E6E3DC] pb-4">
+              <h3 className="maison-serif text-2xl font-normal">Share Your Impression</h3>
               <button
                 type="button"
                 onClick={() => setIsWriteReviewOpen(false)}
-                className="w-8 h-8 flex items-center justify-center hover:bg-[#111111] hover:text-white cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center hover:bg-[#141413] hover:text-[#FAFAF8] cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -701,7 +688,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   >
                     <Star
                       className={`w-5 h-5 ${
-                        star <= newRating ? 'text-[#111111] fill-[#111111]' : 'text-[#c8c8c8]'
+                        star <= newRating ? 'text-[#9A7B4F] fill-[#9A7B4F]' : 'text-[#D8D4CA]'
                       }`}
                     />
                   </button>
@@ -713,10 +700,10 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                     key={fit}
                     type="button"
                     onClick={() => setNewFitFeedback(fit)}
-                    className={`py-2 text-xs border font-semibold cursor-pointer ${
+                    className={`py-2.5 text-xs border font-medium cursor-pointer transition-colors ${
                       newFitFeedback === fit
-                        ? 'border-[#111111] bg-[#111111] text-white'
-                        : 'border-[#dcdcdc] bg-white text-[#5e5e5e]'
+                        ? 'border-[#141413] bg-[#141413] text-[#FAFAF8]'
+                        : 'border-[#D8D4CA] bg-white text-[#4A4741]'
                     }`}
                   >
                     {fit}
@@ -728,8 +715,8 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 required
                 value={newReviewTitle}
                 onChange={(e) => setNewReviewTitle(e.target.value)}
-                placeholder="Headline *"
-                className="w-full h-[42px] px-3.5 bg-white border border-[#dcdcdc] text-[13px] focus:outline-none focus:border-[#111111]"
+                placeholder="Review headline *"
+                className="w-full h-11 px-3.5 bg-white border border-[#D8D4CA] text-sm focus:outline-none focus:border-[#141413]"
               />
               <textarea
                 rows={3}
@@ -737,7 +724,7 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 value={newReviewComment}
                 onChange={(e) => setNewReviewComment(e.target.value)}
                 placeholder="Share your thoughts on fabric weight, comfort, and fit... *"
-                className="w-full p-3.5 bg-white border border-[#dcdcdc] text-[13px] focus:outline-none focus:border-[#111111]"
+                className="w-full p-3.5 bg-white border border-[#D8D4CA] text-sm focus:outline-none focus:border-[#141413]"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -745,21 +732,21 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                   value={newReviewAuthor}
                   onChange={(e) => setNewReviewAuthor(e.target.value)}
                   placeholder="Your name"
-                  className="w-full h-[42px] px-3.5 bg-white border border-[#dcdcdc] text-[13px] focus:outline-none focus:border-[#111111]"
+                  className="w-full h-11 px-3.5 bg-white border border-[#D8D4CA] text-sm focus:outline-none focus:border-[#141413]"
                 />
                 <input
                   type="text"
                   value={newReviewCity}
                   onChange={(e) => setNewReviewCity(e.target.value)}
                   placeholder="City"
-                  className="w-full h-[42px] px-3.5 bg-white border border-[#dcdcdc] text-[13px] focus:outline-none focus:border-[#111111]"
+                  className="w-full h-11 px-3.5 bg-white border border-[#D8D4CA] text-sm focus:outline-none focus:border-[#141413]"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full h-[46px] bg-[#111111] hover:bg-[#000e8a] text-white xiv-grotesk text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                className="w-full h-12 bg-[#141413] hover:bg-[#2C2B28] text-[#FAFAF8] text-xs font-medium tracking-[0.08em] transition-colors cursor-pointer"
               >
-                Submit Review
+                Publish Review
               </button>
             </form>
           </div>
@@ -768,15 +755,15 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
 
       {/* Fullscreen Lightbox */}
       {isImageLightboxOpen && (
-        <div className="fixed inset-0 z-70 bg-[#111111] flex flex-col justify-between p-6 text-white">
+        <div className="fixed inset-0 z-70 bg-[#141413] flex flex-col justify-between p-6 text-[#FAFAF8]">
           <div className="flex justify-between items-center">
-            <span className="xiv-grotesk text-xs font-semibold uppercase tracking-[0.1em] tabular-nums">
-              {product.title} — 0{selectedImageIndex + 1} / 0{images.length}
+            <span className="text-xs font-medium tracking-[0.12em] tabular-nums text-[#E6DFD3]">
+              {product.title} · 0{selectedImageIndex + 1} / 0{images.length}
             </span>
             <button
               type="button"
               onClick={() => setIsImageLightboxOpen(false)}
-              className="p-2 hover:opacity-70 cursor-pointer"
+              className="p-2 hover:text-[#C5B08B] transition-colors cursor-pointer"
             >
               <X className="w-6 h-6" />
             </button>
@@ -795,8 +782,10 @@ export const XapicProductModal: React.FC<XapicProductModalProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setSelectedImageIndex(idx)}
-                className={`w-12 h-16 overflow-hidden border-2 cursor-pointer ${
-                  selectedImageIndex === idx ? 'border-white' : 'border-transparent opacity-45'
+                className={`w-12 h-16 overflow-hidden border transition-all cursor-pointer ${
+                  selectedImageIndex === idx
+                    ? 'border-[#C5B08B] opacity-100'
+                    : 'border-transparent opacity-45 hover:opacity-80'
                 }`}
               >
                 <img src={img} alt="thumb" className="w-full h-full object-cover" />

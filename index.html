@@ -12,7 +12,7 @@
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#141413" />
 
     <!-- OpenGraph Social Metadata -->
     <meta property="og:type" content="website" />
@@ -33,9 +33,25 @@
     />
     <meta name="twitter:image" content="/products/shorts-black/photo-1.jpg" />
 
-    <!-- Dynamic Canonical & OpenGraph URL Sync for Search Console -->
+    <!-- Ignore uncaught errors injected by third-party browser extensions -->
     <script>
       (function () {
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (
+              event &&
+              typeof event.filename === 'string' &&
+              (event.filename.indexOf('chrome-extension://') === 0 ||
+                event.filename.indexOf('moz-extension://') === 0)
+            ) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+
         var canonicalUrl = window.location.origin + window.location.pathname;
         var link = document.createElement('link');
         link.rel = 'canonical';
@@ -75,15 +91,15 @@
       }
     </script>
 
-    <!-- Fonts: Inter (XIV Bold Display & Body) + Space Grotesk (UI Labels & Prices) -->
+    <!-- Haute Couture Editorial Typography: Cormorant Garamond + Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#f5f5f5] text-[#111111] font-sans antialiased selection:bg-[#111111] selection:text-white flex flex-col min-h-screen">
+  <body class="bg-[#FAFAF8] text-[#141413] font-sans antialiased selection:bg-[#141413] selection:text-[#FAFAF8] flex flex-col min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

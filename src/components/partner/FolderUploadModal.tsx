@@ -370,9 +370,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({
                 <input
                   type="file"
                   ref={folderInputRef}
-                  // @ts-ignore
-                  webkitdirectory="true"
-                  directory="true"
+                  {...({ webkitdirectory: 'true', directory: 'true' } as React.InputHTMLAttributes<HTMLInputElement>)}
                   multiple
                   onChange={handleFolderChange}
                   className="hidden"
